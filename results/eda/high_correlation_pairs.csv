@@ -1,0 +1,16 @@
+feature_a,feature_b,r
+mean radius,mean perimeter,0.9978552814938109
+worst radius,worst perimeter,0.993707916102949
+mean radius,mean area,0.9873571700566127
+mean perimeter,mean area,0.9865068039913907
+worst radius,worst area,0.9840145644590742
+worst perimeter,worst area,0.9775780914063871
+radius error,perimeter error,0.9727936770160764
+mean perimeter,worst perimeter,0.9703868870426394
+mean radius,worst radius,0.9695389726112055
+mean perimeter,worst radius,0.9694763634663146
+mean radius,worst perimeter,0.9651365139559871
+mean area,worst radius,0.9627460860470841
+mean area,worst area,0.9592133256498998
+mean area,worst perimeter,0.9591195743552645
+radius error,area error,0.951830112110991
