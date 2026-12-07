@@ -23,17 +23,17 @@ The paper trains a 30–15–2 sigmoid ANN, chooses its configuration with the T
 **Part 0 (on `main`):** `00_EDA` (dataset exploration) and `01_ANN_Taguchi_reproduction` (faithful copy of the paper:
 MATLAB `patternnet` rebuilt in `src/patternnet.py`, Taguchi study, 30 runs, 10-fold CV).
 
-**Part 1: one ANN, six hyperparameter-search methods** (same search space, same budget of 50 trainings, compared with the
-paper's Taguchi ANN). **Part 2: six ensemble methods**, all tuned the same way (Optuna TPE, 50 trials). Each member does one of each:
+**Part 1: one ANN, six hyperparameter-search methods** (same search space, same budget of 48 trainings, compared with the
+paper's Taguchi ANN). **Part 2: six ensemble methods**, all tuned the same way (Optuna TPE, 50 trials). Each member does one of each. Notebooks: `0X.1_ANN_<Method>.ipynb` (Part 1) and `0X.2_<Ensemble>.ipynb` (Part 2), where 0X = member number + 1 (member 1 → `02.1_ANN_GridSearch`, `02.2_XGBoost`; member 2 → `03.1_ANN_RandomSearch`, `03.2_LightGBM`; … member 6 → `07.1`, `07.2`):
 
 | # | Member | Part 1: ANN tuned with | Part 2: ensemble | Branch |
 |---|---|---|---|---|
-| 1 | _name_ | Grid Search | XGBoost | _branch_ |
-| 2 | _name_ | Random Search | LightGBM | _branch_ |
-| 3 | _name_ | Bayesian optimisation (Gaussian process) | CatBoost | _branch_ |
-| 4 | _name_ | Optuna TPE | HistGradientBoosting | _branch_ |
-| 5 | _name_ | Hyperband / Successive Halving | Extra Trees | _branch_ |
-| 6 | _name_ | Genetic algorithm (NSGA-II) | Stacking | _branch_ |
+| 1 | Mohamed Sadek Déjoui | Grid Search | XGBoost | `sadek` |
+| 2 | Mohamed Merhbene | Random Search | LightGBM | `mohamed` |
+| 3 | Melek Ben Rejeb | Bayesian optimisation (Gaussian process) | CatBoost | `melek` |
+| 4 | Ahmed Amine Habouba | Optuna TPE | HistGradientBoosting | `habouba` |
+| 5 | Imen Goutali | Hyperband / Successive Halving | Extra Trees | `imen` |
+| 6 | Ahd Ben Abdlh | Genetic algorithm (NSGA-II) | Stacking | `ahd` |
 
 ---
 

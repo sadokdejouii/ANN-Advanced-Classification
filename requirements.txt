@@ -11,6 +11,8 @@ xgboost>=2.1.4
 shap
 lime
 optuna
+lightgbm
+catboost
 # Running the notebooks locally (Colab already has these)
 jupyter
 nbconvert
