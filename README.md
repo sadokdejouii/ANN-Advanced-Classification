@@ -11,26 +11,29 @@ The paper trains a 30–15–2 sigmoid ANN, chooses its configuration with the T
 **98.8%** test accuracy on the Wisconsin Diagnostic Breast Cancer dataset. We:
 
 1. **reproduce** the ANN + Taguchi method and compare our numbers with the published ones;
-2. **investigate the ANN further** (depth, activation, optimiser, weight decay, Taguchi vs Grid/Random search/Optuna, robustness);
-3. **compare it with ensemble learning**: Random Forest, Bagging, AdaBoost, Gradient Boosting/XGBoost, Stacking (plus SVM, k-NN, Decision Tree from the paper's Table 5);
+2. **compare six hyperparameter-search methods** for the ANN against the paper's Taguchi method (Grid, Random, Gaussian-process Bayesian, Optuna TPE, Hyperband, genetic);
+3. **compare it with ensemble learning**: XGBoost, LightGBM, CatBoost, HistGradientBoosting, Extra Trees and Stacking, all tuned the same way;
 4. **explain** the models with XAI (permutation importance, SHAP, LIME);
 5. propose **one original improvement** (Week 12): a stacked ANN + linear/SVM model with a sensitivity-oriented decision threshold.
 
 ---
 
-## Team
+## Team and plan
 
-| # | Member | Notebook / model | Branch |
-|---|---|---|---|
-| 1 | _name_ | `01_ANN_Taguchi_reproduction`: ANN + Taguchi (paper reproduction) | `feature/01-ann` |
-| 2 | _name_ | `02_SVM`: SVM (paper's strongest competitor, 98.1% in Table 5) | `feature/02-svm` |
-| 3 | _name_ | `03_KNN_DecisionTree`: k-NN + Decision Tree | `feature/03-knn-tree` |
-| 4 | _name_ | `04_RandomForest_Bagging`: Random Forest + Bagging | `feature/04-rf-bagging` |
-| 5 | _name_ | `05_AdaBoost_XGBoost`: AdaBoost + Gradient Boosting / XGBoost | `feature/05-boosting` |
-| 6 | _name_ | `06_Stacking_ANN_Ensemble` + `07_Compare_All_Models` | `feature/06-stacking`, then `feature/07-compare` |
+**Part 0 (on `main`):** `00_EDA` (dataset exploration) and `01_ANN_Taguchi_reproduction` (faithful copy of the paper:
+MATLAB `patternnet` rebuilt in `src/patternnet.py`, Taguchi study, 30 runs, 10-fold CV).
 
-`00_EDA` is shared by the whole team and lives on `main`. Each member branch already contains a **working first version**
-of its notebook (run end to end, with results and figures): start from it, improve it, fill in the interpretation, then open a PR.
+**Part 1: one ANN, six hyperparameter-search methods** (same search space, same budget of 50 trainings, compared with the
+paper's Taguchi ANN). **Part 2: six ensemble methods**, all tuned the same way (Optuna TPE, 50 trials). Each member does one of each:
+
+| # | Member | Part 1: ANN tuned with | Part 2: ensemble | Branch |
+|---|---|---|---|---|
+| 1 | _name_ | Grid Search | XGBoost | _branch_ |
+| 2 | _name_ | Random Search | LightGBM | _branch_ |
+| 3 | _name_ | Bayesian optimisation (Gaussian process) | CatBoost | _branch_ |
+| 4 | _name_ | Optuna TPE | HistGradientBoosting | _branch_ |
+| 5 | _name_ | Hyperband / Successive Halving | Extra Trees | _branch_ |
+| 6 | _name_ | Genetic algorithm (NSGA-II) | Stacking | _branch_ |
 
 ---
 
@@ -46,10 +49,11 @@ ANN-Advanced-Classification/
 │   ├── config.py          # SEED, TEST_SIZE, CV / TUNE_CV, paths, feature names, repo URL
 │   ├── data.py            # load_wdbc(), get_splits()
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
+│   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01–06 (one per member), 07_Compare_All_Models
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction (+ the members' notebooks, Parts 1 and 2)
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
-├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, 02_svm/, ...
+├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
 └── presentations/         # slides (Week 10 paper presentation)
 ```
@@ -79,11 +83,11 @@ Open a notebook from `notebooks/` and select the `.venv` kernel. The first cell 
    and enable notebook access. Optionally add `GIT_NAME` and `GIT_EMAIL`. Then, at the end of your notebook:
    ```python
    from src.colab import push
-   push("feature/02-svm-sami", "SVM: tuning and test results",
-        ["results/svm_tuned_summary.csv", "results/svm_tuned_folds.csv", "figures/02_svm"])
+   push("<your-branch>", "ANN Random Search: results",
+        ["results/<your_model>_summary.csv", "results/<your_model>_folds.csv", "figures/<your_folder>"])
    ```
    The notebook itself is not inside the cloned folder: save it with **File → Save a copy in GitHub**,
-   choosing your branch and the path `notebooks/02_SVM.ipynb`.
+   choosing your branch and the path `notebooks/<your notebook>.ipynb`.
 
 > **Never write a token or password in a notebook cell.** Use Colab Secrets only.
 
@@ -97,14 +101,12 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 |---|---|---|
 | 1 | `00_EDA.ipynb` | `results/eda/`, `figures/00_eda/` |
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
-| 3 | `02_SVM` … `06_Stacking_ANN_Ensemble` (any order) | `results/<model>_*`, `figures/<nn>_<model>/` |
-| 4 | `07_Compare_All_Models.ipynb` | `results/comparison/`, `figures/07_comparison/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
-jupyter nbconvert --to notebook --execute --inplace notebooks/02_SVM.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/01_ANN_Taguchi_reproduction.ipynb
 ```
-Approximate run times on a laptop: `01` ≈ 5 min (Taguchi grid), `06` ≈ 5 min, the others 1–3 min.
+Approximate run times on a laptop: `00` < 1 min, `01` ≈ 1 min.
 All seeds are fixed, so a rerun gives the same numbers.
 
 ---
@@ -124,8 +126,8 @@ Implemented once in `src/` and used by every notebook. **Do not redefine it in a
 | Metrics | accuracy, sensitivity, specificity, precision, F1, ROC-AUC, PR-AUC, fit time, test FN/FP | Accuracy alone hides missed cancers |
 | Output | `save_results()` → `results/<slug>_summary.csv` (1 row) and `results/<slug>_folds.csv` (30 rows, `fold` column) | One file pair per model → no merge conflicts |
 
-**Exception:** notebook `01` also reproduces the paper with the paper's own protocol (random 70/15/15 partitions of the
-whole dataset, Taguchi grid, 30 runs, 10-fold CV). Those tables go to `results/ann_reproduction/`. The ANN that enters the
+**Exception:** notebook `01` also reproduces the paper with the paper's own protocol (random partitions of the
+whole dataset: 399/170 split, Taguchi grid, 30 runs, 10-fold CV). Those tables go to `results/ann_reproduction/`. The ANN that enters the
 team comparison still follows the shared protocol.
 
 ### Template of every member notebook
@@ -152,22 +154,20 @@ team comparison still follows the shared protocol.
 ```bash
 git clone https://github.com/sadokdejouii/ANN-Advanced-Classification.git
 cd ANN-Advanced-Classification
-git checkout feature/02-svm          # your branch (already exists, with your notebook in it)
+git checkout <your-branch>
 git pull origin main                 # at the start of every work session: get the latest shared code
 # ... work ONLY in: your notebook, results/<your model>_*, figures/<nn>_<model>/
-git add notebooks/02_SVM.ipynb results/svm_* figures/02_svm/
-git commit -m "SVM: tuning, test evaluation, interpretation"
-git push                             # pushes to origin/feature/02-svm
-# On GitHub: Pull requests -> New pull request -> base: main, compare: feature/02-svm
+git add notebooks/<your notebook>.ipynb results/<your_model>_* figures/<your folder>/
+git commit -m "ANN Random Search: tuning and results"
+git push -u origin <your-branch>
+# On GitHub: Pull requests -> New pull request -> base: main, compare: <your-branch>
 #            -> a teammate reviews -> Merge
 ```
 
 ### Order of the merges
-1. `main` holds the shared base: `src/`, `data/`, `00_EDA`, README, reports, slides.
-2. Members 1–6 merge `feature/01-ann` … `feature/06-stacking` into `main` (any order; they never touch the same files).
-3. Member 6 then updates `feature/07-compare` from `main` (`git checkout feature/07-compare && git merge origin/main`),
-   reruns `07_Compare_All_Models` so it reads **everyone's final results**, and merges it last.
-4. Everyone runs `git checkout main && git pull` to get the final version.
+1. `main` holds the shared base: `src/`, `data/`, `00_EDA`, `01_ANN_Taguchi_reproduction`, README, reports, slides.
+2. Each member merges their branch into `main` (any order; they never touch the same files).
+3. The comparison notebooks (Part 1: search methods, Part 2: ensembles) are run last, after `git pull` on `main`, so they read everyone's results.
 
 ### Rules
 - **Never commit directly to `main`.** Everything goes through a Pull Request with one review.
@@ -180,33 +180,37 @@ git push                             # pushes to origin/feature/02-svm
 ## Results
 
 Shared protocol: 3×10-fold CV on the dev set (mean ± std) and a single evaluation on the 86-sample held-out test set.
-Full table: `results/comparison/leaderboard.csv` (generated by notebook `07`).
+
 
 <!-- RESULTS_TABLE_START -->
 | Model | CV accuracy | CV sensitivity | CV specificity | CV ROC-AUC | Test accuracy | Test FN | Fit time (s) |
 |---|---|---|---|---|---|---|---|
-| _filled in after notebook `07` is merged_ | | | | | | | |
+| _filled in after the comparison notebook is merged_ | | | | | | | |
 
 *The first run of every notebook (Week 11) is summarised in `reports/week11_results.md`.*
 <!-- RESULTS_TABLE_END -->
 
-**Paper reproduction (paper protocol, notebook `01`, 30 random 70/15/15 splits, 15 neurons):**
+**Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 
 | | Paper | Ours (mean ± std) |
 |---|---|---|
-| Train accuracy | 98.5% | 98.4% ± 0.8 |
-| Validation accuracy | 98.3% | 97.0% ± 1.6 |
-| **Test accuracy** | **98.8%** | **97.2% ± 1.6** |
-| Test sensitivity | 99.1% | 95.0% ± 3.2 |
-| Test specificity | 98.4% | 98.5% ± 1.6 |
+| Train accuracy | 98.5% | 97.8% ± 0.8 |
+| Validation accuracy | 98.3% | 97.6% ± 2.1 |
+| **Test accuracy** | **98.8%** | **96.7% ± 1.4** (2 of 30 runs ≥ 98.8%) |
+| Paper "sensitivity" = benign recall | 99.1% | 97.7% ± 1.7 |
+| Paper "specificity" = malignant recall | 98.4% | 94.9% ± 3.1 |
+| Test F1 | 98.8% | 95.4% ± 1.8 |
+| 10-fold CV test accuracy | 98.7% | 96.3% ± 2.7 |
 
-Source: `results/ann_reproduction/reproduction_vs_paper.csv` (on branch `feature/01-ann` until it is merged).
+Notes: the paper's "sensitivity/specificity" are measured with *benign* as the first class (99.1% = 106/107 benign,
+98.4% = 62/63 malignant on a 170-sample test set). 22 of the 30 test accuracies in the paper's Table 3 cannot be produced by a
+170- or 85-sample test set. Source: `results/ann_reproduction/summary_vs_paper.csv`.
 
 ---
 
 ## Roadmap
 - **Week 10:** paper presentation and mind map. *(done)*
-- **Week 11:** first implementation and initial results. *(this skeleton + notebooks 00–07)*
+- **Week 11:** first implementation and initial results. *(done: EDA, paper reproduction, first model comparison)*
 - **Week 12:** Taguchi vs Grid / Random / Optuna; deeper ANN with dropout and weight decay; robustness (noise, missing values,
   small training sets); SHAP/LIME across models; our contribution (stacked ANN + linear/SVM, threshold tuned for sensitivity);
   optional RL-based architecture search.
