@@ -51,7 +51,7 @@ ANN-Advanced-Classification/
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction (+ the members' notebooks, Parts 1 and 2)
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -101,6 +101,8 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 |---|---|---|
 | 1 | `00_EDA.ipynb` | `results/eda/`, `figures/00_eda/` |
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
+| 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
+| 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -183,11 +185,28 @@ Shared protocol: 3×10-fold CV on the dev set (mean ± std) and a single evaluat
 
 
 <!-- RESULTS_TABLE_START -->
-| Model | CV accuracy | CV sensitivity | CV specificity | CV ROC-AUC | Test accuracy | Test FN | Fit time (s) |
-|---|---|---|---|---|---|---|---|
-| _filled in after the comparison notebook is merged_ | | | | | | | |
+| Part | Model | Tuned with | CV accuracy | CV sensitivity | CV specificity | CV F1 | CV ROC-AUC | Test accuracy | Test FN | Fit time (s) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | ANN · Grid Search | Grid Search | 96.28% ± 2.2 | 92.78% | 98.35% | 0.9485 | 0.9887 | 97.67% | 2 | 0.096 |
+| 1 | ANN · Optuna TPE | Optuna TPE | 96.28% ± 2.0 | 92.22% | 98.68% | 0.9482 | 0.9893 | 100.00% | 0 | 0.277 |
+| 1 | ANN · Hyperband | Hyperband | 96.21% ± 2.0 | 92.59% | 98.35% | 0.9475 | 0.9887 | 95.35% | 4 | 0.241 |
+| 1 | ANN · Taguchi (paper) | Taguchi | 96.00% ± 2.7 | 92.59% | 98.03% | 0.9450 | 0.9893 | 100.00% | 0 | 0.065 |
+| 1 | ANN · Bayesian GP | Bayesian GP | 95.80% ± 2.0 | 91.48% | 98.35% | 0.9412 | 0.9883 | 100.00% | 0 | 0.306 |
+| 1 | ANN · Random Search | Random Search | 95.52% ± 2.4 | 92.04% | 97.59% | 0.9383 | 0.9897 | 98.84% | 1 | 0.034 |
+| 1 | ANN · Genetic NSGA-II | Genetic NSGA-II | 95.45% ± 2.4 | 91.67% | 97.69% | 0.9371 | 0.9883 | 100.00% | 0 | 0.463 |
+| 2 | Stacking | Optuna TPE | 97.52% ± 2.1 | 95.56% | 98.68% | 0.9661 | 0.9940 | 100.00% | 0 | 8.042 |
+| 2 | LightGBM | Optuna TPE | 96.83% ± 2.3 | 94.44% | 98.24% | 0.9564 | 0.9939 | 98.84% | 1 | 0.011 |
+| 2 | CatBoost | Optuna TPE | 96.83% ± 2.1 | 93.89% | 98.57% | 0.9563 | 0.9941 | 100.00% | 0 | 3.041 |
+| 2 | HistGradientBoosting | Optuna TPE | 96.49% ± 2.4 | 93.15% | 98.47% | 0.9511 | 0.9939 | 98.84% | 1 | 0.471 |
+| 2 | XGBoost | Optuna TPE | 96.14% ± 2.5 | 93.33% | 97.80% | 0.9473 | 0.9906 | 100.00% | 0 | 0.120 |
+| 2 | Extra Trees | Optuna TPE | 95.86% ± 3.3 | 95.19% | 96.27% | 0.9451 | 0.9905 | 98.84% | 1 | 4.325 |
 
-*The first run of every notebook (Week 11) is summarised in `reports/week11_results.md`.*
+**Part 1 (is Taguchi better?):** no ANN is significantly different from another (Friedman p = 0.13; every Wilcoxon vs Taguchi has Holm p = 1.0).
+The 7 ANNs lie within 0.83 points of accuracy. Tuning activation, depth, L2 and learning rate did not beat the paper's 15-neuron network,
+and Taguchi did not beat the modern search methods either: on WDBC the ANN is at its ceiling whatever the search method.
+**Part 2 (does the ANN beat ensembles?):** no. Friedman p = 0.004, so the models differ; Stacking is best (97.5%, sensitivity 95.6%),
++1.2 points over the best ANN (Wilcoxon p = 0.013, but Holm p = 0.32, not significant after correction). Stacking is also ~80× slower to train (8 s vs 0.1 s per fit).
+Details, figures and tests: `notebooks/08_Compare_All.ipynb`, `results/comparison/`.
 <!-- RESULTS_TABLE_END -->
 
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
