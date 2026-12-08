@@ -17,3 +17,4 @@ catboost
 jupyter
 nbconvert
 ipykernel
+torch

@@ -1,0 +1,49 @@
+score,time,params,trial,best_so_far,model
+0.9290896358543417,1.723332405090332,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.029154431891537533, 'learning_rate_init': 0.006358358856676255}",1,0.9290896358543417,ANN Bayesian GP
+0.9213973358468314,0.9007408618927002,"{'hidden_layer_sizes': (64,), 'activation': 'logistic', 'alpha': 0.00016480446427978953, 'learning_rate_init': 0.0037520558551242854}",2,0.9290896358543417,ANN Bayesian GP
+0.8926070943981392,1.639373540878296,"{'hidden_layer_sizes': (64,), 'activation': 'relu', 'alpha': 0.013826232179369865, 'learning_rate_init': 0.0003972110727381913}",3,0.9290896358543417,ANN Bayesian GP
+0.9398981488293833,2.3065226078033447,"{'hidden_layer_sizes': (30, 15), 'activation': 'relu', 'alpha': 0.07286653737491042, 'learning_rate_init': 0.026619018884890575}",4,0.9398981488293833,ANN Bayesian GP
+0.9145298446773993,0.30457210540771484,"{'hidden_layer_sizes': (64,), 'activation': 'tanh', 'alpha': 0.04337920697490941, 'learning_rate_init': 0.0005975027999960298}",5,0.9398981488293833,ANN Bayesian GP
+0.9241348826894333,0.2512819766998291,"{'hidden_layer_sizes': (15,), 'activation': 'tanh', 'alpha': 0.057279044707996205, 'learning_rate_init': 0.04835952776465952}",6,0.9398981488293833,ANN Bayesian GP
+0.9405998157355757,0.2305281162261963,"{'hidden_layer_sizes': (30,), 'activation': 'relu', 'alpha': 0.00012172958098369953, 'learning_rate_init': 0.030634622106220845}",7,0.9405998157355757,ANN Bayesian GP
+0.8926070943981392,0.2809600830078125,"{'hidden_layer_sizes': (64,), 'activation': 'relu', 'alpha': 0.012273800987852962, 'learning_rate_init': 0.00039459088111000007}",8,0.9405998157355757,ANN Bayesian GP
+0.9569840991786828,0.16504478454589844,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 2.9072088906598435e-05, 'learning_rate_init': 0.038842777547031436}",9,0.9569840991786828,ANN Bayesian GP
+0.900216400514908,0.1760854721069336,"{'hidden_layer_sizes': (15,), 'activation': 'tanh', 'alpha': 0.03538758864779238, 'learning_rate_init': 0.0026100256506134765}",10,0.9569840991786828,ANN Bayesian GP
+0.9364304545176468,0.1638944149017334,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 1e-05, 'learning_rate_init': 0.1}",11,0.9569840991786828,ANN Bayesian GP
+0.9548848007671535,0.14543676376342773,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 1e-05, 'learning_rate_init': 0.02568672242104858}",12,0.9569840991786828,ANN Bayesian GP
+0.9625349443259891,0.23984432220458984,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.04073495938772868, 'learning_rate_init': 0.03413025895003283}",13,0.9625349443259891,ANN Bayesian GP
+0.9370347577960871,0.17690706253051758,"{'hidden_layer_sizes': (64,), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.034453838591458036}",14,0.9625349443259891,ANN Bayesian GP
+0.925906042314493,0.2486574649810791,"{'hidden_layer_sizes': (30, 15), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.036154138069486974}",15,0.9625349443259891,ANN Bayesian GP
+0.944417272867977,0.14380478858947754,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.04125365679839628}",16,0.9625349443259891,ANN Bayesian GP
+0.9568899553397255,0.18404364585876465,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.00893779280516401, 'learning_rate_init': 0.04140451144339027}",17,0.9625349443259891,ANN Bayesian GP
+0.9507702384436362,0.21736764907836914,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.024681670558451017, 'learning_rate_init': 0.04145354140523431}",18,0.9625349443259891,ANN Bayesian GP
+0.9578818646775764,0.18546366691589355,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.005883441494283779, 'learning_rate_init': 0.023488931509344488}",19,0.9625349443259891,ANN Bayesian GP
+0.9480972788488392,0.20592784881591797,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.029084736337992766}",20,0.9625349443259891,ANN Bayesian GP
+0.930767544306725,0.1649172306060791,"{'hidden_layer_sizes': (64,), 'activation': 'relu', 'alpha': 1e-05, 'learning_rate_init': 0.1}",21,0.9625349443259891,ANN Bayesian GP
+0.598827057028262,0.3931572437286377,"{'hidden_layer_sizes': (30, 15), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.00010000000000000009}",22,0.9625349443259891,ANN Bayesian GP
+0.9218671105497949,0.18693184852600098,"{'hidden_layer_sizes': (30, 15), 'activation': 'relu', 'alpha': 1e-05, 'learning_rate_init': 0.1}",23,0.9625349443259891,ANN Bayesian GP
+0.9230466619748776,0.27775001525878906,"{'hidden_layer_sizes': (64,), 'activation': 'tanh', 'alpha': 0.0999999999999999, 'learning_rate_init': 0.009568985876817579}",24,0.9625349443259891,ANN Bayesian GP
+0.9127454438112226,0.15503168106079102,"{'hidden_layer_sizes': (15,), 'activation': 'logistic', 'alpha': 1e-05, 'learning_rate_init': 0.1}",25,0.9625349443259891,ANN Bayesian GP
+0.9170780270996566,0.13086748123168945,"{'hidden_layer_sizes': (15,), 'activation': 'relu', 'alpha': 1e-05, 'learning_rate_init': 0.01447072510011483}",26,0.9625349443259891,ANN Bayesian GP
+0.9264701472556258,0.23599481582641602,"{'hidden_layer_sizes': (30, 15), 'activation': 'tanh', 'alpha': 0.1, 'learning_rate_init': 0.1}",27,0.9625349443259891,ANN Bayesian GP
+0.9315435775561156,0.21750712394714355,"{'hidden_layer_sizes': (64,), 'activation': 'tanh', 'alpha': 0.1, 'learning_rate_init': 0.1}",28,0.9625349443259891,ANN Bayesian GP
+0.9562984165928349,0.19608235359191895,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 0.1, 'learning_rate_init': 0.02135234175171503}",29,0.9625349443259891,ANN Bayesian GP
+0.9464205036985197,0.2077195644378662,"{'hidden_layer_sizes': (30, 15), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.02343346614016558}",30,0.9625349443259891,ANN Bayesian GP
+0.9072207142291504,0.194990873336792,"{'hidden_layer_sizes': (64,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.03295641076222745}",31,0.9625349443259891,ANN Bayesian GP
+0.9205843404135899,0.17516207695007324,"{'hidden_layer_sizes': (30, 15), 'activation': 'tanh', 'alpha': 0.1, 'learning_rate_init': 0.011315995999372363}",32,0.9625349443259891,ANN Bayesian GP
+0.9251647169557616,0.16451811790466309,"{'hidden_layer_sizes': (15,), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.014533585761070241}",33,0.9625349443259891,ANN Bayesian GP
+0.9370591307262922,0.1639394760131836,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.019884535306953353}",34,0.9625349443259891,ANN Bayesian GP
+0.9333191247513499,0.18440985679626465,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 0.08828647062777845, 'learning_rate_init': 0.09658539483015917}",35,0.9625349443259891,ANN Bayesian GP
+0.9514350667803354,0.164520263671875,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.008649256853727342}",36,0.9625349443259891,ANN Bayesian GP
+0.9408875014783014,0.31211280822753906,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.0007651245392762352}",37,0.9625349443259891,ANN Bayesian GP
+0.7620536744930726,0.38510847091674805,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 0.1, 'learning_rate_init': 0.00010000000000000009}",38,0.9625349443259891,ANN Bayesian GP
+0.9328487906072602,0.23070764541625977,"{'hidden_layer_sizes': (30,), 'activation': 'relu', 'alpha': 1e-05, 'learning_rate_init': 0.001470739137602062}",39,0.9625349443259891,ANN Bayesian GP
+0.9628020269056601,0.1551518440246582,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.002201996552376193, 'learning_rate_init': 0.03162502022353702}",40,0.9628020269056601,ANN Bayesian GP
+0.9450434000203126,0.17598938941955566,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 0.006565176011656955, 'learning_rate_init': 0.02864577670898189}",41,0.9628020269056601,ANN Bayesian GP
+0.8901432174382993,0.3211653232574463,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 0.1, 'learning_rate_init': 0.0009129434902353915}",42,0.9628020269056601,ANN Bayesian GP
+0.9145298446773993,0.24015474319458008,"{'hidden_layer_sizes': (64,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.0013202652680474824}",43,0.9628020269056601,ANN Bayesian GP
+0.9349945421308554,0.1867530345916748,"{'hidden_layer_sizes': (30,), 'activation': 'logistic', 'alpha': 1e-05, 'learning_rate_init': 0.009355082307224236}",44,0.9628020269056601,ANN Bayesian GP
+0.9442636927134629,0.20786309242248535,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 1e-05, 'learning_rate_init': 0.003991797638177603}",45,0.9628020269056601,ANN Bayesian GP
+0.9544740212277404,0.14394545555114746,"{'hidden_layer_sizes': (30,), 'activation': 'relu', 'alpha': 0.1, 'learning_rate_init': 0.1}",46,0.9628020269056601,ANN Bayesian GP
+0.9319731496202085,0.22613072395324707,"{'hidden_layer_sizes': (30,), 'activation': 'relu', 'alpha': 0.1, 'learning_rate_init': 0.03373795075940476}",47,0.9628020269056601,ANN Bayesian GP
+0.9541001366782483,0.17482280731201172,"{'hidden_layer_sizes': (30,), 'activation': 'tanh', 'alpha': 0.00028289977715031077, 'learning_rate_init': 0.01642860184826774}",48,0.9628020269056601,ANN Bayesian GP
