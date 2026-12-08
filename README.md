@@ -51,7 +51,7 @@ ANN-Advanced-Classification/
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -103,6 +103,7 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
 | 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
+| 5 | `09_Robustness.ipynb` (~7 min the first time; then reloads `results/robustness/`, set `RERUN = True` to recompute) | `results/robustness/`, `figures/09_robustness/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -208,6 +209,19 @@ and Taguchi did not beat the modern search methods either: on WDBC the ANN is at
 +1.2 points over the best ANN (Wilcoxon p = 0.013, but Holm p = 0.32, not significant after correction). Stacking is also ~80× slower to train (8 s vs 0.1 s per fit).
 Details, figures and tests: `notebooks/08_Compare_All.ipynb`, `results/comparison/`.
 <!-- RESULTS_TABLE_END -->
+
+**Robustness (notebook `09`, same 30 folds; accuracy drop in points vs clean data, at the worst level of each test):**
+
+| Model | Clean accuracy | Feature noise 30% | Missing values 30% | Training size 25% | Label noise 20% |
+|---|---|---|---|---|---|
+| ANN · Grid Search | 96.28% | −0.90 | −2.98 | −2.56 | −2.07 |
+| Stacking | **97.52%** | −1.38 | −2.13 | −1.17 | −2.34 |
+| LightGBM | 96.83% | −1.86 | −2.14 | **−34.10** | **−10.35** |
+
+Stacking is the most accurate model in every damaged condition. The ANN and Stacking degrade at the same rate (no
+difference significant after Holm). LightGBM collapses with little data or noisy labels: its tuned `min_child_samples = 46`
+cannot be satisfied with ~109 training patients, so it predicts "benign" for everyone. Hyperparameters tuned on the full
+dataset do not transfer to a smaller one.
 
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 
