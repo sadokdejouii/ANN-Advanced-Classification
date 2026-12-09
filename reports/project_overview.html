@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our work, explained: ANN and ensembles on WDBC</title>
+<meta name="claude:search" content="An interactive explainer of a student machine-learning project on breast cancer biopsy data. It walks through reproducing a published neural network, comparing tuning methods and ensemble models, robustness, explainability and a reinforcement-learning search. Readers click through animated steps, charts, tabs and sliders. It reads like a scientific report turned into a guided web story.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glass:#EDF1F4; --panel:#FFFFFF; --ink:#1C2238; --muted:#596179; --line:#D3DAE3;
+  --hema:#3E3A8F; --hema-soft:#E4E3F4; --eosin:#C2416E; --eosin-soft:#F7E1EA; --benign:#2A8C82; --benign-soft:#DDF0ED;
+  --amber:#C98A1B; --slate:#7D8AA0; --ours:#1F7A99;
+  --sans:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--glass);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6}
+a{color:var(--hema)}
+:focus-visible{outline:3px solid var(--hema);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4,.ui{font-family:var(--sans)}
+h1{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 .6em;font-weight:700}
+h2{font-size:1.9rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 .35em;font-weight:700}
+h3{font-size:1.2rem;margin:1.6em 0 .4em;font-weight:600}
+h4{font-size:1rem;margin:1em 0 .3em;font-weight:600}
+p{margin:.55em 0 .85em;max-width:68ch}
+small,.note{font-family:var(--sans);font-size:.82rem;color:var(--muted)}
+code{font-family:Consolas,"SF Mono",monospace;font-size:.86em;background:var(--hema-soft);padding:.05em .35em;border-radius:4px}
+b{font-weight:600}
+
+/* ---------- frame ---------- */
+.frame{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line);font-family:var(--sans)}
+.rail .brand{font-weight:700;font-size:.95rem;line-height:1.3;margin-bottom:18px}
+.rail .brand span{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:4px}
+.rail ol{list-style:none;padding:0;margin:0}
+.rail li a{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:.86rem;line-height:1.3}
+.rail li a .n{font-variant-numeric:tabular-nums;color:var(--hema);font-weight:600}
+.rail li a:hover{background:var(--panel);color:var(--ink)}
+.rail li a.on{background:var(--hema);color:#fff}
+.rail li a.on .n{color:#fff}
+.rail .group{margin:14px 8px 4px;font-size:.75rem;color:var(--muted)}
+main{padding:0 clamp(18px,4vw,56px) 80px;min-width:0}
+section{padding:64px 0 24px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.chapter-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.chapter-head .nb{font-family:var(--sans);font-weight:700;font-size:1rem;color:#fff;background:var(--hema);padding:2px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.lede{font-size:1.12rem;color:#2b3250}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:18px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel.flat{border:0;background:transparent;padding:0}
+.wwc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wwc>div{padding:16px 18px;border-right:1px solid var(--line)}
+.wwc>div:last-child{border-right:0}
+.wwc h4{margin:0 0 6px;font-size:.9rem;color:var(--hema)}
+.wwc p{font-size:.95rem;margin:0}
+@media (max-width:820px){.wwc{grid-template-columns:1fr}.wwc>div{border-right:0;border-bottom:1px solid var(--line)}}
+.answer{border-left:4px solid var(--hema);background:var(--hema-soft);padding:12px 18px;border-radius:0 10px 10px 0;margin:20px 0}
+.answer p{margin:.2em 0}
+.answer .q{font-family:var(--sans);font-weight:600;font-size:.9rem;color:var(--hema)}
+
+/* ---------- hero ---------- */
+.hero{padding:54px 0 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center;border-bottom:1px solid var(--line)}
+@media (max-width:980px){.hero{grid-template-columns:1fr}}
+.hero .sub{font-size:1.15rem;color:#2b3250;max-width:56ch}
+.slide{background:#0E1430;border-radius:16px;padding:14px;color:#fff;font-family:var(--sans);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.slide canvas{width:100%;aspect-ratio:1.25/1;display:block;border-radius:10px;background:radial-gradient(circle at 50% 45%,#1b2350,#0E1430 70%)}
+.slide .caption{min-height:3.4em;font-size:.92rem;line-height:1.4;margin:10px 4px 8px;color:#D8DCF0}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{font:600 .82rem var(--sans);border:1px solid #3a4374;background:transparent;color:#c9cdea;padding:6px 10px;border-radius:999px;cursor:pointer}
+.steps button[aria-pressed=true]{background:#fff;color:#0E1430;border-color:#fff}
+.legend-dots{display:flex;gap:14px;font-size:.8rem;color:#c9cdea;margin:0 4px 6px}
+.legend-dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 8px}
+@media (max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pipe button{font-family:var(--sans);text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink);position:relative}
+.pipe button .k{font-size:.74rem;color:var(--muted);display:block}
+.pipe button .t{font-weight:600;font-size:.92rem;line-height:1.25;display:block;margin-top:2px}
+.pipe button[aria-selected=true]{border-color:var(--hema);box-shadow:0 0 0 2px var(--hema) inset}
+.pipe-detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;min-height:150px}
+.pipe-detail h4{margin-top:0}
+
+/* ---------- protocol (details) ---------- */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:16px 0}
+details.set{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0}
+details.set summary{list-style:none;cursor:pointer;padding:13px 16px;font-family:var(--sans);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary .what{font-weight:600;font-size:.95rem}
+details.set summary .val{font-size:.85rem;color:var(--hema);font-weight:600;text-align:right}
+details.set summary .why{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+details.set[open] summary .why{display:none}
+details.set .body{padding:0 16px 14px;font-size:.97rem;border-top:1px dashed var(--line)}
+details.set .body p{margin:.6em 0 0}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{font:600 .86rem var(--sans);background:transparent;border:0;border-bottom:3px solid transparent;padding:9px 12px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--hema);border-bottom-color:var(--hema)}
+.tabpanel{padding:18px 0}
+.member{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.member{grid-template-columns:1fr}}
+.member .panel h4{margin-top:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.member .panel h4 .acc{font-variant-numeric:tabular-nums;color:var(--hema)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-family:var(--sans);font-size:.84rem;margin-top:10px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* ---------- charts ---------- */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:16px 0}
+.chart .title{font-family:var(--sans);font-weight:600;font-size:.92rem;margin-bottom:2px}
+.chart .hint{font-family:var(--sans);font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;font-family:var(--sans);overflow:visible}
+.chart svg text{font-size:11px;fill:#596179}
+.chart .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chart .legend button{font:500 .78rem var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer;color:var(--ink)}
+.chart .legend button i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart .legend button[aria-pressed=false]{opacity:.38}
+.tip{position:fixed;pointer-events:none;background:#1C2238;color:#fff;font:500 .78rem/1.35 var(--sans);padding:7px 9px;border-radius:7px;opacity:0;transition:opacity .12s;z-index:20;max-width:260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin:6px 0}
+.seg button{font:600 .8rem var(--sans);border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--hema);color:#fff}
+
+/* ---------- tables ---------- */
+table.data{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.86rem;margin:10px 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+table.data th{text-align:left;background:#F4F6F9;font-weight:600;padding:8px 10px;color:#3a4160}
+table.data td{padding:7px 10px;border-top:1px solid #E7ECF1;font-variant-numeric:tabular-nums}
+table.data td.n,table.data th.n{text-align:right}
+table.data tr.hl td{background:#F0EFFA;font-weight:600}
+
+/* ---------- interactive widgets ---------- */
+.calc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.calc label{font-family:var(--sans);font-size:.85rem;font-weight:600;display:block;margin-bottom:4px}
+.calc input[type=number]{font:600 1.3rem var(--sans);width:140px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.verdict{font-family:var(--sans);font-size:.95rem;padding:12px 14px;border-radius:10px;background:#F4F6F9}
+.verdict.bad{background:var(--eosin-soft)}
+.verdict.ok{background:var(--benign-soft)}
+.slider{width:100%;accent-color:var(--hema)}
+.big{font-family:var(--sans);font-weight:700;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.duel .panel{padding:14px 16px}
+.duel .lbl{font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+.cnt{display:flex;gap:22px;margin-top:6px}
+.cnt .fn .big{color:var(--eosin)}
+.cnt .fp .big{color:var(--amber)}
+.heat td{text-align:center;font-family:var(--sans);font-size:.86rem;padding:10px;border:2px solid #fff;font-variant-numeric:tabular-nums}
+.heat th{font-family:var(--sans);font-size:.8rem;color:var(--muted);font-weight:600;padding:6px}
+.agent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-family:var(--sans);margin:14px 0}
+@media (max-width:760px){.agent{grid-template-columns:1fr}}
+.agent .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.86rem}
+.agent .box b{display:block;color:var(--hema);margin-bottom:4px}
+.arch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.arch span{background:var(--hema-soft);color:var(--hema);border-radius:6px;padding:3px 8px;font-size:.8rem;font-weight:600}
+.btn{font:600 .88rem var(--sans);background:var(--hema);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--hema);border:1px solid var(--hema)}
+.qa details{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.qa summary{cursor:pointer;padding:12px 16px;font-family:var(--sans);font-weight:600;font-size:.95rem}
+.qa details>div{padding:0 16px 12px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-family:var(--sans);font-size:.85rem;margin:12px 0}
+.map div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.map div b{color:var(--hema)}
+
+.ctrl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;margin:14px 0 18px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:760px){.ctrl{grid-template-columns:1fr}}
+.ctrl>div{padding:14px 18px}
+.ctrl .fixed{background:#fff}
+.ctrl .var{background:var(--hema);color:#fff}
+.ctrl .var h4{color:#fff}
+.ctrl h4{margin:0 0 6px;font-size:.92rem}
+.ctrl ul{margin:0;padding-left:18px;font-size:.95rem}
+.ctrl p{margin:0;font-size:.97rem}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 18px;counter-reset:f}
+@media (max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--sans);font-size:.82rem;position:relative}
+.fstep b{display:block;font-size:.88rem;margin:4px 0 2px}
+.fstep p{margin:0;font-size:.8rem;color:var(--muted);line-height:1.4}
+.fstep .fi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hema);color:#fff;font-weight:700;font-size:.75rem}
+table.fam td{vertical-align:top}
+.famview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:8px 0 10px}
+@media (max-width:820px){.famview{grid-template-columns:1fr}}
+.famview svg{width:100%;height:auto;font-family:var(--sans);font-size:11px}
+.famview h4{margin-top:0}
+.famview p{font-size:.97rem}
+table.sp{margin:0;font-size:.8rem}
+table.sp td,table.sp th{padding:5px 8px}
+.pmwrap{overflow-x:auto}
+table.pm{border-collapse:separate;border-spacing:3px;font-family:var(--sans);font-size:.8rem;margin:8px 0}
+table.pm th{font-weight:600;color:#3a4160;padding:4px 6px;text-align:right;white-space:nowrap}
+table.pm tr:first-child th{text-align:center;writing-mode:initial;font-size:.74rem;max-width:84px;white-space:normal}
+table.pm td{width:78px;height:34px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;cursor:default}
+table.pm td.dg{background:#E7ECF1;color:var(--muted)}
+ol.lessons{font-size:1rem;max-width:72ch;padding-left:22px}
+ol.lessons li{margin:6px 0}
+#trPlay{vertical-align:middle}
+@media (max-width:900px){table.data{display:block;overflow-x:auto}}
+footer{font-family:var(--sans);font-size:.8rem;color:var(--muted);padding:30px 0}
+@media (max-width:1100px){.frame{grid-template-columns:1fr}.rail{display:none}}
+</style>
+</head>
+<body>
+<div class="frame">
+<nav class="rail" aria-label="Chapters">
+  <div class="brand">ANN &amp; ensembles on WDBC<span>What we did, why, and how it was configured</span></div>
+  <ol id="railList">
+    <li><a href="#story"><span class="n">·</span>The story in one page</a></li>
+    <li><a href="#protocol"><span class="n">·</span>Shared protocol</a></li>
+    <li class="group">Notebooks</li>
+    <li><a href="#nb00"><span class="n">00</span>Exploring the data</a></li>
+    <li><a href="#nb01"><span class="n">01</span>Reproducing the paper</a></li>
+    <li><a href="#part1"><span class="n">02–07.1</span>Six ways to tune the ANN</a></li>
+    <li><a href="#part2"><span class="n">02–07.2</span>Six ensembles</a></li>
+    <li><a href="#nb08"><span class="n">08</span>Comparing everything</a></li>
+    <li class="group">Next</li>
+    <li><a href="#next"><span class="n">·</span>What comes next</a></li>
+    <li><a href="#defense"><span class="n">·</span>Defense questions</a></li>
+  </ol>
+</nav>
+
+<main>
+<!-- ================================================================ HERO -->
+<header class="hero" id="top">
+  <div>
+    <h1>Is a Taguchi-tuned neural network the right tool to detect breast cancer?</h1>
+    <p class="sub">A paper claims 98.8% accuracy with a small ANN tuned by the Taguchi method. We rebuilt it, put it next to six other tuning
+      methods and six ensemble models on one fair protocol, and compared everything with statistics.
+      This page walks through every step, the setting we chose and the reason for each choice.</p>
+    <p class="note">ESPRIT · Machine Learning research project 1 · team of six · notebooks 00 to 08.</p>
+  </div>
+  <figure class="slide" aria-label="Animation of the 569 patients being split for evaluation">
+    <div class="legend-dots"><span><i style="background:#5CC8BC"></i>benign (357)</span><span><i style="background:#F2799F"></i>malignant (212)</span></div>
+    <canvas id="cells" width="760" height="608"></canvas>
+    <div class="caption" id="cellCaption" aria-live="polite"></div>
+    <div class="steps" role="group" aria-label="Animation steps">
+      <button data-step="0" aria-pressed="true">569 patients</button>
+      <button data-step="1" aria-pressed="false">Hold out a test set</button>
+      <button data-step="2" aria-pressed="false">30 folds</button>
+      <button data-step="3" aria-pressed="false">One fold at a time</button>
+    </div>
+  </figure>
+</header>
+
+<!-- ================================================================ STORY -->
+<section id="story">
+  <h2>The story in one page</h2>
+  <p class="lede">Each patient is one fine-needle biopsy. A computer measured 30 numbers on the cell nuclei of the image (size, shape, texture). The task:
+    from these 30 numbers, say whether the tumour is <b style="color:var(--eosin)">malignant</b> or <b style="color:var(--benign)">benign</b>.
+    The cost of the two errors is not the same: a false alarm means an extra exam, a <b>missed cancer</b> delays treatment.</p>
+  <p>The course asked us not to copy the paper but to question it. Our work so far follows five steps. Click one to see what it is and why it exists.</p>
+  <div class="pipe" role="tablist" aria-label="Project steps" id="pipe"></div>
+  <div class="pipe-detail" id="pipeDetail" role="tabpanel" aria-live="polite"></div>
+  <div class="answer"><p class="q">The answer in one sentence</p>
+    <p>The paper's 98.8% is not reproducible (we get 96.7%), and every tuning method and every model ends up at the same ≈ 96–97.5% ceiling, because the data is almost
+    linearly separable: no tuning method beats Taguchi, and no ensemble is significantly better than the ANN.</p></div>
+</section>
+
+<!-- ================================================================ PROTOCOL -->
+<section id="protocol">
+  <div class="chapter-head"><span class="nb">src/</span><h2>The shared protocol</h2></div>
+  <p class="lede">Six people trained thirteen models. To compare them fairly, nobody chooses their own split, folds or metrics: they all import the same rules from
+    <code>src/config.py</code>, <code>src/evaluation.py</code> and <code>src/tuning.py</code>. Open a setting to see why we chose it.</p>
+  <div class="settings" id="settings"></div>
+</section>
+
+<!-- ================================================================ 00 -->
+<section id="nb00">
+  <div class="chapter-head"><span class="nb">00</span><h2>Exploring the data</h2></div>
+  <div class="wwc">
+    <div><h4>What we did</h4><p>Checked the 569 rows, the class balance, missing values, how well each feature separates the classes, and their correlations.</p></div>
+    <div><h4>Why</h4><p>To know what accuracy is realistic, which models suit the data, and which pitfalls (correlated features) will affect the explanations later.</p></div>
+    <div><h4>What we found</h4><p>357 benign, 212 malignant (37%), no missing values. The classes are almost linearly separable, and 15 feature pairs have |r| &gt; 0.95.</p></div>
+  </div>
+  <div class="chart" id="chSep"></div>
+  <p>Size and shape of the nuclei separate the classes best: “worst concave points”, “worst perimeter” and “worst radius” differ by about 1.6 standard deviations between benign and
+    malignant tumours. Radius, perimeter and area are geometrically tied (r = 0.998 between mean radius and mean perimeter): this does not hurt prediction, but it will split
+    importance between them in the XAI chapter.</p>
+  <div class="answer"><p class="q">Consequence for the rest of the project</p><p>Simple models will already be very good, so differences between models will be small, and we will
+    need statistics (paired tests over the same folds) to tell real differences from noise.</p></div>
+</section>
+
+<!-- ================================================================ 01 -->
+<section id="nb01">
+  <div class="chapter-head"><span class="nb">01</span><h2>Reproducing the paper</h2></div>
+  <div class="wwc">
+    <div><h4>What we did</h4><p>Rewrote MATLAB's <code>patternnet</code> in Python with its 2017 defaults, re-ran the Taguchi study (440 trainings) and the paper's 30-run experiment.</p></div>
+    <div><h4>Why</h4><p>The paper does not give scaling, initialisation or the training algorithm. A generic network would not be a fair copy, so we copied MATLAB's defaults.</p></div>
+    <div><h4>What we found</h4><p>96.7% ± 1.4 instead of 98.8%. The neuron count chosen by Taguchi has no real effect, and 22 of the 30 accuracies the paper prints are impossible.</p></div>
+  </div>
+  <h3>The paper's network, rebuilt</h3>
+  <table class="data">
+    <tr><th>Element</th><th>Paper says</th><th>Our setting</th><th>Why this setting</th></tr>
+    <tr><td>Architecture</td><td>30 inputs, 15 hidden, 2 outputs</td><td>30 → 15 tansig → 2 softmax</td><td>MATLAB <code>patternnet</code> default activations</td></tr>
+    <tr><td>Input scaling</td><td>not stated</td><td><code>mapminmax</code> to [−1, 1]</td><td>MATLAB default, fitted on training data only</td></tr>
+    <tr><td>Initialisation</td><td>not stated</td><td>Nguyen–Widrow</td><td>MATLAB default for hidden layers</td></tr>
+    <tr><td>Training</td><td>“gradient descent”</td><td>scaled conjugate gradient (<code>trainscg</code>)</td><td>the default trainer of <code>patternnet</code></td></tr>
+    <tr><td>Early stopping</td><td>on validation</td><td><code>max_fail = 6</code>, best epoch restored</td><td>MATLAB default patience</td></tr>
+    <tr><td>Split</td><td>70/15/15</td><td>random 70/15/15, 30 runs</td><td>as in the paper</td></tr>
+  </table>
+  <h3>The Taguchi study: what did it really choose?</h3>
+  <p>Taguchi ranks factor levels with a signal-to-noise ratio (higher is better). Look at the scale of the two charts: the data partition matters, the number of neurons barely does.</p>
+  <div class="cols"><div class="chart" id="chTagN"></div><div class="chart" id="chTagP"></div></div>
+  <h3>Paper vs our faithful copy</h3>
+  <table class="data">
+    <tr><th>Metric</th><th class="n">Paper</th><th class="n">Ours (30 runs)</th></tr>
+    <tr class="hl"><td>Test accuracy</td><td class="n">98.8%</td><td class="n">96.7% ± 1.4</td></tr>
+    <tr><td>“Sensitivity” (= benign recall in the paper)</td><td class="n">99.1%</td><td class="n">97.7% ± 1.7</td></tr>
+    <tr><td>“Specificity” (= malignant recall)</td><td class="n">98.4%</td><td class="n">94.9% ± 3.1</td></tr>
+    <tr><td>10-fold CV accuracy</td><td class="n">98.7%</td><td class="n">96.3% ± 2.7</td></tr>
+  </table>
+  <p>Only 2 of our 30 runs reach 98.8%. The paper also treats <i>benign</i> as the positive class, so its “sensitivity” of 99.1% hides how many cancers are missed: with the
+    clinical convention, sensitivity is 94.9%.</p>
+  <h3>Try it: can this accuracy come from the paper's test set?</h3>
+  <div class="calc panel">
+    <div>
+      <label for="accIn">Accuracy printed in the paper (%)</label>
+      <input type="number" id="accIn" value="98.8" step="0.1" min="50" max="100">
+      <p class="note">The paper tests on 170 patients (399/170 split), or 85 with 70/15/15. With 170 patients, accuracy can only move in steps of 1/170 = 0.59 points.</p>
+    </div>
+    <div id="accOut" class="verdict" aria-live="polite"></div>
+  </div>
+  <div class="answer"><p class="q">RQ0 · Can 98.8% be reproduced?</p><p>No. A faithful copy reaches 96.7%. The partition choice is reproduced, the neuron choice is noise,
+    and most of the paper's table values are incompatible with its own protocol.</p></div>
+</section>
+
+<!-- ================================================================ PART 1 -->
+<section id="part1">
+  <div class="chapter-head"><span class="nb">02.1–07.1</span><h2>Part 1 · Six ways to tune the same ANN</h2></div>
+  <div class="wwc">
+    <div><h4>What we did</h4><p>Each member tuned the <b>same</b> ANN with a different search method, and we compared them with the paper's Taguchi choice.</p></div>
+    <div><h4>Why</h4><p>The paper only uses Taguchi and never asks if another method would do better. That is our first research question.</p></div>
+    <div><h4>Fixed for everyone</h4><p>Same network, same search space, budget of 48 trained configurations, score = F1 on the same 5 tuning folds, seed 42.</p></div>
+  </div>
+
+  <h3>The idea: a controlled experiment</h3>
+  <p>Think of it as a lab test. If two members used different networks or different budgets, we could not say whether a better score came from the search method or from
+    something else. So everything is frozen except one thing: <b>how the next configuration to try is chosen</b>.</p>
+  <div class="ctrl">
+    <div class="fixed"><h4>Frozen (identical in 02.1 … 07.1)</h4>
+      <ul><li>the network <code>make_ann</code> and its 4 hyperparameters</li><li>the search space (below)</li><li>48 trainings per method</li><li>score: mean F1 on 5 stratified tuning folds</li><li>seed 42, same 483 development patients</li><li>final check: same 30 folds, same 86 test patients</li></ul></div>
+    <div class="var"><h4>The only thing that changes</h4><p>The search method: Grid, Random, Bayesian GP, Optuna TPE, Hyperband or NSGA-II (and Taguchi from notebook 01 as the paper's reference).</p></div>
+  </div>
+
+  <h3>What each notebook does, step by step</h3>
+  <div class="flow" id="p1flow"></div>
+
+  <details class="set" open><summary><span class="what">The shared ANN (<code>make_ann</code>) and its search space</span><span class="val">48 trainings each</span></summary>
+    <div class="body">
+      <p>Pipeline: scaling to [−1, 1] (like MATLAB) → scikit-learn <code>MLPClassifier</code>, Adam optimiser, batch 32, early stopping on 15% of the training fold (patience 10).</p>
+      <table class="data"><tr><th>Hyperparameter</th><th>Range searched</th><th>Why it is in the space</th></tr>
+        <tr><td>Hidden layers</td><td>(15), (30), (64), (30, 15)</td><td>includes the paper's 15 neurons, wider and 2-layer options</td></tr>
+        <tr><td>Activation</td><td>logistic, tanh, ReLU</td><td>the paper's sigmoid-type activation vs modern ReLU</td></tr>
+        <tr><td>L2 penalty α</td><td>10⁻⁵ – 10⁻¹ (log)</td><td>weight decay, the regulariser the brief asks about</td></tr>
+        <tr><td>Learning rate</td><td>10⁻⁴ – 10⁻¹ (log)</td><td>the setting that most often makes or breaks training</td></tr>
+      </table>
+      <p><b>Why these fixed training settings.</b> Adam and batch 32 are standard, robust defaults; early stopping replaces MATLAB's validation stop; scaling to [−1, 1] copies the paper.
+        <b>Why 48.</b> The grid needs 4 × 3 × 2 × 2 = 48 points, so every other method gets exactly 48 trainings too. <b>Why F1.</b> With 37% malignant, F1 punishes a model that wins accuracy by
+        calling more tumours benign. <b>Why log ranges.</b> α and the learning rate matter by orders of magnitude (0.001 vs 0.01), not by small steps.</p>
+    </div></details>
+
+  <h3>The six methods side by side</h3>
+  <p>They fall into five families. The key difference: does the method <b>learn from the scores it has already seen</b> to choose the next configuration?</p>
+  <table class="data fam">
+    <tr><th>Method · notebook</th><th>Family</th><th>How it picks the next configuration</th><th>Learns from past scores?</th><th>Strength / weakness</th></tr>
+    <tr><td><b>Taguchi</b> · 01</td><td>Design of experiments</td><td>A fixed orthogonal array, then picks the level with the best signal-to-noise ratio</td><td>No</td><td>Very few runs / assumes factors act independently</td></tr>
+    <tr><td><b>Grid Search</b> · 02.1</td><td>Exhaustive</td><td>Every combination of a fixed list of values</td><td>No</td><td>Simple, reproducible / never looks between grid lines</td></tr>
+    <tr><td><b>Random Search</b> · 03.1</td><td>Random sampling</td><td>Independent random draws from the ranges</td><td>No</td><td>Covers each axis well / wastes trainings on bad zones</td></tr>
+    <tr><td><b>Bayesian GP</b> · 04.1</td><td>Model-based</td><td>Fits a Gaussian process “map” of score vs settings, tries where improvement is most likely</td><td>Yes</td><td>Few trainings to a good zone / most overfitted to the tuning folds</td></tr>
+    <tr><td><b>Optuna TPE</b> · 05.1</td><td>Model-based</td><td>Separates good and bad trials and samples where good ones are dense</td><td>Yes</td><td>Fast, handles categories / same optimism risk</td></tr>
+    <tr><td><b>Hyperband</b> · 06.1</td><td>Multi-fidelity</td><td>Scores many configurations on 1 fold, keeps the best third for 3 folds, then 5</td><td>Partly (stops losers)</td><td>Cheap per configuration / a noisy first fold can kill a good one</td></tr>
+    <tr><td><b>NSGA-II</b> · 07.1</td><td>Evolutionary</td><td>A population of 12 evolves over 4 generations by selection, crossover and mutation</td><td>Yes (selection)</td><td>Can optimise several goals / 48 trainings is a small population</td></tr>
+  </table>
+
+  <h3>See where each method looked</h3>
+  <p>Every dot is one of the 48 trained networks, placed by its learning rate and its L2 penalty. Colour = tuning F1. Red dots are failed trainings (F1 &lt; 0.90), the ring marks
+    the chosen configuration. Press <i>Replay</i> to watch the search in the order it happened.</p>
+  <div class="seg" role="group" aria-label="Search method" id="trSeg"></div>
+  <button class="btn ghost" id="trPlay" style="margin-left:8px">Replay the search</button>
+  <div class="chart" id="chTrials"></div>
+  <div class="note" id="trNote" aria-live="polite"></div>
+
+  <div class="tabs" role="tablist" id="p1tabs"></div>
+  <div class="tabpanel" id="p1panel" role="tabpanel"></div>
+  <div class="chart" id="chSearch"></div>
+
+  <h3>Efficiency and honesty of each search</h3>
+  <p>Two questions matter: how fast does a method find a good configuration, and is the score it reports <b>believable</b>? The tuning F1 is measured on the same 5 folds the method
+    optimised, so it is optimistic. We re-measure the chosen network on the 30 independent comparison folds: the gap is the optimism (the “winner's curse”).</p>
+  <div class="chart" id="chCurse"></div>
+  <table class="data">
+    <tr><th>Method</th><th class="n">Best tuning F1</th><th class="n">Trainings to reach 99% of its best</th><th class="n">Search time</th><th class="n">30-fold F1</th><th class="n">Optimism</th><th class="n">Test acc. (86)</th><th class="n">Test missed cancers /32</th></tr>
+    <tr><td>Grid Search</td><td class="n">0.950</td><td class="n">20</td><td class="n">30 s</td><td class="n">0.948</td><td class="n">+0.001</td><td class="n">97.7%</td><td class="n">2</td></tr>
+    <tr><td>Random Search</td><td class="n">0.951</td><td class="n">4</td><td class="n">12 s</td><td class="n">0.938</td><td class="n">+0.013</td><td class="n">98.8%</td><td class="n">1</td></tr>
+    <tr><td>Bayesian GP</td><td class="n">0.963</td><td class="n">9</td><td class="n">16 s</td><td class="n">0.941</td><td class="n">+0.022</td><td class="n">100%</td><td class="n">0</td></tr>
+    <tr><td>Optuna TPE</td><td class="n">0.960</td><td class="n">9</td><td class="n">30 s</td><td class="n">0.948</td><td class="n">+0.012</td><td class="n">100%</td><td class="n">0</td></tr>
+    <tr><td>Hyperband</td><td class="n">0.952</td><td class="n">22</td><td class="n">16 s</td><td class="n">0.947</td><td class="n">+0.004</td><td class="n">95.3%</td><td class="n">4</td></tr>
+    <tr><td>NSGA-II</td><td class="n">0.957</td><td class="n">9</td><td class="n">31 s</td><td class="n">0.937</td><td class="n">+0.020</td><td class="n">100%</td><td class="n">0</td></tr>
+    <tr><td>Taguchi (paper copy)</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">0.945</td><td class="n">–</td><td class="n">100%</td><td class="n">0</td></tr>
+  </table>
+  <p class="note">The test set has only 86 patients: 1 error = 1.2 points, so test accuracy ranges from 95.3% to 100% by luck alone. That is why rankings use the 30 folds, not the test set.</p>
+
+  <div class="chart" id="chP1"></div>
+  <h3>Is any method significantly better? (Wilcoxon, 30 paired folds, Holm-corrected)</h3>
+  <p>Each cell compares the row method with the column method: the number is the mean accuracy difference in points, the colour its corrected p-value. Hover for details.</p>
+  <div id="pm1" class="pmwrap"></div>
+  <h3>What we learned from Part 1</h3>
+  <ol class="lessons">
+    <li><b>All methods converge to the same kind of network:</b> one hidden layer of 30 neurons, learning rate ≈ 0.01–0.04, moderate L2. Depth and 64 neurons do not help.</li>
+    <li><b>The spread is tiny:</b> 95.45% to 96.28%, a 0.83-point range, smaller than one fold's noise (σ ≈ 2 points). Friedman p = 0.13: no method is better.</li>
+    <li><b>Learning methods are faster but optimistic:</b> GP, TPE and NSGA-II reach 99% of their best in 9 trainings, but their tuning F1 overstates the real F1 by 1–2 points.</li>
+    <li><b>Grid and Hyperband are the most honest:</b> their tuning F1 is within 0.005 of the 30-fold F1.</li>
+    <li><b>Taguchi is as good as the others</b> here, but for the wrong reason: the factor it tuned (neurons) does not matter, and the ANN is easy to tune on this data.</li>
+  </ol>
+  <div class="answer"><p class="q">RQ1 · Is Taguchi a good way to tune the ANN?</p><p>It is neither better nor worse. The seven ANNs lie within 0.83 points (Friedman p = 0.13) and no pair differs
+    after Holm correction. Model-based searches (Bayesian GP, TPE) find a high tuning score fast, but they are the most optimistic: their tuning F1 is up to ≈ 2 points above the 30-fold F1
+    (“winner's curse” on a small dataset).</p></div>
+</section>
+
+<!-- ================================================================ PART 2 -->
+<section id="part2">
+  <div class="chapter-head"><span class="nb">02.2–07.2</span><h2>Part 2 · Six ensembles against the ANN</h2></div>
+  <div class="wwc">
+    <div><h4>What we did</h4><p>Each member tuned one ensemble model. Here the <b>model</b> changes and the tuning method is fixed.</p></div>
+    <div><h4>Why</h4><p>The brief makes ensembles mandatory: is the ANN the best classifier, and does combining the ANN with other models help?</p></div>
+    <div><h4>Fixed for everyone</h4><p>Optuna TPE, 50 trials, seed 42, F1 on the same 5 tuning folds, then the same 30 folds and the same test set.</p></div>
+  </div>
+
+  <h3>Part 1 vs Part 2: the two experiments are mirror images</h3>
+  <div class="ctrl">
+    <div class="fixed"><h4>Part 1 (x.1)</h4><p>Model fixed (the ANN) · search method varies.<br>Question: <i>how</i> should we tune?</p></div>
+    <div class="var"><h4>Part 2 (x.2)</h4><p>Search method fixed (Optuna TPE) · model varies.<br>Question: <i>what</i> model should we use?</p></div>
+  </div>
+  <p><b>Why TPE for all ensembles?</b> Part 1 showed TPE reaches a good configuration in few trials and handles mixed integer / categorical spaces. Using one method for everyone
+    means a model cannot win because its owner used a better search. <b>Why 50 trials?</b> Ensembles have 7–10 hyperparameters (the ANN has 4), so they get a slightly larger budget.</p>
+
+  <h3>What is an ensemble? Three ways to combine models</h3>
+  <p>An ensemble trains many models and combines their votes, because models that make <i>different</i> mistakes cancel each other out. Pick a family:</p>
+  <div class="seg" role="group" aria-label="Ensemble family" id="famSeg"></div>
+  <div class="famview"><div id="famSvg"></div><div id="famTxt"></div></div>
+
+  <h3>Each ensemble: how it works, what we searched and what TPE chose</h3>
+  <div class="tabs" role="tablist" id="p2tabs"></div>
+  <div class="tabpanel" id="p2panel" role="tabpanel"></div>
+
+  <div class="chart" id="chP2s"></div>
+  <h3>All results on the 30 shared folds</h3>
+  <table class="data" id="p2table"></table>
+  <div class="chart" id="chP2"></div>
+  <div class="chart" id="chCost"></div>
+
+  <h3>Fold by fold: Stacking vs the best ANN</h3>
+  <p>A mean can hide a lot. Here are the 30 paired folds: each line joins the ANN's accuracy and Stacking's accuracy on the <b>same</b> fold. This is exactly what the Wilcoxon test looks at.</p>
+  <div class="chart" id="chPair"></div>
+  <div id="pairNote" class="note"></div>
+
+  <h3>Statistics</h3>
+  <table class="data">
+    <tr><th>Test</th><th>Result</th><th>Meaning</th></tr>
+    <tr><td>Friedman (8 models, 30 folds)</td><td>p = 0.004</td><td>The models are not all equal: at least one is consistently ranked differently.</td></tr>
+    <tr><td>Stacking vs ANN · Grid</td><td>+1.23 pts, p = 0.013 → Holm 0.32</td><td>Better on average, but not significant once we correct for 28 comparisons.</td></tr>
+    <tr><td>Stacking vs ANN · Taguchi</td><td>+1.51 pts, p = 0.006 → Holm 0.16</td><td>Same: a trend, not a proven win.</td></tr>
+    <tr><td>Stacking vs Extra Trees</td><td>+1.65 pts, p = 0.002 → Holm 0.056</td><td>The closest to significance of all 28 pairs.</td></tr>
+    <tr><td>Any boosting model vs the ANNs</td><td>−0.14 to +0.83 pts, Holm 1.0</td><td>Boosting and the ANN are interchangeable on WDBC.</td></tr>
+  </table>
+  <h3>What we learned from Part 2</h3>
+  <ol class="lessons">
+    <li><b>Stacking is the most accurate model</b> (97.5%, and the highest sensitivity of the tuned ensembles, 95.6%) because it mixes models with different errors: the ANN, an SVM, a linear model and trees.</li>
+    <li><b>Boosting ≈ ANN:</b> XGBoost, LightGBM, CatBoost and HistGB sit between 96.1% and 96.8%, within the noise of the ANN.</li>
+    <li><b>TPE chose small, regularised trees:</b> CatBoost depth 2, HistGB 4 leaves, XGBoost depth 3. On 483 patients, shallow trees generalise better.</li>
+    <li><b>Cost differs by 700×:</b> LightGBM trains in 0.01 s, Stacking in 8 s per fold. Stacking's +1.2 points cost ≈ 80× the ANN's training time.</li>
+    <li><b>No model is significantly better than the ANN</b> after correction. The data, not the model, sets the ceiling at ≈ 96–97.5%.</li>
+  </ol>
+  <div class="answer"><p class="q">RQ2 · Is the ANN the best classifier? Does ANN + ensembles help?</p><p>The ANN is not the best, but not clearly worse. The models are not all equal (Friedman p = 0.004) and Stacking,
+    which <b>contains</b> an ANN, is the best (97.5%); yet it is not significantly better than the best ANN after Holm correction (p = 0.013 → 0.32). Combining the ANN with other models helps a little.</p></div>
+</section>
+
+<!-- ================================================================ 08 -->
+<section id="nb08">
+  <div class="chapter-head"><span class="nb">08</span><h2>Comparing everything, with statistics</h2></div>
+  <div class="wwc">
+    <div><h4>What we did</h4><p>Read every result file and built leaderboards, rank plots, pairwise tests, search-efficiency and cost tables. It trains nothing.</p></div>
+    <div><h4>Why</h4><p>One error on 48 validation patients moves accuracy by 2 points, so a higher mean is not enough to claim a model is better.</p></div>
+    <div><h4>How</h4><p>Friedman test (are all models equal?), then Wilcoxon signed-rank on the 30 paired folds, with Holm correction for the many pairs.</p></div>
+  </div>
+  <h3>Why these three tests</h3>
+  <div class="cols">
+    <div class="panel"><h4>Friedman</h4><p>Ranks the models inside each fold and asks: is any model consistently ranked higher? A global test, done first so we do not test pairs without reason [Demšar 2006].</p></div>
+    <div class="panel"><h4>Wilcoxon signed-rank</h4><p>Compares two models fold by fold (same 30 folds, so the pairs are matched). It uses ranks, so it does not assume normal differences. Ties are split (<code>zsplit</code>).</p></div>
+    <div class="panel"><h4>Holm correction</h4><p>With 21 or 28 pairs, some p &lt; 0.05 appear by chance. Holm raises the p-values step by step so the risk of one false “win” stays at 5%.</p></div>
+  </div>
+  <p class="note">Limit we report honestly: the 30 folds come from three repetitions of 10-fold CV on the same 483 patients, so they overlap and the p-values are somewhat optimistic.</p>
+</section>
+
+<!-- ================================================================ NEXT -->
+<section id="next">
+  <div class="chapter-head"><span class="nb">after 08</span><h2>What comes next</h2></div>
+  <p class="lede">The Week 12 brief asks for robustness experiments, XAI, an original contribution and an optional RL extension, each followed by a comparison,
+    then a draft of the final scientific report. These steps start from the results of notebook 08.</p>
+  <div class="flow">
+    <div class="fstep"><span class="fi">1</span><b>Robustness</b><p>Noise, missing values, smaller training sets and label noise on the models, then a comparison of how much each one drops.</p></div>
+    <div class="fstep"><span class="fi">2</span><b>XAI</b><p>SHAP, LIME and permutation importance, then a comparison of the explanations across models and an analysis of errors.</p></div>
+    <div class="fstep"><span class="fi">3</span><b>Contribution</b><p>At least one improvement beyond the paper, compared with the baselines on the same folds.</p></div>
+    <div class="fstep"><span class="fi">4</span><b>RL (optional)</b><p>An RL-based search, compared with the conventional search methods of Part 1.</p></div>
+    <div class="fstep"><span class="fi">5</span><b>Report draft</b><p>The final scientific report, with every number read from <code>results/</code>.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ DEFENSE -->
+<section id="defense">
+  <h2>Questions the jury may ask</h2>
+  <div class="qa" id="qa"></div>
+</section>
+<footer>Built from the repository's own result files (<code>results/</code>) · notebooks 00–08, December 2026.</footer>
+</main>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+const D = {"search":{"Grid Search":[0.5414,0.9316,0.9316,0.9316,0.9316,0.933,0.933,0.933,0.933,0.9343,0.9343,0.9343,0.9343,0.9343,0.9343,0.9343,0.9343,0.9343,0.9354,0.9404,0.9404,0.9404,0.9404,0.9404,0.9404,0.9404,0.9404,0.9458,0.9458,0.9458,0.9458,0.9458,0.9458,0.9458,0.9458,0.949,0.949,0.949,0.949,0.949,0.949,0.949,0.949,0.9498,0.9498,0.9498,0.9498,0.9498],"Random Search":[0.9323,0.9323,0.9323,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9489,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508,0.9508],"Bayesian GP":[0.9291,0.9291,0.9291,0.9399,0.9399,0.9399,0.9406,0.9406,0.957,0.957,0.957,0.957,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9625,0.9628,0.9628,0.9628,0.9628,0.9628,0.9628,0.9628,0.9628,0.9628],"Optuna TPE":[0.9291,0.9291,0.9291,0.9399,0.9399,0.9399,0.9406,0.9406,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.9571,0.9597,0.9597,0.9597,0.9597,0.9597,0.9597,0.9597,0.9597,0.9597,0.9597,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598,0.9598],"Hyperband":[0.9291,0.9291,0.9291,0.9399,0.9399,0.9399,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9406,0.9474,0.9474,0.9474,0.9474,0.9474,0.9515,0.9515,0.9515,0.9515,0.9515,0.9515,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517,0.9517],"Genetic NSGA-II":[0.9291,0.9291,0.9291,0.9399,0.9399,0.9399,0.9406,0.9406,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.957,0.9571,0.9571,0.9571,0.9571,0.9571,0.9571]},"rl_best":{"reinforce":[0.9427,0.9446,0.9455,0.9455,0.9455,0.9483,0.9493,0.9493,0.9518,0.9518,0.9518,0.9518,0.9518,0.9518,0.9535,0.9535,0.9535,0.9535,0.9548,0.9548,0.9548,0.9548,0.9548,0.9549,0.9554,0.9554,0.9554,0.9557,0.9557,0.9557,0.9557,0.9557,0.9557,0.9557,0.956,0.956,0.956,0.956,0.956,0.9563,0.9563,0.9563,0.9563,0.9563,0.9563,0.9563,0.9563,0.9563],"random":[0.9328,0.9393,0.9449,0.946,0.946,0.9498,0.9498,0.9498,0.9529,0.9529,0.9529,0.9533,0.9533,0.9533,0.9539,0.9539,0.9539,0.9539,0.9539,0.955,0.955,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562,0.9562]},"rl_roll":{"reinforce":[0.9427,0.9408,0.8769,0.8443,0.8627,0.8761,0.8579,0.8439,0.844,0.8436,0.8669,0.8678,0.8673,0.8432,0.8673,0.8908,0.89,0.8663,0.8665,0.8659,0.8666,0.8907,0.8669,0.8671,0.8676,0.8912,0.8912,0.915,0.9151,0.9143,0.9374,0.9371,0.9365,0.9367,0.9374,0.938,0.9145,0.9151,0.915,0.9162,0.9161,0.9159,0.9157,0.9151,0.9384,0.9372,0.9379,0.9377],"random":[0.9328,0.9356,0.8766,0.8915,0.8616,0.8751,0.8569,0.8434,0.8448,0.8449,0.8431,0.8445,0.8685,0.8675,0.8924,0.8925,0.8918,0.8447,0.8685,0.8444,0.798,0.7754,0.7737,0.774,0.7739,0.8212,0.8217,0.8203,0.8676,0.8434,0.8204,0.8433,0.8429,0.7959,0.7958,0.8204,0.7967,0.82,0.8435,0.8206,0.8205,0.8675,0.844,0.8198,0.8439,0.8676,0.8675,0.8901]},"depth":[[96.14,96.08,96.15],[96.77,96.22,96.35],[96.84,96.49,96.35],[96.49,96.28,95.87]],"tag_neurons":{"10":-0.2519,"11":-0.2426,"12":-0.2618,"13":-0.2637,"14":-0.2647,"15":-0.2415,"16":-0.2543,"17":-0.2376,"18":-0.2307,"19":-0.2324,"20":-0.2241},"tag_part":{"50/25/25":-0.248,"60/20/20":-0.2561,"70/15/15":-0.1712,"80/10/10":-0.3085},"rob":{"feature noise":{"ANN · Grid Search":{"levels":[0.0,0.1,0.2,0.3],"acc":[96.28,96.01,96.01,95.39]},"LightGBM":{"levels":[0.0,0.1,0.2,0.3],"acc":[96.83,96.62,95.86,94.97]},"Stacking":{"levels":[0.0,0.1,0.2,0.3],"acc":[97.52,97.31,96.89,96.14]}},"label noise":{"ANN · Grid Search":{"levels":[0.0,0.05,0.1,0.2],"acc":[96.28,95.38,95.31,94.21]},"LightGBM":{"levels":[0.0,0.05,0.1,0.2],"acc":[96.83,94.21,92.83,86.48]},"Stacking":{"levels":[0.0,0.05,0.1,0.2],"acc":[97.52,96.97,96.48,95.18]}},"missing values":{"ANN · Grid Search":{"levels":[0.0,0.1,0.2,0.3],"acc":[96.28,95.73,93.79,93.3]},"LightGBM":{"levels":[0.0,0.1,0.2,0.3],"acc":[96.83,96.21,95.18,94.69]},"Stacking":{"levels":[0.0,0.1,0.2,0.3],"acc":[97.52,96.76,96.21,95.38]}},"training size":{"ANN · Grid Search":{"levels":[0.25,0.5,0.75,1.0],"acc":[93.72,94.83,95.38,96.28]},"LightGBM":{"levels":[0.25,0.5,0.75,1.0],"acc":[62.73,95.52,96.49,96.83]},"Stacking":{"levels":[0.25,0.5,0.75,1.0],"acc":[96.34,97.24,97.17,97.52]}}},"sweep":{"ANN · Grid Search":[[0.05,2.3,80.3],[0.1,3.0,54.7],[0.15,3.7,38.3],[0.2,4.3,29.7],[0.25,4.7,22.0],[0.3,6.0,15.7],[0.35,7.0,11.3],[0.4,9.3,9.3],[0.45,11.7,6.0],[0.5,13.0,5.0],[0.55,17.0,3.3],[0.6,19.0,1.3],[0.65,22.7,0.7],[0.7,27.0,0.3],[0.75,30.0,0.0],[0.8,33.7,0.0],[0.85,38.3,0.0],[0.9,44.3,0.0],[0.95,61.7,0.0]],"Logistic Regression":[[0.05,3.3,36.7],[0.1,4.3,25.0],[0.15,4.3,18.7],[0.2,4.7,16.3],[0.25,5.3,15.0],[0.3,5.7,11.3],[0.35,6.7,10.0],[0.4,7.3,8.3],[0.45,8.0,7.0],[0.5,9.3,6.3],[0.55,10.0,5.0],[0.6,11.0,5.0],[0.65,12.0,4.0],[0.7,12.3,3.3],[0.75,13.0,3.0],[0.8,14.3,1.3],[0.85,15.3,1.0],[0.9,18.0,1.0],[0.95,19.7,1.0]],"Our stack (ANN+LR+SVM)":[[0.05,0.0,251.3],[0.1,3.3,45.7],[0.15,3.7,31.0],[0.2,4.0,21.0],[0.25,4.7,14.3],[0.3,5.3,11.0],[0.35,5.3,6.7],[0.4,6.7,5.3],[0.45,7.3,4.0],[0.5,8.7,3.3],[0.55,10.7,2.3],[0.6,13.3,1.3],[0.65,15.7,1.3],[0.7,17.3,1.3],[0.75,21.3,0.3],[0.8,24.7,0.0],[0.85,29.3,0.0],[0.9,42.0,0.0],[0.95,180.0,0.0]],"Stacking (07.2)":[[0.05,2.0,38.0],[0.1,4.0,23.0],[0.15,4.0,14.7],[0.2,4.0,13.7],[0.25,4.3,12.7],[0.3,5.0,11.0],[0.35,5.0,9.0],[0.4,5.7,7.3],[0.45,7.0,5.0],[0.5,8.0,4.0],[0.55,9.3,3.3],[0.6,11.7,2.7],[0.65,13.3,2.0],[0.7,13.7,1.0],[0.75,15.0,0.7],[0.8,16.7,0.7],[0.85,19.0,0.0],[0.9,21.3,0.0],[0.95,26.7,0.0]]},"sep":[["worst concave points",1.64],["worst perimeter",1.618],["mean concave points",1.605],["worst radius",1.605],["mean perimeter",1.535],["worst area",1.516],["mean radius",1.509],["mean area",1.465],["mean concavity",1.439],["worst concavity",1.363],["mean compactness",1.233],["worst compactness",1.221]],"trials":{"Grid Search":[[0.0001,0.001,0.5414,"logistic","(15)",null],[0.0001,0.01,0.9316,"logistic","(15)",null],[0.0001,0.001,0.8884,"logistic","(30)",null],[0.0001,0.01,0.9155,"logistic","(30)",null],[0.0001,0.001,0.9211,"logistic","(64)",null],[0.0001,0.01,0.933,"logistic","(64)",null],[0.0001,0.001,0.1944,"logistic","(30,15)",null],[0.0001,0.01,0.9279,"logistic","(30,15)",null],[0.01,0.001,0.5414,"logistic","(15)",null],[0.01,0.01,0.9343,"logistic","(15)",null],[0.01,0.001,0.8884,"logistic","(30)",null],[0.01,0.01,0.9155,"logistic","(30)",null],[0.01,0.001,0.9211,"logistic","(64)",null],[0.01,0.01,0.9251,"logistic","(64)",null],[0.01,0.001,0.1944,"logistic","(30,15)",null],[0.01,0.01,0.9279,"logistic","(30,15)",null],[0.0001,0.001,0.8929,"tanh","(15)",null],[0.0001,0.01,0.9189,"tanh","(15)",null],[0.0001,0.001,0.9354,"tanh","(30)",null],[0.0001,0.01,0.9404,"tanh","(30)",null],[0.0001,0.001,0.9147,"tanh","(64)",null],[0.0001,0.01,0.9052,"tanh","(64)",null],[0.0001,0.001,0.9222,"tanh","(30,15)",null],[0.0001,0.01,0.9366,"tanh","(30,15)",null],[0.01,0.001,0.8929,"tanh","(15)",null],[0.01,0.01,0.922,"tanh","(15)",null],[0.01,0.001,0.9354,"tanh","(30)",null],[0.01,0.01,0.9458,"tanh","(30)",null],[0.01,0.001,0.9147,"tanh","(64)",null],[0.01,0.01,0.9089,"tanh","(64)",null],[0.01,0.001,0.9258,"tanh","(30,15)",null],[0.01,0.01,0.9366,"tanh","(30,15)",null],[0.0001,0.001,0.8893,"relu","(15)",null],[0.0001,0.01,0.9157,"relu","(15)",null],[0.0001,0.001,0.9296,"relu","(30)",null],[0.0001,0.01,0.949,"relu","(30)",null],[0.0001,0.001,0.9272,"relu","(64)",null],[0.0001,0.01,0.931,"relu","(64)",null],[0.0001,0.001,0.9309,"relu","(30,15)",null],[0.0001,0.01,0.9323,"relu","(30,15)",null],[0.01,0.001,0.8893,"relu","(15)",null],[0.01,0.01,0.9191,"relu","(15)",null],[0.01,0.001,0.9296,"relu","(30)",null],[0.01,0.01,0.9498,"relu","(30)",null],[0.01,0.001,0.9241,"relu","(64)",null],[0.01,0.01,0.9279,"relu","(64)",null],[0.01,0.001,0.9282,"relu","(30,15)",null],[0.01,0.01,0.9301,"relu","(30,15)",null]],"Random Search":[[0.015352246941973482,0.015702970884055395,0.9323,"relu","(64)",null],[0.0024400607090817534,0.00029375384576328325,0.1677,"logistic","(30)",null],[0.0006870614282613297,0.006358358856676255,0.925,"relu","(15)",null],[1.2087541473056957e-05,0.01465535411872771,0.9489,"relu","(30)",null],[7.068974950624602e-05,0.09476210031010524,0.928,"tanh","(30,15)",null],[0.00016480446427978953,0.00010500232504231359,0.0,"logistic","(30)",null],[0.0001461896279370495,0.0015833718339012073,0.9219,"logistic","(64)",null],[0.0006672367170464204,0.007164040428191013,0.9238,"relu","(64)",null],[0.08568869785189001,0.000137832374550072,0.7253,"relu","(15)",null],[0.005262961031076741,0.00015673095467235422,0.8433,"relu","(15)",null],[0.07286653737491042,0.0014330109455635695,0.902,"logistic","(30)",null],[2.458603276328006e-05,0.0005285382203816729,0.917,"tanh","(30,15)",null],[0.0027541439213320295,0.00012681352169084607,0.7156,"relu","(30,15)",null],[0.0003666421832063722,0.009717775305059635,0.9404,"tanh","(30)",null],[0.0005019072833961318,0.004366473592979638,0.9452,"tanh","(30)",null],[1.3342990285187943e-05,0.021154290797261225,0.9481,"tanh","(30)",null],[0.0003807158379249392,0.00621870472776908,0.9302,"tanh","(30,15)",null],[2.259279742015695e-05,0.0036517646487517572,0.9243,"relu","(64)",null],[0.0002001342062287998,0.017456626922659337,0.9267,"tanh","(30,15)",null],[0.02065142557895925,0.07866216981266846,0.9508,"relu","(30)",null],[3.661819220392426e-05,0.0003131849018141121,0.8159,"logistic","(64)",null],[0.08862326508576249,0.0015298348658397908,0.7256,"logistic","(30,15)",null],[0.018274508859816022,0.013615257464006516,0.9199,"relu","(15)",null],[0.01216413935141706,0.06010389754773892,0.9083,"relu","(15)",null],[2.9072088906598435e-05,0.03549079546095973,0.9141,"tanh","(64)",null],[2.407911195464456e-05,0.0008569331925053991,0.9214,"tanh","(64)",null],[0.008287522363768155,0.0006670607370178202,0.0,"logistic","(30,15)",null],[0.0007742116473996246,0.08225007188121387,0.9013,"relu","(15)",null],[0.011044350847124691,0.0005104518230902811,0.8905,"relu","(30)",null],[0.0009444574254983562,0.01355154055297657,0.9221,"tanh","(15)",null],[1.263794633808287e-05,0.0004028632082859628,0.8302,"tanh","(15)",null],[0.00079704142308987,0.003355151022721484,0.9226,"relu","(15)",null],[3.608492588402665e-05,0.001702741688676441,0.9113,"tanh","(64)",null],[6.49000302071654e-05,0.00017019223026554014,0.8433,"relu","(15)",null],[0.006013671933592867,0.06153085601625314,0.9314,"relu","(30,15)",null],[0.00015224209209544577,0.04115113049561093,0.9189,"logistic","(15)",null],[0.03412880136122728,0.026443593078398657,0.9173,"tanh","(30,15)",null],[0.0001870742013766025,0.000655234487829567,0.587,"logistic","(15)",null],[0.0005110120656497165,0.0011421064100297757,0.9368,"relu","(30,15)",null],[1.0661259689433896e-05,0.004001918668114932,0.9202,"relu","(30,15)",null],[7.734482156646794e-05,0.0006430385379260096,0.9119,"tanh","(64)",null],[4.711553953121188e-05,0.003600575029200904,0.9308,"relu","(30,15)",null],[0.0004124247162072424,0.08228984573308167,0.9255,"logistic","(30)",null],[0.006098416634236874,0.000799162192038436,0.9208,"tanh","(64)",null],[0.09794041506463563,0.0067405137963740475,0.9248,"logistic","(64)",null],[0.0004407050765792504,0.0006853925708853063,0.9173,"tanh","(64)",null],[0.0034467150365613004,0.000272072480594867,0.1677,"logistic","(30)",null],[0.0876197110102369,0.005999156225282406,0.9272,"tanh","(30,15)",null]],"Bayesian GP":[[0.029154431891537533,0.006358358856676255,0.9291,"logistic","(30)",null],[0.00016480446427978953,0.0037520558551242854,0.9214,"logistic","(64)",null],[0.013826232179369865,0.0003972110727381913,0.8926,"relu","(64)",null],[0.07286653737491042,0.026619018884890575,0.9399,"relu","(30,15)",null],[0.04337920697490941,0.0005975027999960298,0.9145,"tanh","(64)",null],[0.057279044707996205,0.04835952776465952,0.9241,"tanh","(15)",null],[0.00012172958098369953,0.030634622106220845,0.9406,"relu","(30)",null],[0.012273800987852962,0.00039459088111000007,0.8926,"relu","(64)",null],[2.9072088906598435e-05,0.038842777547031436,0.957,"logistic","(30)",null],[0.03538758864779238,0.0026100256506134765,0.9002,"tanh","(15)",null],[1e-05,0.1,0.9364,"logistic","(30)",null],[1e-05,0.02568672242104858,0.9549,"logistic","(30)",null],[0.04073495938772868,0.03413025895003283,0.9625,"logistic","(30)",null],[0.1,0.034453838591458036,0.937,"logistic","(64)",null],[0.1,0.036154138069486974,0.9259,"logistic","(30,15)",null],[0.1,0.04125365679839628,0.9444,"logistic","(30)",null],[0.00893779280516401,0.04140451144339027,0.9569,"logistic","(30)",null],[0.024681670558451017,0.04145354140523431,0.9508,"logistic","(30)",null],[0.005883441494283779,0.023488931509344488,0.9579,"logistic","(30)",null],[1e-05,0.029084736337992766,0.9481,"tanh","(30)",null],[1e-05,0.1,0.9308,"relu","(64)",null],[1e-05,0.00010000000000000009,0.5988,"tanh","(30,15)",null],[1e-05,0.1,0.9219,"relu","(30,15)",null],[0.0999999999999999,0.009568985876817579,0.923,"tanh","(64)",null],[1e-05,0.1,0.9127,"logistic","(15)",null],[1e-05,0.01447072510011483,0.9171,"relu","(15)",null],[0.1,0.1,0.9265,"tanh","(30,15)",null],[0.1,0.1,0.9315,"tanh","(64)",null],[0.1,0.02135234175171503,0.9563,"tanh","(30)",null],[1e-05,0.02343346614016558,0.9464,"tanh","(30,15)",null],[1e-05,0.03295641076222745,0.9072,"tanh","(64)",null],[0.1,0.011315995999372363,0.9206,"tanh","(30,15)",null],[0.1,0.014533585761070241,0.9252,"logistic","(15)",null],[0.1,0.019884535306953353,0.9371,"logistic","(30)",null],[0.08828647062777845,0.09658539483015917,0.9333,"tanh","(30)",null],[1e-05,0.008649256853727342,0.9514,"tanh","(30)",null],[1e-05,0.0007651245392762352,0.9409,"tanh","(30)",null],[0.1,0.00010000000000000009,0.7621,"tanh","(30)",null],[1e-05,0.001470739137602062,0.9328,"relu","(30)",null],[0.002201996552376193,0.03162502022353702,0.9628,"logistic","(30)",null],[0.006565176011656955,0.02864577670898189,0.945,"tanh","(30)",null],[0.1,0.0009129434902353915,0.8901,"logistic","(30)",null],[1e-05,0.0013202652680474824,0.9145,"tanh","(64)",null],[1e-05,0.009355082307224236,0.935,"logistic","(30)",null],[1e-05,0.003991797638177603,0.9443,"tanh","(30)",null],[0.1,0.1,0.9545,"relu","(30)",null],[0.1,0.03373795075940476,0.932,"relu","(30)",null],[0.00028289977715031077,0.01642860184826774,0.9541,"tanh","(30)",null]],"Optuna TPE":[[0.029154431891537533,0.006358358856676255,0.9291,"logistic","(30)",null],[0.00016480446427978953,0.0037520558551242854,0.9214,"logistic","(64)",null],[0.013826232179369865,0.0003972110727381913,0.8926,"relu","(64)",null],[0.07286653737491042,0.026619018884890575,0.9399,"relu","(30,15)",null],[0.04337920697490941,0.0005975027999960298,0.9145,"tanh","(64)",null],[0.057279044707996205,0.04835952776465952,0.9241,"tanh","(15)",null],[0.00012172958098369953,0.030634622106220845,0.9406,"relu","(30)",null],[0.012273800987852962,0.00039459088111000007,0.8926,"relu","(64)",null],[2.9072088906598435e-05,0.038842777547031436,0.957,"logistic","(30)",null],[0.03538758864779238,0.0026100256506134765,0.9002,"tanh","(15)",null],[0.00013793980944057098,0.0002061052805053672,0.0,"logistic","(30)",null],[1.022257853691964e-05,0.026055305430626816,0.9549,"logistic","(30)",null],[1.2175140493889837e-05,0.08135521405304184,0.9226,"logistic","(30)",null],[4.50349136324484e-05,0.009219970787768395,0.9475,"logistic","(30)",null],[0.0017143477552760754,0.05819402264899857,0.9248,"logistic","(30,15)",null],[0.0002966230930517311,0.01852242833597353,0.9239,"logistic","(15)",null],[1.0814822769283275e-05,0.0018527157788377562,0.8951,"logistic","(15)",null],[3.286630420295004e-05,0.008760252649622935,0.9367,"relu","(64)",null],[1.3849281004502356e-05,0.01904419882816272,0.95,"tanh","(30)",null],[0.00013745482218426781,0.09111771869974608,0.908,"logistic","(64)",null],[0.00018492955739229556,0.04200035315881586,0.9571,"logistic","(30)",null],[0.0009818688434313594,0.027435279685880817,0.9597,"logistic","(30)",null],[0.001635724603746664,0.00754487357977079,0.9282,"logistic","(30)",null],[0.0032968112093786943,0.04359653250643999,0.9351,"tanh","(30)",null],[0.0009691502653033199,0.002827671185415704,0.923,"logistic","(30)",null],[0.0006363221610273269,0.017356573491103294,0.9458,"logistic","(30)",null],[5.8379854696788426e-05,0.0772820876277326,0.9289,"logistic","(30)",null],[0.00016966923461764048,0.006299747725115594,0.9541,"tanh","(30)",null],[0.010198347911002716,0.021284919717394938,0.9374,"logistic","(30)",null],[7.659663442375669e-05,0.037603957172888,0.9273,"logistic","(30,15)",null],[0.00020140176398154792,0.08692100137298145,0.9368,"tanh","(30)",null],[1.595521919416334e-05,0.03454616628431928,0.9598,"logistic","(30)",null],[0.0006901333073331378,0.07956259812938346,0.9317,"logistic","(30)",null],[0.0031856439942334596,0.08093167158375286,0.9346,"logistic","(30)",null],[0.0001262805855261484,0.04497275257566481,0.9572,"logistic","(30)",null],[0.00024882875764739874,0.05047959890280458,0.9523,"logistic","(30)",null],[0.00012673627072937293,0.016058706869721363,0.9533,"logistic","(30)",null],[1.7432096873388538e-05,0.05073988702545168,0.9169,"logistic","(15)",null],[0.0006158574098440018,0.03301754146704354,0.9596,"logistic","(30)",null],[0.0007215713448629848,0.03669003733412213,0.957,"logistic","(30)",null],[1.2103554327212117e-05,0.007146796318182983,0.9573,"relu","(30)",null],[1.1025673556515132e-05,0.004663605252880907,0.9431,"relu","(30)",null],[1.2922589012613997e-05,0.0005308413756190143,0.8945,"relu","(30)",null],[2.970531942885371e-05,0.003128881656303159,0.9254,"relu","(30)",null],[2.9207099563623246e-05,0.0015286287928357979,0.9301,"relu","(30)",null],[2.863792982069451e-05,0.06269180458864007,0.9537,"relu","(30)",null],[1.876720962996658e-05,0.009497039922459505,0.9311,"logistic","(30,15)",null],[1.8292520826511005e-05,0.014203512457309535,0.9462,"relu","(30)",null]],"Hyperband":[[0.029154431891537533,0.006358358856676255,0.9291,"logistic","(30)",5],[0.00016480446427978953,0.0037520558551242854,0.9214,"logistic","(64)",5],[0.013826232179369865,0.0003972110727381913,0.8,"relu","(64)",1],[0.07286653737491042,0.026619018884890575,0.9399,"relu","(30,15)",5],[0.04337920697490941,0.0005975027999960298,0.9362,"tanh","(64)",3],[0.057279044707996205,0.04835952776465952,0.9295,"tanh","(15)",3],[0.00012172958098369953,0.030634622106220845,0.9406,"relu","(30)",5],[0.012273800987852962,0.00039459088111000007,0.8,"relu","(64)",1],[2.9072088906598435e-05,0.038842777547031436,0.9523,"logistic","(30)",3],[0.03538758864779238,0.0026100256506134765,0.9044,"tanh","(15)",3],[0.0005130551760589835,0.00011919481947918739,0.0,"logistic","(64)",1],[0.00043805807679056546,0.01847793417351926,0.9254,"tanh","(64)",1],[0.030608522106722488,0.025764174425233172,0.932,"logistic","(64)",5],[8.160948743089913e-05,0.0019112758217777906,0.9254,"logistic","(30)",1],[0.000224109716191095,0.067410742656407,0.9514,"logistic","(30)",3],[0.0009749762207436118,0.000799162192038436,0.9144,"logistic","(64)",3],[9.083381663660575e-05,0.000272072480594867,0.8,"relu","(64)",1],[0.00029589152820953097,0.007887102624766478,0.9254,"logistic","(30)",1],[0.002309786149269356,0.010781845035122271,0.9254,"logistic","(30,15)",1],[0.055836727227548205,0.000258560889073134,0.909,"tanh","(30,15)",3],[0.0016626592254031865,0.0038810723164094817,0.9373,"relu","(64)",3],[0.008013508750140624,0.04912819179585589,0.9474,"logistic","(30,15)",5],[1.0883991813938131e-05,0.00020156477059365003,0.5251,"tanh","(15)",3],[0.007058572590901788,0.0005149288946949018,0.6341,"logistic","(15)",3],[0.0002957080941494348,0.0006246073681318092,0.0,"logistic","(30,15)",3],[0.0020305586522289124,0.0030029844369151297,0.8955,"tanh","(30)",1],[0.06542056762893128,0.05553837526912239,0.9515,"relu","(30)",5],[0.00015058980408366387,0.001429858909444399,0.9508,"logistic","(64)",3],[2.447405744579684e-05,0.006998769331752384,0.9091,"logistic","(15)",1],[0.00027413507419758244,0.0007599334001601102,0.8197,"logistic","(15)",1],[0.0039797493741031125,0.012761467881730224,0.9407,"relu","(30,15)",5],[0.0007284371265166888,0.004245549454254907,0.9254,"tanh","(30)",1],[0.0012273630375458189,0.020416470207182777,0.9517,"logistic","(30)",5],[0.008023527304678842,0.0846362160256195,0.9376,"relu","(30)",3],[0.07089141723796885,0.03220626495993126,0.9418,"logistic","(64)",3],[0.004373100990516265,0.0006915151366011638,0.8955,"relu","(15)",1],[0.010749405395173408,0.00011045375019318387,0.5414,"logistic","(15)",1],[0.0009256855841989632,0.0026327844992182544,0.9254,"logistic","(30,15)",1],[0.003187422711813414,0.003231534343074976,0.9254,"logistic","(30,15)",1],[0.057666151113484256,0.005326262097599817,0.9356,"logistic","(15)",3],[0.041821785267574525,0.00038669931642850303,0.9091,"relu","(30)",1],[0.023960796124300743,0.00011743993635378167,0.0,"logistic","(30)",3],[0.016365290600718063,0.0007016228391812,0.8623,"tanh","(15)",3],[0.00023078849815277971,0.06198291213894249,0.9376,"relu","(30,15)",3],[0.020222268128429637,0.0009123233767937088,0.8679,"tanh","(15)",3],[0.06344955605329751,0.0052518663352411335,0.9356,"relu","(30,15)",3],[0.014403650379563874,0.0001877665856576686,0.8571,"relu","(15)",1],[3.732215637767071e-05,0.01925448447327095,0.9381,"logistic","(64)",3]],"Genetic NSGA-II":[[0.029154431891537533,0.006358358856676255,0.9291,"logistic","(30)",0],[0.00016480446427978953,0.0037520558551242854,0.9214,"logistic","(64)",0],[0.013826232179369865,0.0003972110727381913,0.8926,"relu","(64)",0],[0.07286653737491042,0.026619018884890575,0.9399,"relu","(30,15)",0],[0.04337920697490941,0.0005975027999960298,0.9145,"tanh","(64)",0],[0.057279044707996205,0.04835952776465952,0.9241,"tanh","(15)",0],[0.00012172958098369953,0.030634622106220845,0.9406,"relu","(30)",0],[0.012273800987852962,0.00039459088111000007,0.8926,"relu","(64)",0],[2.9072088906598435e-05,0.038842777547031436,0.957,"logistic","(30)",0],[0.03538758864779238,0.0026100256506134765,0.9002,"tanh","(15)",0],[0.0005130551760589835,0.00011919481947918739,0.0,"logistic","(64)",0],[0.00043805807679056546,0.01847793417351926,0.9082,"tanh","(64)",0],[4.414536876494478e-05,0.01847793417351926,0.9306,"relu","(64)",1],[0.030608522106722488,0.0037520558551242854,0.9214,"logistic","(64)",1],[0.029154431891537533,0.006358358856676255,0.928,"logistic","(64)",1],[2.7555462077796642e-05,0.030634622106220845,0.9078,"tanh","(64)",1],[0.013826232179369865,0.0003972110727381913,0.8983,"relu","(30,15)",1],[0.03538758864779238,0.0026100256506134765,0.9002,"tanh","(15)",1],[2.9072088906598435e-05,0.00010491954332267913,0.7941,"relu","(30)",1],[2.9072088906598435e-05,0.038842777547031436,0.9236,"relu","(30)",1],[0.000224109716191095,0.067410742656407,0.9176,"logistic","(15)",1],[0.07286653737491042,0.04835952776465952,0.9304,"tanh","(15)",1],[0.00019625093208439862,0.026619018884890575,0.9173,"tanh","(15)",1],[0.057279044707996205,0.04835952776465952,0.9414,"logistic","(30,15)",1],[0.0001597766235483386,0.026619018884890575,0.9281,"logistic","(30,15)",2],[4.414536876494478e-05,0.030634622106220845,0.9336,"relu","(64)",2],[0.029154431891537533,0.000715354779469316,0.0,"logistic","(30,15)",2],[0.030608522106722488,0.0037520558551242854,0.9052,"logistic","(30)",2],[0.07286653737491042,0.026619018884890575,0.9344,"tanh","(30)",2],[0.00029589152820953097,0.026619018884890575,0.953,"relu","(30)",2],[0.057279044707996205,0.03205586399070751,0.9263,"relu","(30)",2],[0.029154431891537533,0.006358358856676255,0.9164,"logistic","(15)",2],[0.057279044707996205,0.04835952776465952,0.9414,"logistic","(30,15)",2],[2.9072088906598435e-05,0.04835952776465952,0.9207,"logistic","(30,15)",2],[0.07286653737491042,0.003437788661779583,0.9208,"tanh","(30,15)",2],[2.9072088906598435e-05,0.038842777547031436,0.957,"logistic","(30)",2],[0.057279044707996205,0.038842777547031436,0.9473,"tanh","(30,15)",3],[0.057279044707996205,0.000258560889073134,0.8145,"relu","(30)",3],[0.00012172958098369953,0.030634622106220845,0.9406,"relu","(30)",3],[0.00010758866306767925,0.009548873458201667,0.9304,"relu","(64)",3],[0.029154431891537533,0.006358358856676255,0.9291,"logistic","(30)",3],[0.018573288333114862,0.004630228617122104,0.9208,"logistic","(30)",3],[0.001314021022620738,0.038842777547031436,0.9571,"logistic","(30)",3],[2.9072088906598435e-05,0.0005315656057158323,0.5385,"logistic","(30)",3],[0.0387651117091163,0.04835952776465952,0.9322,"relu","(64)",3],[0.035346441441965824,0.04835952776465952,0.9538,"relu","(30)",3],[2.9072088906598435e-05,0.038842777547031436,0.957,"logistic","(30)",3],[0.07286653737491042,0.026619018884890575,0.9344,"tanh","(30)",3]]},"p2search":{"XGBoost":[0.9574,0.9574,0.9574,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607,0.9607],"LightGBM":[0.9602,0.9602,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688,0.9688],"CatBoost":[0.9321,0.9461,0.9461,0.9461,0.949,0.954,0.954,0.954,0.954,0.954,0.954,0.9544,0.9544,0.9544,0.9544,0.9544,0.9544,0.9544,0.9544,0.9544,0.9599,0.9599,0.9599,0.9599,0.9599,0.9599,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9602,0.9635,0.9635,0.9655,0.9655,0.9655,0.9655,0.969,0.969,0.969,0.969,0.969,0.969,0.969,0.969],"HistGB":[0.9374,0.9374,0.9399,0.9432,0.9432,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9543,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575,0.9575],"Extra Trees":[0.9396,0.9396,0.9396,0.9396,0.9396,0.9396,0.9396,0.9396,0.9396,0.9396,0.9425,0.9425,0.9425,0.9425,0.9425,0.9425,0.9425,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945,0.945],"Stacking":[0.9558,0.9558,0.9609,0.9609,0.9609,0.9638,0.9638,0.9638,0.9638,0.9638,0.9638,0.9638,0.9638,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9692,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693,0.9693]},"folds":{"ANN · Grid Search":[95.92,91.84,93.88,95.83,95.83,97.92,93.75,97.92,100.0,93.75,93.88,95.92,93.88,95.83,95.83,95.83,95.83,97.92,95.83,97.92,100.0,91.84,95.92,97.92,97.92,100.0,97.92,95.83,97.92,97.92],"Stacking":[100.0,95.92,97.96,95.83,100.0,97.92,93.75,97.92,100.0,93.75,95.92,97.96,95.92,100.0,95.83,97.92,97.92,100.0,100.0,95.83,100.0,93.88,100.0,95.83,100.0,97.92,97.92,97.92,95.83,95.83],"LightGBM":[95.92,97.96,97.96,95.83,97.92,97.92,97.92,95.83,97.92,93.75,93.88,91.84,93.88,97.92,95.83,97.92,95.83,100.0,100.0,97.92,100.0,93.88,100.0,93.75,100.0,97.92,97.92,93.75,97.92,95.83]},"w1":[["ANN · Taguchi (paper)","ANN · Grid Search",-0.278,0.5981,1.0],["ANN · Taguchi (paper)","ANN · Random Search",0.482,0.5002,1.0],["ANN · Taguchi (paper)","ANN · Bayesian GP",0.208,0.5353,1.0],["ANN · Taguchi (paper)","ANN · Optuna TPE",-0.274,0.6717,1.0],["ANN · Taguchi (paper)","ANN · Hyperband",-0.207,0.6946,1.0],["ANN · Taguchi (paper)","ANN · Genetic NSGA-II",0.55,0.3465,1.0],["ANN · Grid Search","ANN · Random Search",0.76,0.1858,1.0],["ANN · Grid Search","ANN · Bayesian GP",0.486,0.0956,1.0],["ANN · Grid Search","ANN · Optuna TPE",0.004,0.827,1.0],["ANN · Grid Search","ANN · Hyperband",0.071,0.9332,1.0],["ANN · Grid Search","ANN · Genetic NSGA-II",0.828,0.0138,0.2884],["ANN · Random Search","ANN · Bayesian GP",-0.274,0.6408,1.0],["ANN · Random Search","ANN · Optuna TPE",-0.755,0.1107,1.0],["ANN · Random Search","ANN · Hyperband",-0.689,0.1462,1.0],["ANN · Random Search","ANN · Genetic NSGA-II",0.068,0.6834,1.0],["ANN · Bayesian GP","ANN · Optuna TPE",-0.482,0.121,1.0],["ANN · Bayesian GP","ANN · Hyperband",-0.415,0.168,1.0],["ANN · Bayesian GP","ANN · Genetic NSGA-II",0.342,0.347,1.0],["ANN · Optuna TPE","ANN · Hyperband",0.067,0.9663,1.0],["ANN · Optuna TPE","ANN · Genetic NSGA-II",0.823,0.0137,0.2884],["ANN · Hyperband","ANN · Genetic NSGA-II",0.757,0.0286,0.5443]]};
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = {ann:"#3E3A8F", stack:"#C98A1B", lgbm:"#7D8AA0", ours:"#1F7A99", lr:"#9AA3B5", eos:"#C2416E", ben:"#2A8C82"};
+const tip = $("#tip");
+function showTip(e, html){tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - 270); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";}
+function hideTip(){tip.style.opacity = 0;}
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent){const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n;}
+function head(box, title, hint){box.innerHTML = `<div class="title">${title}</div>` + (hint ? `<div class="hint">${hint}</div>` : "");}
+
+/* ---------- line chart with toggleable series and hover guide ---------- */
+function lineChart(box, o){
+  head(box, o.title, o.hint);
+  const W = 640, H = o.h || 280, m = {l: 52, r: 14, t: 10, b: 38};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.title}, box);
+  const xs = o.x, x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - o.y0) / (o.y1 - o.y0) * (H - m.t - m.b);
+  const g = el("g", {}, svg);
+  (o.yTicks).forEach(t => {el("line", {x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: "#E7ECF1"}, g); const tx = el("text", {x: m.l - 6, y: Y(t) + 4, "text-anchor": "end"}, g); tx.textContent = o.fmt ? o.fmt(t) : t;});
+  (o.xTicks || xs).forEach(t => {const tx = el("text", {x: X(t), y: H - m.b + 16, "text-anchor": "middle"}, g); tx.textContent = o.xfmt ? o.xfmt(t) : t;});
+  const xl = el("text", {x: (W + m.l) / 2, y: H - 4, "text-anchor": "middle"}, g); xl.textContent = o.xLabel;
+  const yl = el("text", {x: 12, y: (H - m.b + m.t) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(H - m.b + m.t) / 2})`}, g); yl.textContent = o.yLabel;
+  const paths = {};
+  o.series.forEach(s => {
+    let d = "", pen = false;
+    s.v.forEach((v, i) => { if (v == null) {pen = false; return;} d += (pen ? "L" : "M") + X(xs[i]).toFixed(1) + "," + Y(Math.max(o.y0, Math.min(o.y1, v))).toFixed(1); pen = true; });
+    const p = el("path", {d, fill: "none", stroke: s.c, "stroke-width": s.w || 2.2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round"}, svg);
+    if (!reduce && o.animate !== false) { const L = p.getTotalLength(); p.style.strokeDasharray = s.dash ? s.dash : L; if (!s.dash){p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.1s ease"; p.style.strokeDashoffset = 0;} }
+    if (o.dots) s.v.forEach((v, i) => { if (v != null) el("circle", {cx: X(xs[i]), cy: Y(v), r: 3.2, fill: s.c}, svg).dataset.s = s.n; });
+    paths[s.n] = p;
+  });
+  if (o.marker != null) el("line", {x1: X(o.marker), x2: X(o.marker), y1: m.t, y2: H - m.b, stroke: "#1C2238", "stroke-dasharray": "3 3"}, svg);
+  const guide = el("line", {y1: m.t, y2: H - m.b, stroke: "#1C2238", "stroke-width": 1, opacity: 0}, svg);
+  const hit = el("rect", {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent"}, svg);
+  const on = Object.fromEntries(o.series.map(s => [s.n, true]));
+  hit.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect(); const vx = (e.clientX - r.left) / r.width * W;
+    let i = 0, best = 1e9; xs.forEach((v, k) => { const d = Math.abs(X(v) - vx); if (d < best) {best = d; i = k;} });
+    guide.setAttribute("x1", X(xs[i])); guide.setAttribute("x2", X(xs[i])); guide.setAttribute("opacity", .35);
+    const rows = o.series.filter(s => on[s.n] && s.v[i] != null).map(s => `<span style="color:${s.c}">■</span> ${s.n}: <b>${o.fmt ? o.fmt(s.v[i]) : s.v[i]}</b>`).join("<br>");
+    showTip(e, `<b>${o.xLabel}: ${o.xfmt ? o.xfmt(xs[i]) : xs[i]}</b><br>${rows}`);
+  });
+  hit.addEventListener("mouseleave", () => {guide.setAttribute("opacity", 0); hideTip();});
+  if (o.legend !== false) {
+    const lg = document.createElement("div"); lg.className = "legend"; box.appendChild(lg);
+    o.series.forEach(s => { const b = document.createElement("button"); b.setAttribute("aria-pressed", "true"); b.innerHTML = `<i style="background:${s.c}"></i>${s.n}`;
+      b.onclick = () => { on[s.n] = !on[s.n]; b.setAttribute("aria-pressed", on[s.n]); paths[s.n].style.opacity = on[s.n] ? 1 : 0; svg.querySelectorAll(`circle[data-s="${CSS.escape(s.n)}"]`).forEach(c => c.style.opacity = on[s.n] ? 1 : 0); };
+      lg.appendChild(b); });
+  }
+  return svg;
+}
+
+/* ---------- horizontal bar chart ---------- */
+function barChart(box, o){
+  head(box, o.title, o.hint);
+  const rowH = o.rowH || 26, m = {l: o.left || 190, r: 60, t: 6, b: 30}, W = 640, H = m.t + m.b + rowH * o.items.length;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.title}, box);
+  const X = v => m.l + (v - o.x0) / (o.x1 - o.x0) * (W - m.l - m.r);
+  o.ticks.forEach(t => { el("line", {x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: "#E7ECF1"}, svg); const tx = el("text", {x: X(t), y: H - m.b + 15, "text-anchor": "middle"}, svg); tx.textContent = o.fmt(t); });
+  const xl = el("text", {x: (W + m.l) / 2, y: H - 3, "text-anchor": "middle"}, svg); xl.textContent = o.xLabel;
+  o.items.forEach((it, i) => {
+    const y = m.t + i * rowH;
+    const lab = el("text", {x: m.l - 8, y: y + rowH / 2 + 4, "text-anchor": "end", "font-weight": it.bold ? 600 : 400}, svg); lab.textContent = it.label; if (it.bold) lab.style.fill = "#1C2238";
+    const w = Math.max(0, X(it.v) - X(o.x0));
+    const r = el("rect", {x: X(o.x0), y: y + 5, height: rowH - 10, width: reduce ? w : 0, rx: 3, fill: it.c}, svg);
+    if (!reduce) { r.style.transition = `width .9s cubic-bezier(.2,.7,.2,1) ${i * 40}ms`; requestAnimationFrame(() => requestAnimationFrame(() => r.setAttribute("width", w))); }
+    if (it.err) el("line", {x1: X(it.v - it.err), x2: X(it.v + it.err), y1: y + rowH / 2, y2: y + rowH / 2, stroke: "#1C2238", "stroke-width": 1.2, opacity: .55}, svg);
+    const val = el("text", {x: X(Math.min(o.x1, it.v + (it.err || 0))) + 6, y: y + rowH / 2 + 4}, svg); val.textContent = o.fmt(it.v);
+    const hit = el("rect", {x: 0, y, width: W, height: rowH, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(e, it.tip || `<b>${it.label}</b><br>${o.fmt(it.v)}`)); hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+/* ================================================================ hero: 569 nuclei */
+(function(){
+  const cv = $("#cells"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const N = 569, nMal = 212;
+  const P = [];
+  // class labels, then a stratified hold-out of 86 (32 malignant)
+  for (let i = 0; i < N; i++) P.push({mal: i < nMal, test: false});
+  P.filter(p => p.mal).slice(0, 32).forEach(p => p.test = true);
+  P.filter(p => !p.mal).slice(0, 54).forEach(p => p.test = true);
+  P.forEach(p => { p.r = 3.2 + rnd() * 2.4; p.x = W / 2; p.y = H / 2; p.fold = 0; p.ph = rnd() * 6.28; });
+  const dev = P.filter(p => !p.test), test = P.filter(p => p.test);
+  // fold assignment (round robin keeps folds stratified)
+  dev.filter(p => p.mal).forEach((p, i) => p.fold = i % 10); dev.filter(p => !p.mal).forEach((p, i) => p.fold = i % 10);
+  function layout(step){
+    if (step === 0) { // a scattered slide: rough separation, as in the PCA
+      P.forEach(p => { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * 175; const cx = p.mal ? W * .64 : W * .36; p.tx = cx + Math.cos(a) * rr * (p.mal ? 1.15 : 1); p.ty = H * .5 + Math.sin(a) * rr * 1.25; });
+    } else if (step === 1) { // dev block left, test block right
+      dev.forEach((p, i) => { const c = i % 23, r = Math.floor(i / 23); p.tx = 34 + c * 20; p.ty = 112 + r * 20; });
+      test.forEach((p, i) => { const c = i % 5, r = Math.floor(i / 5); p.tx = W - 128 + c * 20; p.ty = 112 + r * 20; });
+    } else { // 10 fold columns + test kept aside
+      const cnt = Array(10).fill(0);
+      dev.slice().sort((a, b) => a.fold - b.fold || a.mal - b.mal).forEach(p => { const k = cnt[p.fold]++; const c = k % 4, r = Math.floor(k / 4); p.tx = 34 + p.fold * 60 + c * 12; p.ty = 190 + r * 13; });
+      test.forEach((p, i) => { const c = i % 6, r = Math.floor(i / 6); p.tx = W - 98 + c * 12; p.ty = 190 + r * 13; });
+    }
+  }
+  const caps = [
+    "569 patients, one dot each. Pink tumours are malignant, teal ones benign. Each dot carries 30 measurements of its cell nuclei.",
+    "We set aside 86 patients (15%, stratified, seed 42) as a test set used once, at the very end. The other 483 are for development.",
+    "The 483 development patients are cut into 10 stratified folds. This is repeated 3 times with different shuffles: 30 folds, identical for every model.",
+    "Each model is trained on 9 folds and scored on the highlighted one, 30 times. The test set (right) is still untouched."];
+  let step = 0, hl = -1, last = 0;
+  function go(s){ step = s; layout(s); $("#cellCaption").textContent = caps[s]; document.querySelectorAll(".steps button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.step === s)); if (reduce) P.forEach(p => {p.x = p.tx; p.y = p.ty;}); }
+  document.querySelectorAll(".steps button").forEach(b => b.onclick = () => { auto = false; go(+b.dataset.step); });
+  let auto = !reduce, autoT = 0;
+  function frame(t){
+    const dt = Math.min(50, t - last); last = t;
+    if (auto) { autoT += dt; if (autoT > 4200) { autoT = 0; go((step + 1) % 4); } }
+    if (step === 3) hl = Math.floor(t / 700) % 10; else hl = -1;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = "600 24px Instrument Sans, Segoe UI, sans-serif"; ctx.fillStyle = "#C9CDEA";
+    if (step === 1) { ctx.fillText("Development: 483", 26, 76); ctx.fillText("Test: 86", W - 136, 76); }
+    if (step >= 2) { ctx.fillText("10 folds, repeated 3 times", 26, 140); ctx.fillText("Test: 86", W - 104, 140);
+      ctx.font = "500 18px Instrument Sans, Segoe UI, sans-serif"; for (let f = 0; f < 10; f++) ctx.fillText(String(f + 1), 48 + f * 60, 380); }
+    for (const p of P) {
+      const k = reduce ? 1 : 0.075; p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
+      const wob = (step === 0 && !reduce) ? Math.sin(t / 900 + p.ph) * .9 : 0;
+      let a = 1; if (step === 3 && !p.test) a = p.fold === hl ? 1 : .28; if (step >= 2 && p.test) a = .45;
+      const r = step >= 2 ? 4.6 : step === 1 ? 7 : p.r;
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(p.x + wob, p.y, r, 0, 6.283);
+      ctx.fillStyle = p.mal ? "#F2799F" : "#5CC8BC"; ctx.fill();
+      if (step === 0) { ctx.globalAlpha = a * .55; ctx.beginPath(); ctx.arc(p.x + wob - r * .25, p.y - r * .25, r * .35, 0, 6.283); ctx.fillStyle = "#0E1430"; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (step === 3) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(24 + hl * 60, 178, 56, 176); ctx.fillStyle = "#fff"; ctx.font = "600 22px Instrument Sans, Segoe UI, sans-serif";
+      ctx.fillText("validation = fold " + (hl + 1) + ", training = the other 9", 26, 440); ctx.fillStyle = "#C9CDEA"; ctx.font = "500 19px Instrument Sans, Segoe UI, sans-serif"; ctx.fillText("test set: still untouched", W - 230, 470); }
+    requestAnimationFrame(frame);
+  }
+  P.forEach(p => { p.x = W / 2 + (rnd() - .5) * 40; p.y = H / 2 + (rnd() - .5) * 40; });
+  go(0); requestAnimationFrame(frame);
+})();
+
+/* ================================================================ story pipeline */
+(function(){
+  const S = [
+    ["00", "Understand the data", "#nb00", "Explore the 569 patients before any model.", "Class balance, separability and correlations tell us what accuracy is realistic and warn us that correlated features will split importance in the XAI chapter."],
+    ["01", "Reproduce the paper", "#nb01", "Rebuild the MATLAB network and the Taguchi study.", "You cannot criticise a result you have not reproduced. We copied MATLAB's defaults exactly so the gap with 98.8% cannot be blamed on our implementation."],
+    ["02–07.1", "Tune the ANN six ways", "#part1", "Grid, Random, Bayesian GP, Optuna TPE, Hyperband, NSGA-II vs Taguchi.", "Same network, same space, same budget of 48 trainings: only the search method changes, so any difference is due to the method."],
+    ["02–07.2", "Compare six ensembles", "#part2", "XGBoost, LightGBM, CatBoost, HistGB, Extra Trees, Stacking.", "Mandatory in the brief: is the ANN still competitive? All tuned the same way (Optuna TPE, 50 trials) so only the model changes."],
+    ["08", "Compare with statistics", "#nb08", "Leaderboards and paired tests across the 30 shared folds for all 13 models.", "Small data makes mean differences unreliable, so we use the Friedman test, then Wilcoxon on paired folds with Holm correction."]];
+  const pipe = $("#pipe");
+  S.forEach((s, i) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === 0); b.innerHTML = `<span class="k">${s[0]}</span><span class="t">${s[1]}</span>`; b.onclick = () => show(i); pipe.appendChild(b); });
+  function show(i){ [...pipe.children].forEach((b, k) => b.setAttribute("aria-selected", k === i)); const s = S[i];
+    $("#pipeDetail").innerHTML = `<h4>${s[1]}</h4><p><b>What:</b> ${s[3]}</p><p><b>Why:</b> ${s[4]}</p><p><a href="${s[2]}">Go to this chapter</a></p>`; }
+  show(0);
+})();
+
+/* ================================================================ protocol settings */
+(function(){
+  const S = [
+    ["Random seed", "42", "Same randomness for everyone", "Every split, fold, model and search uses seed 42, so anyone who re-runs a notebook gets exactly the same numbers. Reproducibility is required by the brief."],
+    ["Label encoding", "malignant = 1", "The class we want to detect is positive", "Sensitivity then means “share of cancers detected”, the clinical convention. The paper did the opposite (benign positive), which hid its missed cancers."],
+    ["Held-out test set", "15% · 86 patients", "Used once, at the very end", "Stratified (32 malignant), fixed by seed 42. Nobody tunes on it, so it gives an honest final check. It is small (one error = 1.2 points), so it cannot rank models."],
+    ["Comparison CV", "10-fold × 3 = 30 folds", "Same folds for every model", "RepeatedStratifiedKFold on the 483 development patients. Because all 13 models see exactly the same 30 folds, we can compare them fold by fold with paired tests."],
+    ["Tuning CV", "5-fold, F1", "Tuning never sees the comparison folds' scores", "Searches score configurations with stratified 5-fold CV on the development set. F1 balances missed cancers and false alarms better than accuracy on unbalanced classes."],
+    ["Preprocessing", "inside a Pipeline", "No information leaks from validation data", "Scalers and imputers are fitted on the training part of each fold only. Fitting them on all the data first would leak the validation fold's statistics into training."],
+    ["Budgets", "48 ANN trainings · 50 TPE trials", "Fair comparisons", "Part 1 methods all get 48 trainings (the size of the grid). Part 2 ensembles all get 50 Optuna TPE trials. Equal budgets mean a method cannot win just by trying more."],
+    ["Metrics", "8 metrics + time", "Accuracy alone hides missed cancers", "Accuracy, sensitivity, specificity, precision, F1, ROC-AUC, PR-AUC, fit time, and test false negatives / positives, as the brief requires."],
+    ["Statistics", "Friedman → Wilcoxon → Holm", "Separate real differences from luck", "A global test first, then paired fold-by-fold tests, corrected for the number of pairs. See chapter 08."],
+    ["Results format", "one CSV pair per model", "Six people, no merge conflicts", "Each notebook writes its own <code>&lt;model&gt;_summary.csv</code> and <code>_folds.csv</code>. Comparison notebooks only read these files, so nobody edits another member's file."]];
+  const box = $("#settings");
+  S.forEach(s => { const d = document.createElement("details"); d.className = "set";
+    d.innerHTML = `<summary><span class="what">${s[0]}</span><span class="val">${s[1]}</span><span class="why">Why: ${s[2].toLowerCase()} (open for details)</span></summary><div class="body"><p><b>${s[2]}.</b> ${s[3]}</p></div>`; box.appendChild(d); });
+})();
+
+/* ================================================================ 00 separation */
+barChart($("#chSep"), {title: "How well each feature separates benign from malignant", hint: "Absolute difference of the class means in standard deviations (top 12 of 30). Hover a bar.",
+  items: D.sep.map(([f, v]) => ({label: f, v, c: /concave|concavity|compact/.test(f) ? C.eos : C.ann})), x0: 0, x1: 1.8, ticks: [0, .5, 1, 1.5], fmt: v => v.toFixed(2), xLabel: "standardised mean difference", left: 170});
+
+/* ================================================================ 01 taguchi + calculator */
+(function(){
+  const n = Object.keys(D.tag_neurons).map(Number), nv = Object.values(D.tag_neurons);
+  lineChart($("#chTagN"), {title: "S/N ratio by number of hidden neurons", hint: "Range 0.04 dB: within run-to-run noise. The paper picked 15.", x: n, series: [{n: "S/N (dB)", c: C.ann, v: nv}], y0: -0.34, y1: -0.14, yTicks: [-.3, -.25, -.2, -.15], fmt: v => (+v).toFixed(2), xLabel: "hidden neurons", yLabel: "mean S/N (dB)", dots: true, legend: false, h: 240, marker: 15});
+  const pk = Object.keys(D.tag_part), pv = Object.values(D.tag_part);
+  barChart($("#chTagP"), {title: "S/N ratio by data partition", hint: "Range 0.14 dB: 70/15/15 is clearly best, as in the paper.", items: pk.map((k, i) => ({label: k, v: pv[i] + 0.34, c: k === "70/15/15" ? C.ann : C.lr, tip: `<b>${k}</b><br>S/N ${pv[i].toFixed(3)} dB`, bold: k === "70/15/15"})), x0: 0, x1: .2, ticks: [0, .05, .1, .15, .2], fmt: v => (v - .34).toFixed(2), xLabel: "mean S/N (dB)", left: 90, rowH: 38});
+  function check(){ const a = parseFloat($("#accIn").value); const out = $("#accOut"); if (isNaN(a)) {out.textContent = ""; return;}
+    const res = [170, 85].map(nt => { const k = Math.round(a / 100 * nt); const exact = k / nt * 100; return {nt, k, exact, ok: Math.abs(exact - a) < 0.05}; });
+    const r170 = res[0], r85 = res[1];
+    out.className = "verdict " + (r170.ok || r85.ok ? "ok" : "bad");
+    out.innerHTML = `<b>${a.toFixed(1)}%</b> on 170 patients would need ${(a / 100 * 170).toFixed(2)} correct answers; the closest possible value is ${r170.k}/170 = <b>${r170.exact.toFixed(2)}%</b>.<br>
+      On 85 patients the closest is ${r85.k}/85 = <b>${r85.exact.toFixed(2)}%</b>.<br>` + (r170.ok || r85.ok ? "This value can come from the stated test set." : "<b>Impossible</b> with the stated test set: this is the case for 22 of the 30 values in the paper's Table 3.") +
+      `<br><span class="note">Try 98.8, 97.1, 98.2 or 99.4.</span>`; }
+  $("#accIn").addEventListener("input", check); check();
+})();
+
+/* ================================================================ Part 1: step flow */
+$("#p1flow").innerHTML = [
+  ["Load and split", "483 development patients; the 86 test patients stay locked away."],
+  ["Search", "The method proposes a configuration; <code>make_ann</code> is trained on 4 folds and scored on the 5th, five times; mean F1 = the score. Repeat 48 times."],
+  ["Pick the best", "The configuration with the highest tuning F1 is kept; every trial is saved to <code>results/search/</code>."],
+  ["Re-evaluate fairly", "The chosen network is retrained on the 30 shared comparison folds (<code>cv_evaluate</code>): new, independent scores."],
+  ["Test once", "Retrained on all 483 patients, scored once on the 86 test patients (<code>test_evaluate</code>)."],
+  ["Save", "<code>save_results</code> writes one summary CSV and one folds CSV, read later by notebook 08."]
+].map(([t, d], i) => `<div class="fstep"><span class="fi">${i + 1}</span><b>${t}</b><p>${d}</p></div>`).join("");
+
+/* ================================================================ Part 1: trial scatter */
+(function(){
+  const T = D.trials, names = Object.keys(T);
+  const notes = {
+    "Grid Search": "Only 2 values of α and 2 learning rates: the 48 networks sit on 4 spots (spread slightly here so you can see them). It never tries anything between grid lines. 10 of 48 failed, almost all with the smaller learning rate.",
+    "Random Search": "Points are scattered over the whole plane, independently. Good coverage of each axis, but 13 of 48 trainings fall in bad zones (mostly very small learning rates, where the network stops before it has learned).",
+    "Bayesian GP": "The first points are random; then the Gaussian process pulls the search towards high learning rates (0.01–0.1), where most good networks are. Only 5 failures. 15 of its last 24 trials use 30 neurons.",
+    "Optuna TPE": "It starts from the same random points as GP (same seed) and then concentrates even more: 21 of its last 24 trials use one layer of 30 neurons, mostly with the logistic activation.",
+    "Hyperband": "Dot size = number of folds used: small dots were stopped after 1 fold (18 networks), medium after 3 (21), large ones ran all 5 (9). Their scores are partial, which is why more red dots appear.",
+    "Genetic NSGA-II": "Generation 0 is random; generations 1–3 are children of the best parents, so later points cluster around the good region (hover a dot to see its generation)."};
+  const seg = $("#trSeg"); let cur = names[0];
+  names.forEach((n, i) => { const b = document.createElement("button"); b.textContent = n; b.setAttribute("aria-pressed", i === 0); b.onclick = () => { cur = n; draw(n, false); }; seg.appendChild(b); });
+  $("#trPlay").onclick = () => draw(cur, true);
+  const W = 640, H = 330, m = {l: 58, r: 120, t: 12, b: 42};
+  const X = v => m.l + (Math.log10(v) + 4) / 3 * (W - m.l - m.r), Y = v => H - m.b - (Math.log10(v) + 5) / 4 * (H - m.t - m.b);
+  const colr = s => { if (s == null) return "#B8BFCC"; if (s < 0.9) return C.eos; const t = Math.max(0, Math.min(1, (s - .9) / .065)); return `hsl(${245 - t * 5},${40 + t * 25}%,${82 - t * 52}%)`; };
+  let timers = [];
+  function shape(parent, s, x, y, r, fill, stroke){
+    const a = {fill, stroke: stroke || "none", "stroke-width": stroke ? 1.4 : 0};
+    if (s === "sq") return el("rect", Object.assign({x: x - r * .85, y: y - r * .85, width: r * 1.7, height: r * 1.7, rx: 1}, a), parent);
+    if (s === "tri") return el("path", Object.assign({d: `M${x},${y - r * 1.1}L${x + r},${y + r * .75}L${x - r},${y + r * .75}Z`}, a), parent);
+    return el("circle", Object.assign({cx: x, cy: y, r}, a), parent);
+  }
+  function draw(n, animate){
+    timers.forEach(clearTimeout); timers = [];
+    [...seg.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === n));
+    const box = $("#chTrials"); box.innerHTML = "";
+    head(box, `${n}: the 48 configurations it trained`, "x = learning rate, y = L2 penalty α (both log scale). Shape = activation. Hover a dot.");
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Trials of ${n}`}, box);
+    [1e-4, 1e-3, 1e-2, 1e-1].forEach(t => { el("line", {x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: "#E7ECF1"}, svg); el("text", {x: X(t), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = t; });
+    [1e-5, 1e-4, 1e-3, 1e-2, 1e-1].forEach(t => { el("line", {x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: "#E7ECF1"}, svg); el("text", {x: m.l - 6, y: Y(t) + 4, "text-anchor": "end"}, svg).textContent = t; });
+    el("text", {x: (W - m.r + m.l) / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = "learning rate";
+    el("text", {x: 12, y: (H - m.b + m.t) / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${(H - m.b + m.t) / 2})`}, svg).textContent = "L2 penalty α";
+    const lx = W - m.r + 18; let ly = m.t + 10;
+    el("text", {x: lx - 6, y: ly - 2, "font-weight": 600}, svg).textContent = "tuning F1"; ly += 14;
+    [["≥ 0.96", .965], ["0.94", .94], ["0.92", .915], ["< 0.90 failed", .5]].forEach(([l, s]) => { el("circle", {cx: lx, cy: ly, r: 5, fill: colr(s)}, svg); el("text", {x: lx + 10, y: ly + 4}, svg).textContent = l; ly += 17; });
+    ly += 8; [["logistic", "sq"], ["tanh", "tri"], ["ReLU", "ci"]].forEach(([l, s]) => { shape(svg, s, lx, ly, 5, "#7D8AA0"); el("text", {x: lx + 10, y: ly + 4}, svg).textContent = l; ly += 17; });
+    ly += 8; shape(svg, "ci", lx, ly, 8, "none", "#1C2238"); el("text", {x: lx + 14, y: ly + 4}, svg).textContent = "chosen";
+    const pts = T[n]; let best = -1, bs = -1;
+    pts.forEach((p, i) => { if (p[2] != null && p[2] > bs && (n !== "Hyperband" || p[5] === 5)) { bs = p[2]; best = i; } });
+    pts.forEach((p, i) => {
+      let x = X(p[1]), y = Y(p[0]);
+      if (n === "Grid Search") { const k = ["(15)", "(30)", "(64)", "(30,15)"].indexOf(p[4]), a = ["logistic", "tanh", "relu"].indexOf(p[3]); x += (k - 1.5) * 10; y += (a - 1) * 11; }
+      const r = n === "Hyperband" ? 2.5 + (p[5] || 1) * 1.1 : 5;
+      const sh = p[3] === "logistic" ? "sq" : p[3] === "tanh" ? "tri" : "ci";
+      const g = el("g", {}, svg); shape(g, sh, x, y, r, colr(p[2]), "#fff");
+      if (i === best) shape(g, "ci", x, y, r + 5, "none", "#1C2238");
+      const extra = n === "Hyperband" ? `<br>folds used: ${p[5]} of 5` : n === "Genetic NSGA-II" ? `<br>generation ${p[5]}` : "";
+      g.addEventListener("mousemove", e => showTip(e, `<b>Training ${i + 1}${i === best ? " (chosen)" : ""}</b><br>layers ${p[4]}, ${p[3]}<br>α = ${p[0].toPrecision(2)}, lr = ${p[1].toPrecision(2)}<br>tuning F1 = ${p[2] == null ? "–" : p[2].toFixed(3)}${extra}`));
+      g.addEventListener("mouseleave", hideTip);
+      if (animate && !reduce) { g.style.opacity = 0; g.style.transition = "opacity .25s"; timers.push(setTimeout(() => g.style.opacity = 1, i * 90)); }
+    });
+    $("#trNote").textContent = notes[n];
+  }
+  draw(cur, false);
+})();
+
+/* ================================================================ member tabs */
+const MEMBERS = [
+  {name: "Mohamed Sadek Déjoui", nb: "02", m1: {method: "Grid Search", acc: 96.28, how: "Tries every combination of a fixed list of values: 4 layer sizes × 3 activations × 2 penalties (10⁻⁴, 10⁻²) × 2 learning rates (10⁻³, 10⁻²) = 48.", why: "The simplest, fully reproducible baseline, and the standard tool (GridSearchCV). It sets the budget of 48 for everyone.", res: "Best CV accuracy of Part 1 with the most honest tuning score (optimism +0.001): a coarse grid cannot overfit fine details of the tuning folds.", best: {"layers": "(30)", "activation": "ReLU", "α (L2)": "0.01", "learning rate": "0.01", "search time": "13 s"}},
+    m2: {model: "XGBoost", fam: "Boosting", acc: 96.14, how: "Gradient boosting: adds small trees one after another; each new tree predicts the errors left by the previous ones. L1/L2 penalties and row/column sampling limit overfitting.", why: "The reference boosting library for tabular data and the brief's “Gradient Boosting / XGBoost” item.",
+      space: [["trees", "50–600", "400"], ["learning rate", "0.01–0.3 (log)", "0.18"], ["max depth", "2–8", "3"], ["min child weight", "0.5–10 (log)", "2.6"], ["row sample", "0.5–1", "0.89"], ["column sample", "0.3–1", "0.42"], ["L2 / L1", "10⁻³–10 / 10⁻³–1", "0.20 / 0.015"]],
+      res: "Shallow trees (depth 3) with strong column sampling: TPE preferred many weak, decorrelated trees."}},
+  {name: "Mohamed Merhbene", nb: "03", m1: {method: "Random Search", acc: 95.52, how: "Draws 48 random configurations from the continuous ranges (log scale for α and learning rate).", why: "Often beats grid search when only a few hyperparameters matter, because each axis gets 48 different values instead of 2–4 [Bergstra & Bengio 2012].", res: "Fastest to reach its best (4 trainings) and the cheapest search (12 s), but 13 of 48 trainings failed in low learning-rate zones.", best: {"layers": "(30)", "activation": "ReLU", "α (L2)": "0.021", "learning rate": "0.079", "search time": "3 s"}},
+    m2: {model: "LightGBM", fam: "Boosting", acc: 96.83, how: "Gradient boosting that grows each tree leaf by leaf (always splitting the leaf that reduces the error most) and bins features into histograms: very fast.", why: "A fast, modern alternative to XGBoost, widely used in practice.",
+      space: [["trees", "50–600", "75"], ["learning rate", "0.01–0.3 (log)", "0.25"], ["leaves", "4–64", "62"], ["max depth", "none or 2–8", "none"], ["min child samples", "5–50", "46"], ["row / column sample", "0.5–1 / 0.3–1", "0.63 / 0.76"], ["L2 / L1", "10⁻³–10 / 10⁻³–1", "0.018 / 0.036"]],
+      res: "Few trees with a high learning rate. min_child_samples = 46 is an absolute count: it later made LightGBM collapse with small training sets (chapter 09)."}},
+  {name: "Melek Ben Rejeb", nb: "04", m1: {method: "Bayesian GP", acc: 95.80, how: "Fits a Gaussian-process model of “score as a function of the settings” and picks the next configuration with the best expected improvement (scikit-optimize).", why: "Uses every past result to choose the next one, so it should need fewer trainings. The classic Bayesian optimisation method.", res: "Highest tuning F1 of all (0.963), but the most optimistic: its 30-fold F1 is 0.022 lower. It overfitted the 5 tuning folds.", best: {"layers": "(30)", "activation": "logistic", "α (L2)": "0.0022", "learning rate": "0.032", "search time": "52 s"}},
+    m2: {model: "CatBoost", fam: "Boosting", acc: 96.83, how: "Gradient boosting with symmetric (oblivious) trees, where every node at the same depth uses the same split, and ordered boosting to reduce overfitting.", why: "Strong regularisation and robust defaults, useful on small datasets.",
+      space: [["iterations", "100–1000", "650"], ["learning rate", "0.01–0.3 (log)", "0.20"], ["depth", "2–8", "2"], ["L2 leaf reg", "1–10 (log)", "4.3"], ["bagging temperature", "0–1", "0.33"], ["random strength", "10⁻³–10 (log)", "3.9"], ["border count", "32–255", "106"]],
+      res: "Depth 2 (trees with a single interaction) and strong randomness: the data needs very little tree complexity."}},
+  {name: "Ahmed Amine Habouba", nb: "05", m1: {method: "Optuna TPE", acc: 96.28, how: "Tree-structured Parzen Estimator: splits past trials into good and bad, models the density of each, and samples where good configurations are much more likely than bad ones.", why: "The default sampler of Optuna, a modern Bayesian method that handles categorical choices (layers, activation) naturally.", res: "Ties Grid Search for the best CV accuracy; reached 99% of its best in 9 trainings; then focused almost only on one layer of 30 neurons.", best: {"layers": "(30)", "activation": "logistic", "α (L2)": "1.6e-5", "learning rate": "0.035", "search time": "30 s"}},
+    m2: {model: "HistGradientBoosting", fam: "Boosting", acc: 96.49, how: "scikit-learn's own histogram-based gradient boosting (inspired by LightGBM).", why: "A boosting model native to scikit-learn: no extra library, same API as the rest of the project.",
+      space: [["iterations", "50–600", "300"], ["learning rate", "0.01–0.3 (log)", "0.105"], ["max leaf nodes", "4–64", "4"], ["max depth", "none or 2–8", "8"], ["min samples / leaf", "5–50", "26"], ["L2 regularisation", "10⁻⁴–10 (log)", "0.095"], ["max features", "0.3–1", "0.32"]],
+      res: "Only 4 leaves per tree: again, many very small trees."}},
+  {name: "Imen Goutali", nb: "06", m1: {method: "Hyperband", acc: 96.21, how: "Starts many configurations on 1 fold, keeps the best third and gives them 3 folds, then the best of those get all 5 (successive halving, Optuna HyperbandPruner).", why: "Stops bad configurations early to save training time: the brief's question of search efficiency.", res: "Only 9 of 48 networks ran all 5 folds (18 stopped after 1 fold, 21 after 3). Low optimism (+0.004), but the worst test score (4 missed cancers of 32), a reminder that 86 test patients are noisy.", best: {"layers": "(30)", "activation": "logistic", "α (L2)": "0.0012", "learning rate": "0.020", "trials": "9 complete / 39 pruned"}},
+    m2: {model: "Extra Trees", fam: "Bagging", acc: 95.86, how: "Many very random decision trees: split thresholds are drawn at random, then the trees vote. Averaging many noisy trees lowers variance.", why: "The bagging family of the brief (Random Forest / Bagging), with even more randomness than Random Forest.",
+      space: [["trees", "100–1000", "800"], ["max depth", "none or 3–20", "10"], ["min samples split", "2–20", "5"], ["min samples leaf", "1–10", "3"], ["max features", "sqrt, log2 or 0.2–1", "log2"], ["bootstrap / criterion", "yes·no / gini·entropy", "yes / gini"], ["class weight", "none or balanced", "balanced"]],
+      res: "Lowest accuracy but the 2nd best sensitivity (95.2%), thanks to class_weight = balanced, which gives more weight to the malignant class."}},
+  {name: "Ahd Ben Abdlh", nb: "07", m1: {method: "Genetic NSGA-II", acc: 95.45, how: "Evolves a population of 12 configurations over 4 generations: the best become parents, their settings are mixed (crossover) and randomly changed (mutation).", why: "An evolutionary method that can optimise several objectives at once (e.g. F1 and network size).", res: "Fast to a high tuning F1, but the lowest CV accuracy and an optimism of +0.020: with only 4 generations, it exploited lucky tuning scores.", best: {"layers": "(30)", "activation": "logistic", "α (L2)": "0.0013", "learning rate": "0.039", "population": "12 × 4 generations"}},
+    m2: {model: "Stacking", fam: "Stacking", acc: 97.52, how: "Trains 4 different base models (ANN, SVM, logistic regression, Extra Trees). Their out-of-fold probabilities become the inputs of a logistic-regression meta-learner, which learns how much to trust each one.", why: "Answers the brief's question “does ANN + ensembles help?”. The base models are deliberately different, so their errors differ.",
+      space: [["ANN hidden layers", "(15), (30), (64), (30,15)", "(64)"], ["ANN α", "10⁻⁵–10⁻¹ (log)", "0.0008"], ["SVM C / γ", "0.1–100 / 10⁻⁴–0.1", "40.4 / 0.0025"], ["LR C", "0.01–100 (log)", "6.2"], ["Extra Trees size", "100–500", "100"], ["meta C", "0.01–100 (log)", "0.89"], ["passthrough", "no / yes", "no"]],
+      res: "Best model of the project (97.5%) with the highest sensitivity (95.6%). Passthrough = no: the meta-learner only needs the 4 probabilities, not the raw features."}}];
+function kv(obj){ return `<dl class="kv">` + Object.entries(obj).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("") + `</dl>`; }
+function memberTabs(tabsSel, panelSel, part){
+  const tabs = $(tabsSel), panel = $(panelSel);
+  MEMBERS.forEach((m, i) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === 0);
+    b.textContent = `${m.nb}.${part} · ${part === 1 ? m.m1.method : m.m2.model}`; b.onclick = () => show(i); tabs.appendChild(b); });
+  function show(i){ [...tabs.children].forEach((b, k) => b.setAttribute("aria-selected", k === i)); const m = MEMBERS[i], x = part === 1 ? m.m1 : m.m2;
+    const right = part === 1 ? `<h4>Configuration it chose</h4>${kv(x.best)}` :
+      `<h4>Search space and TPE's choice</h4><table class="data sp"><tr><th>Hyperparameter</th><th>Range searched</th><th class="n">Chosen</th></tr>${x.space.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n"><b>${r[2]}</b></td></tr>`).join("")}</table>`;
+    panel.innerHTML = `<div class="member"><div class="panel"><h4><span>${part === 1 ? x.method : x.model}${x.fam && x.fam !== x.model ? ` <small>· ${x.fam}</small>` : ""}</span><span class="acc">${x.acc.toFixed(2)}% CV</span></h4>
+      <p><b>How it works.</b> ${x.how}</p><p><b>Why we used it.</b> ${x.why}</p><p><b>What happened.</b> ${x.res}</p><p class="note">Notebook ${m.nb}.${part} · ${m.name}</p></div>
+      <div class="panel">${right}</div></div>`; }
+  show(0);
+}
+memberTabs("#p1tabs", "#p1panel", 1); memberTabs("#p2tabs", "#p2panel", 2);
+
+/* ================================================================ Part 1 charts */
+(function(){
+  const cols = ["#3E3A8F", "#9AA3B5", "#C2416E", "#1F7A99", "#C98A1B", "#2A8C82"];
+  const names = Object.keys(D.search);
+  lineChart($("#chSearch"), {title: "Best tuning F1 found so far, for the same budget of 48 trainings", hint: "Click a method in the legend to hide it; hover to read values.",
+    x: Array.from({length: 48}, (_, i) => i + 1), xTicks: [1, 8, 16, 24, 32, 40, 48],
+    series: names.map((n, i) => ({n, c: cols[i], v: D.search[n]})), y0: .92, y1: .965, yTicks: [.92, .93, .94, .95, .96], fmt: v => (+v).toFixed(3), xLabel: "configurations trained", yLabel: "tuning F1 (5 folds)"});
+  const cu = [["Grid Search", .9498, .9485], ["Random Search", .9508, .9383], ["Bayesian GP", .9628, .9412], ["Optuna TPE", .9598, .9482], ["Hyperband", .9517, .9475], ["Genetic NSGA-II", .9571, .9371]];
+  const box = $("#chCurse"); head(box, "The winner's curse: score during the search vs score on 30 new folds", "Grey = best tuning F1 the method reported; indigo = F1 of the same network on the 30 comparison folds. The gap is optimism.");
+  const W = 640, rowH = 34, m = {l: 130, r: 70, t: 6, b: 30}, H = m.t + m.b + rowH * cu.length; const svg = el("svg", {viewBox: `0 0 ${W} ${H}`}, box);
+  const X = v => m.l + (v - .93) / .035 * (W - m.l - m.r);
+  [.93, .94, .95, .96].forEach(t => { el("line", {x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: "#E7ECF1"}, svg); el("text", {x: X(t), y: H - m.b + 15, "text-anchor": "middle"}, svg).textContent = t.toFixed(2); });
+  cu.forEach(([l, t, c], i) => { const y = m.t + i * rowH + rowH / 2;
+    el("text", {x: m.l - 8, y: y + 4, "text-anchor": "end"}, svg).textContent = l;
+    el("line", {x1: X(c), x2: X(t), y1: y, y2: y, stroke: C.eos, "stroke-width": 3, opacity: .45}, svg);
+    el("circle", {cx: X(t), cy: y, r: 6, fill: "#9AA3B5"}, svg); el("circle", {cx: X(c), cy: y, r: 6, fill: C.ann}, svg);
+    el("text", {x: Math.max(X(t), X(c)) + 10, y: y + 4, "font-weight": 600}, svg).textContent = "+" + (t - c).toFixed(3);
+    const hit = el("rect", {x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${l}</b><br>tuning F1 ${t.toFixed(4)}<br>30-fold F1 ${c.toFixed(4)}<br>optimism ${(t - c).toFixed(4)}`)); hit.addEventListener("mouseleave", hideTip); });
+  const P1 = [["Grid Search", 96.28, 2.18], ["Optuna TPE", 96.28, 1.98], ["Hyperband", 96.21, 2.02], ["Taguchi (paper copy)", 96.00, 2.69], ["Bayesian GP", 95.80, 1.98], ["Random Search", 95.52, 2.41], ["Genetic NSGA-II", 95.45, 2.36]];
+  barChart($("#chP1"), {title: "CV accuracy of the seven tuned ANNs (30 shared folds)", hint: "Line = ± 1 standard deviation across folds. All within 0.83 points; no significant pair.",
+    items: P1.map(([l, v, e]) => ({label: l, v, err: e, c: l.startsWith("Taguchi") ? "#C98A1B" : C.ann, tip: `<b>${l}</b><br>${v.toFixed(2)}% ± ${e.toFixed(2)}`})), x0: 92, x1: 100, ticks: [92, 94, 96, 98, 100], fmt: v => v.toFixed(2) + "%", xLabel: "CV accuracy (%)", left: 160});
+})();
+
+/* p-value matrix */
+function pmatrix(sel, names, rows){
+  const get = (a, b) => { for (const r of rows) { if (r[0] === a && r[1] === b) return {d: r[2], p: r[3], h: r[4]}; if (r[0] === b && r[1] === a) return {d: -r[2], p: r[3], h: r[4]}; } return null; };
+  const col = h => h < .05 ? "#3E3A8F" : h < .5 ? "#B9B6E3" : h < 1 ? "#DCDAF2" : "#F4F3FA";
+  let html = `<table class="pm"><tr><th></th>${names.map(n => `<th>${n.replace("ANN · ", "")}</th>`).join("")}</tr>`;
+  names.forEach(a => { html += `<tr><th>${a.replace("ANN · ", "")}</th>` + names.map(b => { if (a === b) return `<td class="dg">–</td>`; const g = get(a, b);
+    return `<td style="background:${col(g.h)};color:${g.h < .05 ? "#fff" : "#1C2238"}" data-t="<b>${a}</b> vs <b>${b}</b><br>mean difference ${g.d >= 0 ? "+" : ""}${g.d.toFixed(2)} pts<br>p = ${g.p.toFixed(3)}, Holm p = ${g.h.toFixed(3)}<br>${g.h < .05 ? "significant" : "not significant"}">${g.d >= 0 ? "+" : ""}${g.d.toFixed(2)}</td>`; }).join("") + `</tr>`; });
+  html += `</table><p class="note">Read: row minus column, in accuracy points. Colour = Holm-corrected p-value: palest = 1.0, darker = smaller; dark indigo would mean significant (p &lt; 0.05). No cell is dark.</p>`;
+  const box = $(sel); box.innerHTML = html;
+  box.querySelectorAll("td[data-t]").forEach(td => { td.addEventListener("mousemove", e => showTip(e, td.dataset.t)); td.addEventListener("mouseleave", hideTip); });
+}
+pmatrix("#pm1", ["ANN · Taguchi (paper)", "ANN · Grid Search", "ANN · Random Search", "ANN · Bayesian GP", "ANN · Optuna TPE", "ANN · Hyperband", "ANN · Genetic NSGA-II"], D.w1);
+
+/* ================================================================ Part 2: families */
+(function(){
+  function tree(x, y, c){ return `<g><line x1="${x + 25}" y1="${y + 6}" x2="${x + 10}" y2="${y + 30}" stroke="${c}" stroke-width="2"/><line x1="${x + 25}" y1="${y + 6}" x2="${x + 40}" y2="${y + 30}" stroke="${c}" stroke-width="2"/><line x1="${x + 10}" y1="${y + 30}" x2="${x + 2}" y2="${y + 56}" stroke="${c}" stroke-width="2"/><line x1="${x + 10}" y1="${y + 30}" x2="${x + 18}" y2="${y + 56}" stroke="${c}" stroke-width="2"/><circle cx="${x + 25}" cy="${y + 6}" r="6" fill="${c}"/><circle cx="${x + 10}" cy="${y + 30}" r="5" fill="${c}"/><circle cx="${x + 40}" cy="${y + 30}" r="5" fill="${c}"/><circle cx="${x + 2}" cy="${y + 56}" r="4" fill="${c}"/><circle cx="${x + 18}" cy="${y + 56}" r="4" fill="${c}"/></g>`; }
+  function box(x, y, t, c, w = 100){ return `<rect x="${x}" y="${y}" width="${w}" height="32" rx="7" fill="${c}"/><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:11px">${t}</text>`; }
+  const F = {
+    "Bagging": {txt: `<h4>Bagging: many independent trees that vote</h4><p>Each tree is trained on a random sample of patients (and features). The trees are built <b>in parallel</b> and their votes are averaged. Each tree overfits differently, so averaging cancels the noise and <b>reduces variance</b>.</p><p><b>Ours:</b> Extra Trees (06.2), which also draws its split thresholds at random.</p>`,
+      svg: () => { let s = ""; for (let i = 0; i < 5; i++) s += tree(30 + i * 62, 30, C.lgbm) + `<line x1="${55 + i * 62}" y1="92" x2="185" y2="140" stroke="#B8BFCC"/>`; return s + box(135, 140, "average of votes", C.ann); }},
+    "Boosting": {txt: `<h4>Boosting: trees in a chain, each fixing the last one's errors</h4><p>Trees are built <b>one after another</b>. Each new, small tree is fitted to the errors the current ensemble still makes, and is added with a small weight (the learning rate). This <b>reduces bias</b> step by step.</p><p><b>Ours:</b> XGBoost (02.2), LightGBM (03.2), CatBoost (04.2), HistGradientBoosting (05.2).</p>`,
+      svg: () => { let s = ""; for (let i = 0; i < 4; i++) { s += tree(18 + i * 88, 30, C.lgbm); if (i < 3) s += `<path d="M${70 + i * 88},60 L${100 + i * 88},60" stroke="${C.eos}" stroke-width="2" marker-end="url(#ar)"/><text x="${85 + i * 88}" y="52" text-anchor="middle" style="fill:${C.eos}">errors</text>`; }
+        return s + `<line x1="185" y1="98" x2="185" y2="140" stroke="#B8BFCC"/>` + box(135, 140, "weighted sum", C.ann); }},
+    "Stacking": {txt: `<h4>Stacking: different models, and a model that combines them</h4><p>Several <b>different</b> models (here an ANN, an SVM, a logistic regression and Extra Trees) each predict a probability. A meta-learner (logistic regression) is trained on their <b>out-of-fold</b> predictions, so it learns which model to trust without seeing their training errors.</p><p><b>Ours:</b> Stacking (07.2).</p>`,
+      svg: () => { const b = [["ANN", C.ann], ["SVM", C.eos], ["LR", C.ben], ["Extra Trees", C.lgbm]]; let s = "";
+        b.forEach(([n, c], i) => { s += box(6 + i * 92, 20, n, c, 82) + `<line x1="${47 + i * 92}" y1="52" x2="185" y2="110" stroke="#B8BFCC"/>`; });
+        return s + `<text x="268" y="92" style="fill:#596179">probabilities</text>` + box(115, 110, "meta-learner (LR)", C.stack, 140) + `<line x1="185" y1="142" x2="185" y2="158" stroke="#B8BFCC"/><text x="185" y="176" text-anchor="middle" style="fill:#1C2238;font-weight:600">malignant / benign</text>`; }}};
+  const seg = $("#famSeg");
+  Object.keys(F).forEach((k, i) => { const b = document.createElement("button"); b.textContent = k; b.setAttribute("aria-pressed", i === 0); b.onclick = () => show(k); seg.appendChild(b); });
+  function show(k){ [...seg.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === k));
+    $("#famSvg").innerHTML = `<svg viewBox="0 0 370 190" role="img" aria-label="${k} diagram"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${C.eos}"/></marker></defs>${F[k].svg()}</svg>`;
+    $("#famTxt").innerHTML = F[k].txt; }
+  show("Bagging");
+})();
+
+/* ================================================================ Part 2 charts and table */
+(function(){
+  const cols = {"XGBoost": "#7D8AA0", "LightGBM": "#2A8C82", "CatBoost": "#1F7A99", "HistGB": "#9AA3B5", "Extra Trees": "#C2416E", "Stacking": "#C98A1B"};
+  lineChart($("#chP2s"), {title: "Optuna TPE: best tuning F1 found so far, 50 trials per ensemble", hint: "Most searches flatten well before trial 50: the budget was enough. Click the legend to hide a model.",
+    x: Array.from({length: 50}, (_, i) => i + 1), xTicks: [1, 10, 20, 30, 40, 50], series: Object.keys(D.p2search).map(k => ({n: k, c: cols[k], v: D.p2search[k]})), y0: .93, y1: .972, yTicks: [.93, .94, .95, .96, .97], fmt: v => (+v).toFixed(3), xLabel: "trials", yLabel: "tuning F1 (5 folds)"});
+  const R = [["Stacking", 97.52, 95.56, 98.68, .966, .994, 100, 0, 0, 8.04, true], ["LightGBM", 96.83, 94.44, 98.24, .956, .994, 98.84, 1, 0, .011], ["CatBoost", 96.83, 93.89, 98.57, .956, .994, 100, 0, 0, 3.04], ["HistGradientBoosting", 96.49, 93.15, 98.47, .951, .994, 98.84, 1, 0, .47],
+    ["ANN · Grid Search", 96.28, 92.78, 98.35, .948, .989, 97.67, 2, 0, .096], ["XGBoost", 96.14, 93.33, 97.80, .947, .991, 100, 0, 0, .12], ["ANN · Taguchi (paper)", 96.00, 92.59, 98.03, .945, .989, 100, 0, 0, .065], ["Extra Trees", 95.86, 95.19, 96.27, .945, .990, 98.84, 1, 0, 4.32]];
+  $("#p2table").innerHTML = `<tr><th>Model</th><th class="n">Accuracy</th><th class="n">Sensitivity</th><th class="n">Specificity</th><th class="n">F1</th><th class="n">ROC-AUC</th><th class="n">Test acc.</th><th class="n">Test missed /32</th><th class="n">Test false alarms /54</th><th class="n">Fit time</th></tr>` +
+    R.map(r => `<tr${r[10] ? ' class="hl"' : ""}><td>${r[0]}</td><td class="n">${r[1].toFixed(2)}%</td><td class="n">${r[2].toFixed(1)}%</td><td class="n">${r[3].toFixed(1)}%</td><td class="n">${r[4].toFixed(3)}</td><td class="n">${r[5].toFixed(3)}</td><td class="n">${r[6].toFixed(1)}%</td><td class="n">${r[7]}</td><td class="n">${r[8]}</td><td class="n">${r[9] < .1 ? r[9].toFixed(3) : r[9].toFixed(2)} s</td></tr>`).join("");
+  const P2 = [["Stacking", 97.52, 2.06, C.stack], ["LightGBM", 96.83, 2.27, C.lgbm], ["CatBoost", 96.83, 2.15, C.lgbm], ["HistGradientBoosting", 96.49, 2.36, C.lgbm], ["ANN · Grid Search", 96.28, 2.18, C.ann], ["XGBoost", 96.14, 2.46, C.lgbm], ["ANN · Taguchi (paper)", 96.00, 2.69, C.ann], ["Extra Trees", 95.86, 3.33, C.lgbm]];
+  barChart($("#chP2"), {title: "Ensembles vs the two reference ANNs (30 shared folds)", hint: "Indigo = ANN, amber = Stacking (best), grey = other ensembles. Line = ± 1 standard deviation.",
+    items: P2.map(([l, v, e, c]) => ({label: l, v, err: e, c, tip: `<b>${l}</b><br>${v.toFixed(2)}% ± ${e.toFixed(2)}`})), x0: 92, x1: 100, ticks: [92, 94, 96, 98, 100], fmt: v => v.toFixed(2) + "%", xLabel: "CV accuracy (%)", left: 170});
+  const cost = [["Stacking", 8.04, 97.52], ["LightGBM", .0115, 96.83], ["CatBoost", 3.04, 96.83], ["HistGB", .471, 96.49], ["ANN · Grid", .0957, 96.28], ["XGBoost", .120, 96.14], ["ANN · Taguchi", .0651, 96.00], ["Extra Trees", 4.32, 95.86]];
+  const box = $("#chCost"); head(box, "Accuracy vs training cost", "Fit time per fold on a log scale. Stacking buys ≈ 1.2 points for ≈ 80× the ANN's training time.");
+  const W = 640, H = 260, m = {l: 52, r: 20, t: 12, b: 40}; const svg = el("svg", {viewBox: `0 0 ${W} ${H}`}, box);
+  const X = v => m.l + (Math.log10(v) + 2.2) / 3.4 * (W - m.l - m.r), Y = v => H - m.b - (v - 95.5) / 2.3 * (H - m.t - m.b);
+  [.01, .1, 1, 10].forEach(t => { el("line", {x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: "#E7ECF1"}, svg); el("text", {x: X(t), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = t + " s"; });
+  [96, 96.5, 97, 97.5].forEach(t => { el("line", {x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: "#E7ECF1"}, svg); el("text", {x: m.l - 6, y: Y(t) + 4, "text-anchor": "end"}, svg).textContent = t + "%"; });
+  el("text", {x: (W + m.l) / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = "fit time per fold (log scale)";
+  cost.forEach(([l, t, a]) => { const c = l.startsWith("ANN") ? C.ann : l === "Stacking" ? C.stack : C.lgbm; const dot = el("circle", {cx: X(t), cy: Y(a), r: 7, fill: c, opacity: .9}, svg);
+    el("text", {x: X(t) + 10, y: Y(a) + 4, "font-size": 11}, svg).textContent = l; dot.addEventListener("mousemove", e => showTip(e, `<b>${l}</b><br>${a.toFixed(2)}% · ${t} s per fit`)); dot.addEventListener("mouseleave", hideTip); });
+  const a = D.folds["ANN · Grid Search"], s = D.folds["Stacking"]; let win = 0, tie = 0, loss = 0;
+  a.forEach((v, i) => { if (s[i] > v + 1e-9) win++; else if (s[i] < v - 1e-9) loss++; else tie++; });
+  const pb = $("#chPair"); head(pb, "Accuracy on each of the 30 folds: ANN · Grid Search (left) vs Stacking (right)", "Amber line = Stacking better on that fold, indigo = ANN better, grey = tie. Hover a line.");
+  const W2 = 640, H2 = 300, mm = {t: 14, b: 26}; const sv = el("svg", {viewBox: `0 0 ${W2} ${H2}`}, pb);
+  const all = a.concat(s), lo = Math.floor(Math.min(...all)) - 1, hi = 100.5; const Y2 = v => H2 - mm.b - (v - lo) / (hi - lo) * (H2 - mm.t - mm.b);
+  const xa = 200, xs = 440;
+  [86, 88, 90, 92, 94, 96, 98, 100].filter(t => t >= lo).forEach(t => { el("line", {x1: 120, x2: 520, y1: Y2(t), y2: Y2(t), stroke: "#E7ECF1"}, sv); el("text", {x: 112, y: Y2(t) + 4, "text-anchor": "end"}, sv).textContent = t + "%"; });
+  el("text", {x: xa, y: H2 - 6, "text-anchor": "middle", "font-weight": 600}, sv).textContent = "ANN · Grid Search";
+  el("text", {x: xs, y: H2 - 6, "text-anchor": "middle", "font-weight": 600}, sv).textContent = "Stacking";
+  a.forEach((v, i) => { const j = (i % 6 - 2.5) * 2.5; const c = s[i] > v + 1e-9 ? C.stack : s[i] < v - 1e-9 ? C.ann : "#B8BFCC";
+    const g = el("g", {}, sv); el("line", {x1: xa, y1: Y2(v) + j, x2: xs, y2: Y2(s[i]) + j, stroke: c, "stroke-width": 1.8, opacity: .75}, g);
+    el("circle", {cx: xa, cy: Y2(v) + j, r: 3.5, fill: C.ann}, g); el("circle", {cx: xs, cy: Y2(s[i]) + j, r: 3.5, fill: C.stack}, g);
+    g.addEventListener("mousemove", e => showTip(e, `<b>Fold ${i % 10 + 1} of repeat ${Math.floor(i / 10) + 1}</b><br>ANN ${v.toFixed(2)}%<br>Stacking ${s[i].toFixed(2)}%`)); g.addEventListener("mouseleave", hideTip); });
+  $("#pairNote").innerHTML = `Stacking is better on <b>${win}</b> folds, equal on <b>${tie}</b> and worse on <b>${loss}</b>. A validation fold has ≈ 48 patients, so one patient = 2.1 points: most differences are one or two patients. Wilcoxon ignores the ties and asks whether the wins are consistently bigger than the losses: p = 0.013 alone, but 0.32 after Holm correction for 28 pairs.`;
+})();
+
+/* ================================================================ Q&A */
+/* ================================================================ report map + Q&A */
+const QA = [
+  ["Why can't you reproduce 98.8%?", "Our faithful copy of the paper's MATLAB network reaches 96.7% ± 1.4 over 30 runs. With 170 test patients, one error moves accuracy by 0.6 points, and 22 of the paper's 30 printed accuracies cannot even be produced by its test set. A favourable split is the most likely explanation."],
+  ["Why do you use the same 30 folds for every model?", "So we can compare models fold by fold with paired tests. Different folds would add split-to-split noise that is larger than most differences between models."],
+  ["Why F1 for tuning and not accuracy?", "The classes are unbalanced (37% malignant). F1 combines recall (cancers found) and precision, so a model cannot look good by predicting “benign” more often."],
+  ["Why is the test set used only once?", "If we looked at it while tuning, we would indirectly tune on it and its score would be optimistic. It is our only completely untouched estimate."],
+  ["Taguchi chose 15 neurons. Is that wrong?", "Not wrong, but meaningless: the S/N ratio varies by 0.04 dB between 10 and 20 neurons, less than the run-to-run noise. Taguchi optimised a parameter that does not matter."],
+  ["Stacking is best. Why not just use it?", "It is the most accurate (97.5%) and most robust, but not significantly better than the best ANN after correction, and 80× slower to train."]];
+$("#qa").innerHTML = QA.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("");
+
+/* ================================================================ rail highlight */
+(function(){
+  const links = [...document.querySelectorAll(".rail a")]; const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove("on")); const a = map.get(e.target.id); if (a) a.classList.add("on"); } }), {rootMargin: "-40% 0px -55% 0px"});
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>
