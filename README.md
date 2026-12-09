@@ -50,8 +50,9 @@ ANN-Advanced-Classification/
 │   ├── data.py            # load_wdbc(), get_splits()
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
+│   ├── rl_nas.py          # RL architecture search: PyTorch MLP with dropout, REINFORCE controller, random-search baseline
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI, 11_Contribution
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI, 11_Contribution, 12_RL_NAS
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -106,6 +107,7 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 5 | `09_Robustness.ipynb` (~7 min the first time; then reloads `results/robustness/`, set `RERUN = True` to recompute) | `results/robustness/`, `figures/09_robustness/` |
 | 6 | `10_XAI.ipynb` (~2 min; SHAP values reloaded from `results/xai/`, set `RERUN = True` to recompute) | `results/xai/`, `figures/10_xai/` |
 | 7 | `11_Contribution.ipynb` (~5 min the first time; then reloads `results/contribution/`, set `RERUN = True` to recompute) | `results/contribution/`, `results/sensitive_stack_*`, `figures/11_contribution/` |
+| 8 | `12_RL_NAS.ipynb` (optional RL extension, needs `torch`; ~15 min on 12 cores with `RERUN = True`, ~1 min when reloading `results/rl_nas/`) | `results/rl_nas/`, `results/ann_rl_nas_reinforce_*`, `figures/12_rl_nas/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -258,6 +260,23 @@ predictions *inside* each training fold (nested, no leakage). Same 30 folds; mis
 - Of the 15 cancers the ANN missed in `10_XAI`, our model catches 9. The other 6 look like benign tumours to every model.
 - Test set (once, threshold 0.33): 0 missed cancers and 0 false alarms out of 86 patients (the ANN at 0.5 missed 2).
 
+**Optional RL extension (notebook `12_RL_NAS`): REINFORCE architecture search vs random search.**
+An agent chooses 6 decisions (1–4 hidden layers, units, activation, dropout, weight decay, learning rate; 1 728
+architectures) and is rewarded with the 5-fold tuning F1. Same budget as Part 1 (48 trained architectures), 5 seeds each.
+
+| | REINFORCE agent | Random search |
+|---|---|---|
+| Best tuning F1 (mean over 5 seeds) | 0.9563 | 0.9562 |
+| Mean F1 of the sampled architectures, trials 25–48 | **0.930** | 0.851 (agent better in 5/5 seeds) |
+| Architectures with F1 < 0.80 | 4.2% | 10.0% |
+
+- The agent **learns where the good architectures are** (fewer failed networks, almost no sigmoid, no 4-layer nets),
+  but it does **not find a better best architecture**: the space has the same ≈ 96% ceiling.
+- Its architecture (1 layer × 16 ReLU, dropout 0.4): CV accuracy 96.15%, same as the seven Part 1 ANNs (all Holm p ≥ 0.73);
+  test 100% (0 FN, 0 FP; too small a test set to rank models).
+- Depth × dropout ablation on the 30 folds: 2–3 layers add +0.38 points over 1 layer (p = 0.03, best 96.84% with 3 layers
+  and no dropout); **dropout never helps** (−0.38 points, p = 0.02). All effects are below one point.
+
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 
 | | Paper | Ours (mean ± std) |
@@ -281,7 +300,7 @@ Notes: the paper's "sensitivity/specificity" are measured with *benign* as the f
 - **Week 11:** first implementation and initial results. *(done: EDA, paper reproduction, first model comparison)*
 - **Week 12:** Taguchi vs Grid / Random / Optuna; deeper ANN with dropout and weight decay; robustness (noise, missing values,
   small training sets); SHAP/LIME across models; our contribution (stacked ANN + linear/SVM, threshold tuned for sensitivity);
-  optional RL-based architecture search.
+  optional RL-based architecture search. *(done: notebooks 02.1–12, report draft in `reports/`)*
 - **Week 13:** final defense (English report, slides, this repository).
 
 ## Reference
