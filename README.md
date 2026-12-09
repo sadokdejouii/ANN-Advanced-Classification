@@ -51,7 +51,7 @@ ANN-Advanced-Classification/
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -104,6 +104,7 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
 | 5 | `09_Robustness.ipynb` (~7 min the first time; then reloads `results/robustness/`, set `RERUN = True` to recompute) | `results/robustness/`, `figures/09_robustness/` |
+| 6 | `10_XAI.ipynb` (~2 min; SHAP values reloaded from `results/xai/`, set `RERUN = True` to recompute) | `results/xai/`, `figures/10_xai/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -222,6 +223,19 @@ Stacking is the most accurate model in every damaged condition. The ANN and Stac
 difference significant after Holm). LightGBM collapses with little data or noisy labels: its tuned `min_child_samples = 46`
 cannot be satisfied with ~109 training patients, so it predicts "benign" for everyone. Hyperparameters tuned on the full
 dataset do not transfer to a smaller one.
+
+**Explainability (notebook `10`, SHAP permutation explainer + LIME, same settings for both models):**
+
+| Question | ANN · Grid Search | Stacking |
+|---|---|---|
+| Top 5 features (mean \|SHAP\|, test set) | worst concave points, worst perimeter, mean concave points, worst radius, worst texture | mean concave points, mean concavity, worst radius, worst perimeter, worst texture |
+| Missed cancers (out-of-fold, 180 malignant dev patients) | 15 | 8 (all 8 also missed by the ANN) |
+| Missed cancers still missed with threshold 0.3 | 7 (+14 false alarms) | 4 (+6 false alarms) |
+| CV accuracy without perimeter & area (24 features) | 96.28% → 95.38% (p = 0.07) | 97.52% → 97.45% (p = 0.99) |
+
+- Both models rely on **size + concavity + texture**, but the rankings of single features differ (Spearman ρ = 0.45, 5/10 top features shared).
+- Missed cancers look like benign tumours (low concavity and concave points, small size): 80% are closer to the benign median on *mean concave points*.
+- **Limits:** radius, perimeter and area are 0.99 correlated. Without perimeter and area, radius takes over most of their importance and accuracy does not change significantly. Shuffling the 3 size features together costs 2.3–3.0× more than the sum of shuffling them one by one, so single-feature importances understate them. SHAP and LIME agree only partly (top-5 overlap 2.7/5), and with 10 random seeds both explainers change their top 5 (Jaccard 0.65 and 0.64). Report importance by **group of features**, not by single feature.
 
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 
