@@ -50,8 +50,11 @@ ANN-Advanced-Classification/
 │   ├── data.py            # load_wdbc(), get_splits()
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
+│   ├── robustness.py      # step 09: noise / missing / small data / label noise on the 30 shared folds + Wilcoxon-Holm
+│   ├── xai.py             # step 09: SHAP, permutation, grouped importance, out-of-fold errors, LIME
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All,
+│                          # 09.02 … 09.07 (robustness + XAI of each member's two models)
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -103,6 +106,7 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
 | 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
+| 5 | `09.0X_Robustness_XAI_*.ipynb` (one per member, after 02.1–07.2) | `results/robustness/<model>_folds.csv`, `results/xai/<model>_*.csv`, `figures/09.0X_robustness_xai/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
