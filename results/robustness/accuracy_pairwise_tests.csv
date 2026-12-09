@@ -1,0 +1,14 @@
+experiment,level,A,B,A - B (pts),p,p (Holm),significant
+clean,0.0,ann_hyperband,extra_trees_optuna_tpe,0.3472222222222232,0.5481325317464514,1.0,False
+feature_noise,0.1,ann_hyperband,extra_trees_optuna_tpe,0.5541383219954654,0.3677240864221131,1.0,False
+feature_noise,0.2,ann_hyperband,extra_trees_optuna_tpe,-0.2040816326530618,0.7874622754657182,1.0,False
+feature_noise,0.3,ann_hyperband,extra_trees_optuna_tpe,1.1692176870748299,0.06503496419271813,0.8454545345053357,False
+label_noise,0.05,ann_hyperband,extra_trees_optuna_tpe,-0.19982993197278734,0.8283098771142633,1.0,False
+label_noise,0.1,ann_hyperband,extra_trees_optuna_tpe,-0.6958616780045342,0.8038083905295323,1.0,False
+label_noise,0.2,ann_hyperband,extra_trees_optuna_tpe,-0.3401360544217698,0.95048423792581,1.0,False
+missing,0.1,ann_hyperband,extra_trees_optuna_tpe,0.34155328798185985,0.6133842251363577,1.0,False
+missing,0.2,ann_hyperband,extra_trees_optuna_tpe,-0.0014172335600900106,0.710177164440648,1.0,False
+missing,0.3,ann_hyperband,extra_trees_optuna_tpe,-0.7582199546485254,0.2955478584355249,1.0,False
+train_size,0.25,ann_hyperband,extra_trees_optuna_tpe,-1.2400793650793658,0.09493408057763815,1.0,False
+train_size,0.5,ann_hyperband,extra_trees_optuna_tpe,0.2820294784580494,0.5020299363859435,1.0,False
+train_size,0.75,ann_hyperband,extra_trees_optuna_tpe,0.6235827664399104,0.06537924804082623,0.8454545345053357,False

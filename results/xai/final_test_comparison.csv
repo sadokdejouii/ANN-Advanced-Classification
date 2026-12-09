@@ -1,0 +1,10 @@
+,ANN Hyperband,Extra Trees
+Accuracy,0.953488,0.988372
+Sensitivity,0.875,0.96875
+Specificity,1.0,1.0
+Precision,1.0,1.0
+F1-score,0.933333,0.984127
+ROC-AUC,1.0,1.0
+PR-AUC,1.0,1.0
+False Negatives,4.0,1.0
+False Positives,0.0,0.0
