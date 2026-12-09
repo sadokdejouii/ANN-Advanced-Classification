@@ -8,7 +8,7 @@
   "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-pdf-header-footer
       --print-to-pdf="reports\report_draft.pdf" "file:///<absolute path>/reports/report_draft.html"
   (or open this file in Chrome/Edge and Print -> Save as PDF, margins "Default", background graphics on).
-  Every number comes from results/ (notebooks 00-11). Places marked TODO need the team's input.
+  Every number comes from results/ (notebooks 00-12). Places marked TODO need the team's input.
 -->
 <style>
   @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
@@ -82,7 +82,7 @@
       <tr><td><b>Supervisor</b></td><td>Safouene Jebali</td></tr>
       <tr><td><b>Classes</b></td><td>4CCE7 / 4CCE8 <span class="todo">TODO: keep the right class</span></td></tr>
       <tr><td><b>Reference paper</b></td><td>Rahman et al., <i>PeerJ Computer Science</i> 7:e344 (2021), doi:10.7717/peerj-cs.344</td></tr>
-      <tr><td><b>Code</b></td><td>github.com/sadokdejouii/ANN-Advanced-Classification (notebooks 00–11)</td></tr>
+      <tr><td><b>Code</b></td><td>github.com/sadokdejouii/ANN-Advanced-Classification (notebooks 00–12)</td></tr>
       <tr><td><b>Date</b></td><td>December 2026</td></tr>
     </table>
   </div>
@@ -100,7 +100,8 @@
     absolute hyperparameters no longer fit the data size. (iv) SHAP and LIME show that both model families rely on size, concavity
     and texture, that missed cancers look like benign tumours, and that importance is shared between correlated features.
     (v) Our contribution, a stacked ANN + Logistic Regression + SVM whose decision threshold is selected by nested F2 optimisation,
-    <b>halves the missed cancers of the ANN (13 → 6 out of 180, p<sub>Holm</sub> = 0.017)</b> for 3.7 more false alarms out of 303.</p>
+    <b>halves the missed cancers of the ANN (13 → 6 out of 180, p<sub>Holm</sub> = 0.017)</b> for 3.7 more false alarms out of 303. (vi) An optional REINFORCE architecture search learns to avoid poor networks but reaches
+    the same ≈ 96% ceiling; deeper networks gain less than one point and dropout does not help.</p>
   </div>
 </section>
 
@@ -157,6 +158,8 @@
     <li>A comparison of the ANN with six ensemble methods tuned identically, including statistical tests and cost (Section 9.2).</li>
     <li>A robustness study (feature noise, missing values, small data, label noise) and an XAI study with SHAP and LIME (Sections 9.3, 10).</li>
     <li>An original sensitivity-oriented model: a stacked ANN + LR + SVM with a nested F2-optimised decision threshold (Sections 6.3, 9.4).</li>
+    <li>An optional RL extension: a REINFORCE controller that designs the ANN (depth, width, activation, dropout, weight decay, learning
+      rate), compared with random search under the same budget, plus a controlled depth × dropout study (Section 11).</li>
   </ol>
 
 <!-- ============================================================ 2 -->
@@ -176,7 +179,9 @@
   Modern alternatives include exhaustive <b>Grid Search</b>; <b>Random Search</b>, which is more efficient when few hyperparameters
   matter [7]; <b>Bayesian optimisation</b> with Gaussian processes [9] or Tree-structured Parzen Estimators (TPE) [8], available in
   Optuna [10]; <b>Hyperband</b>, which stops bad configurations early [11]; and evolutionary algorithms such as <b>NSGA-II</b> [12].
-  None of these is compared with Taguchi in [1].</p>
+  None of these is compared with Taguchi in [1]. Reinforcement learning has also been used to design networks: in neural
+  architecture search, a controller trained with the REINFORCE policy gradient [30] proposes architectures and is rewarded with their
+  validation accuracy [31].</p>
 
   <h3>Ensemble learning</h3>
   <p>Ensembles combine many models to reduce variance or bias. Gradient boosting libraries (XGBoost [13], LightGBM [14], CatBoost [15],
@@ -218,6 +223,7 @@
     <tr><td>RQ3</td><td>How robust are the ANN and the best ensemble?</td><td>The ANN degrades faster under feature noise and small data; Stacking resists label noise better.</td><td>09</td></tr>
     <tr><td>RQ4</td><td>Do the models rely on the same features, and why do they miss cancers?</td><td>Both rely on "worst" size and concavity; missed cancers look benign; importance is shared between correlated features; LIME is less stable than SHAP.</td><td>10</td></tr>
     <tr><td>RQ5</td><td>Can we reduce missed cancers without many false alarms?</td><td>A stacked ANN + LR + SVM with an F2-optimised threshold raises sensitivity to ≈98% for ≤2 points of specificity; most of the gain comes from the threshold.</td><td>11</td></tr>
+    <tr><td>RQ6</td><td>(Optional) Can an RL agent design a better ANN than random search, and do depth and dropout help?</td><td>H7: with the same budget, a REINFORCE agent finds better architectures than random search. H8: deeper networks and dropout do not improve the ANN on WDBC.</td><td>12</td></tr>
   </table>
 </section>
 
@@ -372,12 +378,12 @@
       <code>test_evaluate</code>, <code>save_results</code>, metrics), <code>tuning.py</code> (shared ANN, search space, budgets,
       <code>tune_optuna</code>), <code>patternnet.py</code> (MATLAB copy), <code>colab.py</code> (Colab setup and push with a token stored in Colab Secrets).</li>
     <li><code>notebooks/</code>: <code>00_EDA</code>, <code>01</code> reproduction, <code>0X.1_ANN_&lt;method&gt;</code> and <code>0X.2_&lt;ensemble&gt;</code> for
-      members 1–6 (X = member + 1), then <code>08_Compare_All</code>, <code>09_Robustness</code>, <code>10_XAI</code>, <code>11_Contribution</code>.</li>
+      members 1–6 (X = member + 1), then <code>08_Compare_All</code>, <code>09_Robustness</code>, <code>10_XAI</code>, <code>11_Contribution</code>, <code>12_RL_NAS</code> (optional RL extension; network and agent in <code>src/rl_nas.py</code>).</li>
     <li><code>results/</code>: every model writes its own <code>&lt;model&gt;_folds.csv</code> (30 rows) and <code>_summary.csv</code>; search histories in
       <code>results/search/</code>. Comparison notebooks only read these files.</li>
-    <li><b>Tools:</b> Python 3, NumPy, pandas, scikit-learn [23], XGBoost, LightGBM, CatBoost, Optuna, SHAP, LIME, SciPy, Matplotlib/Seaborn;
+    <li><b>Tools:</b> Python 3, NumPy, pandas, scikit-learn [23], XGBoost, LightGBM, CatBoost, Optuna, SHAP, LIME, PyTorch [32] (RL extension), SciPy, Matplotlib/Seaborn;
       work done locally (VS Code) and on Google Colab; each branch merged into <code>main</code> through a reviewed pull request.</li>
-    <li><b>Reproducibility:</b> fixed seeds everywhere; each notebook runs end to end with <i>Run all</i>; long computations (09–11) are cached in
+    <li><b>Reproducibility:</b> fixed seeds everywhere; each notebook runs end to end with <i>Run all</i>; long computations (09–12) are cached in
       <code>results/</code> and recomputed with <code>RERUN = True</code>.</li>
   </ul>
 </section>
@@ -569,10 +575,42 @@
 <!-- ============================================================ 11 -->
 <section>
   <h2>Optional RL-based architecture search</h2>
-  <p><span class="todo">TODO (optional, only if time remains).</span> Not implemented at the time of this draft. A possible design: a policy (REINFORCE)
-  chooses the number of layers, neurons per layer and activation, receives the 5-fold F1 of the trained network as reward, and is compared with the Part 1 search
-  methods under the same budget of 48 trainings. Given that six search methods already reach the same ceiling (Section 9.1), we do not expect an RL controller to
-  improve accuracy on WDBC; the interest would be methodological.</p>
+  <p><b>Motivation.</b> Part 1 searched a small space (1–2 hidden layers, no dropout) and every method reached the same ceiling. Two directions of
+  the brief were left open: <b>deeper networks</b> and <b>dropout</b> [33]. Instead of a seventh grid, an RL agent explores a larger space and we test whether
+  <i>learning where to search</i> beats <i>searching at random</i> with the same budget (notebook <code>12_RL_NAS</code>).</p>
+  <p class="tcap">RL formulation of the architecture search.</p>
+  <table>
+    <tr><th>Element</th><th>Choice</th></tr>
+    <tr><td>Agent</td><td>REINFORCE policy gradient [30], one softmax per decision (the idea of [31] without the RNN controller)</td></tr>
+    <tr><td>State</td><td>the policy parameters; each episode starts from an empty network (one-step episodes, close to a contextual bandit)</td></tr>
+    <tr><td>Actions</td><td>hidden layers {1–4}, units {16, 32, 64, 128}, activation {ReLU, tanh, sigmoid}, dropout {0, 0.2, 0.4},
+      weight decay {0, 10<sup>−4</sup>, 10<sup>−3</sup>, 10<sup>−2</sup>}, learning rate {10<sup>−3</sup>, 3·10<sup>−3</sup>, 10<sup>−2</sup>}: 1 728 architectures</td></tr>
+    <tr><td>Reward</td><td>mean F1 on the 5 tuning folds (the score every Part 1 method maximised)</td></tr>
+    <tr><td>Update</td><td>logits += lr · A · (onehot(action) − softmax), A = (reward − moving-average baseline) / std(rewards), lr = 0.3</td></tr>
+    <tr><td>Budget and baseline</td><td>48 distinct trained architectures per run (= Part 1 budget), random search on the same space, 5 seeds each</td></tr>
+  </table>
+  <p>The network is a small PyTorch MLP (scikit-learn's MLP has no dropout) with the same protocol as the Part 1 ANN: [−1, 1] scaling inside the
+  pipeline, Adam, batch 32, early stopping on 15% of the training fold, the same 30 folds and the same untouched test set.</p>
+  <figure><img src="../figures/12_rl_nas/search_curves.png" alt="">
+    <figcaption>Left: best F1 found so far; middle: quality of the architectures sampled (rolling mean of 8); right: entropy of the agent's policy.
+    Mean and min–max over 5 seeds.</figcaption></figure>
+  <p><b>The agent learns, but does not find a better network.</b> The best tuning F1 is the same for both methods (0.9563 vs 0.9562; the agent
+  wins in 2 of 5 seeds). However, the agent learns where good architectures are: in the second half of the budget its samples reach F1 0.930
+  against 0.851 for random search, in <b>5 of 5 seeds</b>. It trains fewer failing networks (F1 &lt; 0.80: 4.2% vs 10%) and nearly stops
+  sampling sigmoid activations (12% vs 35% of late trials); its final policy prefers ReLU, 1–2 layers and light weight decay. With 5 seeds,
+  this is descriptive evidence only (the smallest possible Wilcoxon p-value is 0.0625).</p>
+  <p><b>Its architecture on the shared protocol.</b> The best network of the main run (1 hidden layer of 16 ReLU units, dropout 0.4,
+  weight decay 10<sup>−2</sup>) reaches 96.15% CV accuracy, statistically the same as the seven Part 1 ANNs (all p<sub>Holm</sub> ≥ 0.73), and
+  100% on the test set (0 FN, 0 FP), which is too small to rank models.</p>
+  <figure class="w80"><img src="../figures/12_rl_nas/depth_dropout.png" alt="">
+    <figcaption>Controlled ablation around the agent's architecture: only the number of hidden layers and the dropout rate change (30 shared folds).</figcaption></figure>
+  <p><b>Depth and dropout.</b> 2–3 hidden layers are slightly better than one (+0.38 points, p = 0.03); the best variant, 3 layers without dropout,
+  reaches 96.84% (+0.69 points over the agent's choice, p = 0.02) but is not significantly better than the Grid-Search ANN (+0.55, p = 0.07).
+  Dropout never helps (−0.38 points on average, p = 0.02). These p-values are not corrected for the 12 variants. The agent missed the 3-layer
+  network because its reward (5 tuning folds) is noisy: the same "winner's curse" as in Part 1.</p>
+  <div class="box"><p><b>Answer to RQ6.</b> H7 is only partly supported: the REINFORCE agent makes the search more efficient (it wastes less budget
+  on bad networks) but does not find a better architecture than random search. H8 is partly rejected: depth adds less than one point and dropout
+  does not help. RL-based architecture search does not break the ≈ 96% ceiling of the ANN on WDBC.</p></div>
 </section>
 
 <!-- ============================================================ 12 -->
@@ -596,7 +634,19 @@
       recalibration on another hospital's data.</li>
     <li>The paper used MATLAB; despite reproducing its defaults, small numerical differences with MATLAB's implementation cannot be excluded.</li>
   </ul>
-  <p><span class="todo">TODO (team): add the implementation challenges each member met (e.g. torch for Optuna's GP sampler, pruned trials in Hyperband, Colab/Git workflow).</span></p>
+  <p><b>Implementation challenges.</b></p>
+  <ul>
+    <li><b>Undocumented MATLAB defaults:</b> the paper does not give scaling, initialisation or training algorithm, so we re-implemented
+      <code>patternnet</code> with MATLAB R2017b's defaults instead of approximating it with a generic network.</li>
+    <li><b>Pruned trials:</b> Hyperband stops most configurations before the fifth fold, so they have no final score; search curves use the best
+      completed trial so far.</li>
+    <li><b>Dependencies:</b> Optuna's Gaussian-process sampler and our RL network need PyTorch; scikit-learn's MLP has no dropout.</li>
+    <li><b>Reproducibility across six laptops:</b> notebooks with absolute local paths or cells run out of order failed on other machines; every
+      notebook now starts with the same setup cell and is re-executed from a clean kernel before merging.</li>
+    <li><b>Small data and cost:</b> some studies (robustness, SHAP, nested thresholds, RL search) take several minutes, so their results are cached in
+      <code>results/</code>.</li>
+  </ul>
+  <p><span class="todo">TODO (team): add any other challenge you met in your own notebooks.</span></p>
 </section>
 
 <!-- ============================================================ 13 -->
@@ -606,10 +656,12 @@
   partly inconsistent with its protocol. Under one shared, leakage-free protocol, Taguchi is neither better nor worse than six modern search methods, and the ANN is
   statistically on par with six ensemble methods; Stacking is the most accurate and most robust model, at a much higher training cost. Explanations confirm that all
   models rely on the same morphological evidence and that missed cancers resemble benign tumours. Our contribution, a stacked ANN + LR + SVM with a nested F2 threshold,
-  addresses the main clinical weakness: it halves the cancers missed by the ANN at a small cost in false alarms.</p>
+  addresses the main clinical weakness: it halves the cancers missed by the ANN at a small cost in false alarms. An optional RL architecture search
+  learns to avoid poor networks but confirms the same ceiling: on WDBC, the decision rule matters more than the architecture.</p>
   <p><b>Future work.</b> (1) Validate on external breast cancer data (e.g. other FNA or mammography datasets); (2) use corrected resampled tests and nested CV for all
   comparisons; (3) calibrate probabilities and choose the threshold with explicit clinical costs; (4) group-aware explanations (grouped SHAP, conditional
-  permutation importance); (5) the optional RL-based architecture search.</p>
+  permutation importance); (5) a sequential (RNN) RL controller with a less noisy reward (more tuning folds) and RL-based selection between
+  model families.</p>
 </section>
 
 <!-- ============================================================ REFS -->
@@ -645,20 +697,24 @@
     <li>Sung, H., Ferlay, J., Siegel, R. L., Laversanne, M., Soerjomataram, I., Jemal, A., &amp; Bray, F. (2021). Global cancer statistics 2020: GLOBOCAN estimates of incidence and mortality worldwide for 36 cancers in 185 countries. <i>CA: A Cancer Journal for Clinicians</i>, 71(3), 209–249.</li>
     <li>Elkan, C. (2001). The foundations of cost-sensitive learning. <i>Proc. IJCAI</i>, 973–978.</li>
     <li>Nadeau, C., &amp; Bengio, Y. (2003). Inference for the generalization error. <i>Machine Learning</i>, 52(3), 239–281.</li>
+    <li>Williams, R. J. (1992). Simple statistical gradient-following algorithms for connectionist reinforcement learning. <i>Machine Learning</i>, 8(3–4), 229–256.</li>
+    <li>Zoph, B., &amp; Le, Q. V. (2017). Neural architecture search with reinforcement learning. <i>International Conference on Learning Representations (ICLR)</i>.</li>
+    <li>Paszke, A., et al. (2019). PyTorch: An imperative style, high-performance deep learning library. <i>Advances in Neural Information Processing Systems</i>, 32.</li>
+    <li>Srivastava, N., Hinton, G., Krizhevsky, A., Sutskever, I., &amp; Salakhutdinov, R. (2014). Dropout: A simple way to prevent neural networks from overfitting. <i>Journal of Machine Learning Research</i>, 15, 1929–1958.</li>
   </ol>
 
   <h2 class="nonum">Appendix: team contributions and reproducibility</h2>
   <p class="tcap">Contributions.</p>
   <table>
     <tr><th>Member</th><th>Part 1 (ANN search)</th><th>Part 2 (ensemble)</th><th>Notebooks</th><th>Other contributions</th></tr>
-    <tr><td>Mohamed Sadek Déjoui</td><td>Grid Search</td><td>XGBoost</td><td>02.1, 02.2</td><td>repository and shared protocol, 00, 01, 08–11 <span class="todo">TODO: confirm</span></td></tr>
+    <tr><td>Mohamed Sadek Déjoui</td><td>Grid Search</td><td>XGBoost</td><td>02.1, 02.2</td><td>repository and shared protocol, 00, 01, 08–12 <span class="todo">TODO: confirm</span></td></tr>
     <tr><td>Mohamed Merhbene</td><td>Random Search</td><td>LightGBM</td><td>03.1, 03.2</td><td><span class="todo">TODO</span></td></tr>
     <tr><td>Melek Ben Rejeb</td><td>Bayesian optimisation (GP)</td><td>CatBoost</td><td>04.1, 04.2</td><td><span class="todo">TODO</span></td></tr>
     <tr><td>Ahmed Amine Habouba</td><td>Optuna TPE</td><td>HistGradientBoosting</td><td>05.1, 05.2</td><td><span class="todo">TODO</span></td></tr>
     <tr><td>Imen Goutali</td><td>Hyperband</td><td>Extra Trees</td><td>06.1, 06.2</td><td><span class="todo">TODO</span></td></tr>
     <tr><td>Ahd Ben Abdlh</td><td>Genetic NSGA-II</td><td>Stacking</td><td>07.1, 07.2</td><td><span class="todo">TODO</span></td></tr>
   </table>
-  <p><b>Reproducing the results.</b> Clone the repository, <code>pip install -r requirements.txt</code>, and run the notebooks in order (00, 01, 02.1–07.2, 08–11) with <i>Run all</i>.
+  <p><b>Reproducing the results.</b> Clone the repository, <code>pip install -r requirements.txt</code>, and run the notebooks in order (00, 01, 02.1–07.2, 08–12) with <i>Run all</i>.
   All seeds are fixed (42). Every number in this report is read from <code>results/</code>; every figure is in <code>figures/</code>.</p>
 </section>
 
