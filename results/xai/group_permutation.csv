@@ -1,5 +1,0 @@
-model,group,sum of individual importances,group shuffled together,ratio group / sum
-ANN · Grid Search,worst size (radius+perimeter+area),0.04950405732808586,0.11219526810633211,2.2663853058096457
-ANN · Grid Search,mean size (radius+perimeter+area),0.03181618236025686,0.08191110813796353,2.5745108954455413
-Stacking,worst size (radius+perimeter+area),0.05491832311475092,0.1672337597018041,3.045135944015842
-Stacking,mean size (radius+perimeter+area),0.009567941591155999,0.02599663948696227,2.717056666712088

@@ -50,9 +50,8 @@ ANN-Advanced-Classification/
 │   ├── data.py            # load_wdbc(), get_splits()
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
-│   ├── rl_nas.py          # RL architecture search: PyTorch MLP with dropout, REINFORCE controller, random-search baseline
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI, 11_Contribution, 12_RL_NAS
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -104,10 +103,6 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
 | 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
-| 5 | `09_Robustness.ipynb` (~7 min the first time; then reloads `results/robustness/`, set `RERUN = True` to recompute) | `results/robustness/`, `figures/09_robustness/` |
-| 6 | `10_XAI.ipynb` (~2 min; SHAP values reloaded from `results/xai/`, set `RERUN = True` to recompute) | `results/xai/`, `figures/10_xai/` |
-| 7 | `11_Contribution.ipynb` (~5 min the first time; then reloads `results/contribution/`, set `RERUN = True` to recompute) | `results/contribution/`, `results/sensitive_stack_*`, `figures/11_contribution/` |
-| 8 | `12_RL_NAS.ipynb` (optional RL extension, needs `torch`; ~15 min on 12 cores with `RERUN = True`, ~1 min when reloading `results/rl_nas/`) | `results/rl_nas/`, `results/ann_rl_nas_reinforce_*`, `figures/12_rl_nas/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -214,69 +209,6 @@ and Taguchi did not beat the modern search methods either: on WDBC the ANN is at
 Details, figures and tests: `notebooks/08_Compare_All.ipynb`, `results/comparison/`.
 <!-- RESULTS_TABLE_END -->
 
-**Robustness (notebook `09`, same 30 folds; accuracy drop in points vs clean data, at the worst level of each test):**
-
-| Model | Clean accuracy | Feature noise 30% | Missing values 30% | Training size 25% | Label noise 20% |
-|---|---|---|---|---|---|
-| ANN · Grid Search | 96.28% | −0.90 | −2.98 | −2.56 | −2.07 |
-| Stacking | **97.52%** | −1.38 | −2.13 | −1.17 | −2.34 |
-| LightGBM | 96.83% | −1.86 | −2.14 | **−34.10** | **−10.35** |
-
-Stacking is the most accurate model in every damaged condition. The ANN and Stacking degrade at the same rate (no
-difference significant after Holm). LightGBM collapses with little data or noisy labels: its tuned `min_child_samples = 46`
-cannot be satisfied with ~109 training patients, so it predicts "benign" for everyone. Hyperparameters tuned on the full
-dataset do not transfer to a smaller one.
-
-**Explainability (notebook `10`, SHAP permutation explainer + LIME, same settings for both models):**
-
-| Question | ANN · Grid Search | Stacking |
-|---|---|---|
-| Top 5 features (mean \|SHAP\|, test set) | worst concave points, worst perimeter, mean concave points, worst radius, worst texture | mean concave points, mean concavity, worst radius, worst perimeter, worst texture |
-| Missed cancers (out-of-fold, 180 malignant dev patients) | 15 | 8 (all 8 also missed by the ANN) |
-| Missed cancers still missed with threshold 0.3 | 7 (+14 false alarms) | 4 (+6 false alarms) |
-| CV accuracy without perimeter & area (24 features) | 96.28% → 95.38% (p = 0.07) | 97.52% → 97.45% (p = 0.99) |
-
-- Both models rely on **size + concavity + texture**, but the rankings of single features differ (Spearman ρ = 0.45, 5/10 top features shared).
-- Missed cancers look like benign tumours (low concavity and concave points, small size): 80% are closer to the benign median on *mean concave points*.
-- **Limits:** radius, perimeter and area are 0.99 correlated. Without perimeter and area, radius takes over most of their importance and accuracy does not change significantly. Shuffling the 3 size features together costs 2.3–3.0× more than the sum of shuffling them one by one, so single-feature importances understate them. SHAP and LIME agree only partly (top-5 overlap 2.7/5), and with 10 random seeds both explainers change their top 5 (Jaccard 0.65 and 0.64). Report importance by **group of features**, not by single feature.
-
-**Our contribution (notebook `11`): a stacked ANN + Logistic Regression + SVM with a sensitivity-oriented threshold.**
-The decision threshold is chosen by maximising F2 (sensitivity counts twice as much as precision) on out-of-fold
-predictions *inside* each training fold (nested, no leakage). Same 30 folds; missed cancers out of 180, false alarms out of 303:
-
-| Model | Threshold | Sensitivity | Specificity | Missed cancers | False alarms | Fit time (s) |
-|---|---|---|---|---|---|---|
-| ANN · Grid Search | 0.5 | 92.78% | 98.35% | 13.0 | 5.0 | 0.16 |
-| ANN · Grid Search | F2 (≈0.34) | 96.11% | 95.50% | 7.0 | 13.7 | 0.16 |
-| Logistic Regression | F2 (≈0.24) | 96.30% | 94.96% | 6.7 | 15.3 | 0.04 |
-| **Our stack (ANN+LR+SVM)** | **F2 (≈0.34)** | **96.67%** | **97.14%** | **6.0** | **8.7** | 2.5 |
-| Stacking (07.2) | F2 (≈0.26) | 97.59% | 96.71% | 4.3 | 10.0 | 9.5 |
-
-- Compared with the ANN at 0.5, our model misses **54% fewer cancers** (13 → 6 out of 180; sensitivity +3.9 pts, Holm p = 0.017)
-  for 3.7 more false alarms (specificity −1.2 pts, not significant).
-- **The threshold rule helps every model**: each one misses fewer cancers with its F2 threshold.
-- **Stacking matters for specificity**: at the F2 threshold, our stack raises fewer false alarms than the ANN alone (8.7 vs 13.7) or LR alone (15.3).
-- Our stack and Stacking (07.2) are statistically equivalent (all Holm p ≥ 0.77). Ours trains ~4× faster and has no tree model.
-- Of the 15 cancers the ANN missed in `10_XAI`, our model catches 9. The other 6 look like benign tumours to every model.
-- Test set (once, threshold 0.33): 0 missed cancers and 0 false alarms out of 86 patients (the ANN at 0.5 missed 2).
-
-**Optional RL extension (notebook `12_RL_NAS`): REINFORCE architecture search vs random search.**
-An agent chooses 6 decisions (1–4 hidden layers, units, activation, dropout, weight decay, learning rate; 1 728
-architectures) and is rewarded with the 5-fold tuning F1. Same budget as Part 1 (48 trained architectures), 5 seeds each.
-
-| | REINFORCE agent | Random search |
-|---|---|---|
-| Best tuning F1 (mean over 5 seeds) | 0.9563 | 0.9562 |
-| Mean F1 of the sampled architectures, trials 25–48 | **0.930** | 0.851 (agent better in 5/5 seeds) |
-| Architectures with F1 < 0.80 | 4.2% | 10.0% |
-
-- The agent **learns where the good architectures are** (fewer failed networks, almost no sigmoid, no 4-layer nets),
-  but it does **not find a better best architecture**: the space has the same ≈ 96% ceiling.
-- Its architecture (1 layer × 16 ReLU, dropout 0.4): CV accuracy 96.15%, same as the seven Part 1 ANNs (all Holm p ≥ 0.73);
-  test 100% (0 FN, 0 FP; too small a test set to rank models).
-- Depth × dropout ablation on the 30 folds: 2–3 layers add +0.38 points over 1 layer (p = 0.03, best 96.84% with 3 layers
-  and no dropout); **dropout never helps** (−0.38 points, p = 0.02). All effects are below one point.
-
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 
 | | Paper | Ours (mean ± std) |
@@ -300,7 +232,8 @@ Notes: the paper's "sensitivity/specificity" are measured with *benign* as the f
 - **Week 11:** first implementation and initial results. *(done: EDA, paper reproduction, first model comparison)*
 - **Week 12:** Taguchi vs Grid / Random / Optuna; deeper ANN with dropout and weight decay; robustness (noise, missing values,
   small training sets); SHAP/LIME across models; our contribution (stacked ANN + linear/SVM, threshold tuned for sensitivity);
-  optional RL-based architecture search. *(done: notebooks 02.1–12, report draft in `reports/`)*
+  optional RL-based architecture search. *(done: Parts 1 and 2 in notebooks 02.1–07.2, comparison in `08_Compare_All`;
+  next, after 08: robustness, XAI, our contribution, optional RL, each followed by a comparison, then the draft of the final report)*
 - **Week 13:** final defense (English report, slides, this repository).
 
 ## Reference
