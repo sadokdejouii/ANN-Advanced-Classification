@@ -51,7 +51,7 @@ ANN-Advanced-Classification/
 │   ├── evaluation.py      # SCORING, cv_evaluate, test_evaluate, test_metrics, plot_importance, save_results
 │   ├── patternnet.py      # NumPy copy of MATLAB patternnet (tansig, softmax, trainscg, dividerand, max_fail 6)
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
-├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI
+├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All, 09_Robustness, 10_XAI, 11_Contribution
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
 ├── reports/               # weekly notes (week11_results.md) and the final report
@@ -105,6 +105,7 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
 | 5 | `09_Robustness.ipynb` (~7 min the first time; then reloads `results/robustness/`, set `RERUN = True` to recompute) | `results/robustness/`, `figures/09_robustness/` |
 | 6 | `10_XAI.ipynb` (~2 min; SHAP values reloaded from `results/xai/`, set `RERUN = True` to recompute) | `results/xai/`, `figures/10_xai/` |
+| 7 | `11_Contribution.ipynb` (~5 min the first time; then reloads `results/contribution/`, set `RERUN = True` to recompute) | `results/contribution/`, `results/sensitive_stack_*`, `figures/11_contribution/` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
@@ -236,6 +237,26 @@ dataset do not transfer to a smaller one.
 - Both models rely on **size + concavity + texture**, but the rankings of single features differ (Spearman ρ = 0.45, 5/10 top features shared).
 - Missed cancers look like benign tumours (low concavity and concave points, small size): 80% are closer to the benign median on *mean concave points*.
 - **Limits:** radius, perimeter and area are 0.99 correlated. Without perimeter and area, radius takes over most of their importance and accuracy does not change significantly. Shuffling the 3 size features together costs 2.3–3.0× more than the sum of shuffling them one by one, so single-feature importances understate them. SHAP and LIME agree only partly (top-5 overlap 2.7/5), and with 10 random seeds both explainers change their top 5 (Jaccard 0.65 and 0.64). Report importance by **group of features**, not by single feature.
+
+**Our contribution (notebook `11`): a stacked ANN + Logistic Regression + SVM with a sensitivity-oriented threshold.**
+The decision threshold is chosen by maximising F2 (sensitivity counts twice as much as precision) on out-of-fold
+predictions *inside* each training fold (nested, no leakage). Same 30 folds; missed cancers out of 180, false alarms out of 303:
+
+| Model | Threshold | Sensitivity | Specificity | Missed cancers | False alarms | Fit time (s) |
+|---|---|---|---|---|---|---|
+| ANN · Grid Search | 0.5 | 92.78% | 98.35% | 13.0 | 5.0 | 0.16 |
+| ANN · Grid Search | F2 (≈0.34) | 96.11% | 95.50% | 7.0 | 13.7 | 0.16 |
+| Logistic Regression | F2 (≈0.24) | 96.30% | 94.96% | 6.7 | 15.3 | 0.04 |
+| **Our stack (ANN+LR+SVM)** | **F2 (≈0.34)** | **96.67%** | **97.14%** | **6.0** | **8.7** | 2.5 |
+| Stacking (07.2) | F2 (≈0.26) | 97.59% | 96.71% | 4.3 | 10.0 | 9.5 |
+
+- Compared with the ANN at 0.5, our model misses **54% fewer cancers** (13 → 6 out of 180; sensitivity +3.9 pts, Holm p = 0.017)
+  for 3.7 more false alarms (specificity −1.2 pts, not significant).
+- **The threshold rule helps every model**: each one misses fewer cancers with its F2 threshold.
+- **Stacking matters for specificity**: at the F2 threshold, our stack raises fewer false alarms than the ANN alone (8.7 vs 13.7) or LR alone (15.3).
+- Our stack and Stacking (07.2) are statistically equivalent (all Holm p ≥ 0.77). Ours trains ~4× faster and has no tree model.
+- Of the 15 cancers the ANN missed in `10_XAI`, our model catches 9. The other 6 look like benign tumours to every model.
+- Test set (once, threshold 0.33): 0 missed cancers and 0 false alarms out of 86 patients (the ANN at 0.5 missed 2).
 
 **Paper reproduction (notebook `01`, paper protocol: 30 random 399/170 splits, `patternnet` with 15 neurons):**
 

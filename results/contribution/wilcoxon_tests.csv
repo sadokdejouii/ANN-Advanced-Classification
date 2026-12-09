@@ -1,0 +1,21 @@
+comparison,metric,A,B,A − B (pts),p,p (Holm),significant
+threshold effect,sensitivity,Our stack (ANN+LR+SVM) @ F2 threshold,Our stack (ANN+LR+SVM) @ 0.5,1.4814814814814725,0.021797971118123805,0.30517159565373325,False
+threshold effect,specificity,Our stack (ANN+LR+SVM) @ F2 threshold,Our stack (ANN+LR+SVM) @ 0.5,-1.7562724014336895,0.0018950727361322789,0.0360063819865133,True
+threshold effect,f2,Our stack (ANN+LR+SVM) @ F2 threshold,Our stack (ANN+LR+SVM) @ 0.5,0.6470603947758002,0.42133084661629594,1.0,False
+threshold effect,roc_auc,Our stack (ANN+LR+SVM) @ F2 threshold,Our stack (ANN+LR+SVM) @ 0.5,0.0,1.0,1.0,False
+ours vs ANN at 0.5 (start),sensitivity,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ 0.5,3.8888888888889084,0.0008299897530298335,0.01659979506059667,True
+ours vs ANN at 0.5 (start),specificity,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ 0.5,-1.2078853046595062,0.11268071201864528,1.0,False
+ours vs ANN at 0.5 (start),f2,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ 0.5,2.799886363741455,0.002795506123067121,0.05031911021520818,False
+ours vs ANN at 0.5 (start),roc_auc,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ 0.5,0.3767423337315945,0.04813513687631586,0.6257567793921062,False
+stacking effect (both F2),sensitivity,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ F2 threshold,0.5555555555555536,0.3956542152943484,1.0,False
+stacking effect (both F2),specificity,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ F2 threshold,1.6451612903225832,0.008146988476539503,0.12220482714809255,False
+stacking effect (both F2),f2,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ F2 threshold,0.9807151940801617,0.0046403815639903066,0.07888648658783522,False
+stacking effect (both F2),roc_auc,Our stack (ANN+LR+SVM) @ F2 threshold,ANN · Grid Search @ F2 threshold,0.3767423337315945,0.04813513687631586,0.6257567793921062,False
+ours vs Stacking 07.2 (both F2),sensitivity,Our stack (ANN+LR+SVM) @ F2 threshold,Stacking (07.2) @ F2 threshold,-0.92592592592593,0.12084118777662693,1.0,False
+ours vs Stacking 07.2 (both F2),specificity,Our stack (ANN+LR+SVM) @ F2 threshold,Stacking (07.2) @ F2 threshold,0.437275985663077,0.3181135080555133,1.0,False
+ours vs Stacking 07.2 (both F2),f2,Our stack (ANN+LR+SVM) @ F2 threshold,Stacking (07.2) @ F2 threshold,-0.6079020454897055,0.29415840693097917,1.0,False
+ours vs Stacking 07.2 (both F2),roc_auc,Our stack (ANN+LR+SVM) @ F2 threshold,Stacking (07.2) @ F2 threshold,-0.14735165272800055,0.0766305402611926,0.766305402611926,False
+ours vs LR alone (both F2),sensitivity,Our stack (ANN+LR+SVM) @ F2 threshold,Logistic Regression @ F2 threshold,0.37037037037036535,0.7437956142265716,1.0,False
+ours vs LR alone (both F2),specificity,Our stack (ANN+LR+SVM) @ F2 threshold,Logistic Regression @ F2 threshold,2.1863799283154073,0.00537300527489338,0.08596808439829408,False
+ours vs LR alone (both F2),f2,Our stack (ANN+LR+SVM) @ F2 threshold,Logistic Regression @ F2 threshold,0.9827846954306052,0.06815122674692492,0.7496634942161742,False
+ours vs LR alone (both F2),roc_auc,Our stack (ANN+LR+SVM) @ F2 threshold,Logistic Regression @ F2 threshold,0.060931899641580856,0.5910325393629625,1.0,False
