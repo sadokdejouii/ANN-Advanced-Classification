@@ -1,0 +1,6 @@
+,threshold,accuracy,sensitivity,specificity,f1,roc_auc,fn,fp
+ANN · Grid Search (t = 0.5),0.5,0.9767441860465116,0.9375,1.0,0.967741935483871,1.0,2.0,0.0
+ANN · Grid Search + F2 threshold,0.3535545761534288,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+SafeStack (t = 0.5),0.5,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+SafeStack + F2 threshold (contribution),0.3711108985385232,1.0,1.0,1.0,1.0,1.0,0.0,0.0
+"SafeStack + F2 threshold, specificity >= 90%",0.3711108985385232,1.0,1.0,1.0,1.0,1.0,0.0,0.0

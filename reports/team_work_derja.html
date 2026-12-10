@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El projet kamel bel derja: WDBC ANN &amp; Ensembles (00 → 13)</title>
+<meta name="claude:search" content="A long explainer page, written in Tunisian Derja with English technical keywords, that walks through a team machine-learning project on breast cancer classification from data exploration to the final report. It has a side menu of sections, bar charts of model scores, result tables and a list of defense questions that open on click. A study guide or project walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glass:#EDF1F4; --panel:#FFFFFF; --ink:#1C2238; --muted:#596179; --line:#D3DAE3;
+  --hema:#3E3A8F; --hema-soft:#E4E3F4; --eosin:#C2416E; --eosin-soft:#F7E1EA; --benign:#2A8C82; --benign-soft:#DDF0ED;
+  --amber:#C98A1B; --slate:#7D8AA0; --ours:#1F7A99;
+  --sans:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--glass);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6}
+a{color:var(--hema)}
+:focus-visible{outline:3px solid var(--hema);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4,.ui{font-family:var(--sans)}
+h1{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 .6em;font-weight:700}
+h2{font-size:1.9rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 .35em;font-weight:700}
+h3{font-size:1.2rem;margin:1.6em 0 .4em;font-weight:600}
+h4{font-size:1rem;margin:1em 0 .3em;font-weight:600}
+p{margin:.55em 0 .85em;max-width:68ch}
+small,.note{font-family:var(--sans);font-size:.82rem;color:var(--muted)}
+code{font-family:Consolas,"SF Mono",monospace;font-size:.86em;background:var(--hema-soft);padding:.05em .35em;border-radius:4px}
+b{font-weight:600}
+
+/* ---------- frame ---------- */
+.frame{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line);font-family:var(--sans)}
+.rail .brand{font-weight:700;font-size:.95rem;line-height:1.3;margin-bottom:18px}
+.rail .brand span{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:4px}
+.rail ol{list-style:none;padding:0;margin:0}
+.rail li a{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:.86rem;line-height:1.3}
+.rail li a .n{font-variant-numeric:tabular-nums;color:var(--hema);font-weight:600}
+.rail li a:hover{background:var(--panel);color:var(--ink)}
+.rail li a.on{background:var(--hema);color:#fff}
+.rail li a.on .n{color:#fff}
+.rail .group{margin:14px 8px 4px;font-size:.75rem;color:var(--muted)}
+main{padding:0 clamp(18px,4vw,56px) 80px;min-width:0}
+section{padding:64px 0 24px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.chapter-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.chapter-head .nb{font-family:var(--sans);font-weight:700;font-size:1rem;color:#fff;background:var(--hema);padding:2px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.lede{font-size:1.12rem;color:#2b3250}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:18px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel.flat{border:0;background:transparent;padding:0}
+.wwc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wwc>div{padding:16px 18px;border-right:1px solid var(--line)}
+.wwc>div:last-child{border-right:0}
+.wwc h4{margin:0 0 6px;font-size:.9rem;color:var(--hema)}
+.wwc p{font-size:.95rem;margin:0}
+@media (max-width:820px){.wwc{grid-template-columns:1fr}.wwc>div{border-right:0;border-bottom:1px solid var(--line)}}
+.answer{border-left:4px solid var(--hema);background:var(--hema-soft);padding:12px 18px;border-radius:0 10px 10px 0;margin:20px 0}
+.answer p{margin:.2em 0}
+.answer .q{font-family:var(--sans);font-weight:600;font-size:.9rem;color:var(--hema)}
+
+/* ---------- hero ---------- */
+.hero{padding:54px 0 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center;border-bottom:1px solid var(--line)}
+@media (max-width:980px){.hero{grid-template-columns:1fr}}
+.hero .sub{font-size:1.15rem;color:#2b3250;max-width:56ch}
+.slide{background:#0E1430;border-radius:16px;padding:14px;color:#fff;font-family:var(--sans);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.slide canvas{width:100%;aspect-ratio:1.25/1;display:block;border-radius:10px;background:radial-gradient(circle at 50% 45%,#1b2350,#0E1430 70%)}
+.slide .caption{min-height:3.4em;font-size:.92rem;line-height:1.4;margin:10px 4px 8px;color:#D8DCF0}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{font:600 .82rem var(--sans);border:1px solid #3a4374;background:transparent;color:#c9cdea;padding:6px 10px;border-radius:999px;cursor:pointer}
+.steps button[aria-pressed=true]{background:#fff;color:#0E1430;border-color:#fff}
+.legend-dots{display:flex;gap:14px;font-size:.8rem;color:#c9cdea;margin:0 4px 6px}
+.legend-dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 8px}
+@media (max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pipe button{font-family:var(--sans);text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink);position:relative}
+.pipe button .k{font-size:.74rem;color:var(--muted);display:block}
+.pipe button .t{font-weight:600;font-size:.92rem;line-height:1.25;display:block;margin-top:2px}
+.pipe button[aria-selected=true]{border-color:var(--hema);box-shadow:0 0 0 2px var(--hema) inset}
+.pipe-detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;min-height:150px}
+.pipe-detail h4{margin-top:0}
+
+/* ---------- protocol (details) ---------- */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:16px 0}
+details.set{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0}
+details.set summary{list-style:none;cursor:pointer;padding:13px 16px;font-family:var(--sans);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary .what{font-weight:600;font-size:.95rem}
+details.set summary .val{font-size:.85rem;color:var(--hema);font-weight:600;text-align:right}
+details.set summary .why{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+details.set[open] summary .why{display:none}
+details.set .body{padding:0 16px 14px;font-size:.97rem;border-top:1px dashed var(--line)}
+details.set .body p{margin:.6em 0 0}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{font:600 .86rem var(--sans);background:transparent;border:0;border-bottom:3px solid transparent;padding:9px 12px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--hema);border-bottom-color:var(--hema)}
+.tabpanel{padding:18px 0}
+.member{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.member{grid-template-columns:1fr}}
+.member .panel h4{margin-top:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.member .panel h4 .acc{font-variant-numeric:tabular-nums;color:var(--hema)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-family:var(--sans);font-size:.84rem;margin-top:10px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* ---------- charts ---------- */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:16px 0}
+.chart .title{font-family:var(--sans);font-weight:600;font-size:.92rem;margin-bottom:2px}
+.chart .hint{font-family:var(--sans);font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;font-family:var(--sans);overflow:visible}
+.chart svg text{font-size:11px;fill:#596179}
+.chart .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chart .legend button{font:500 .78rem var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer;color:var(--ink)}
+.chart .legend button i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart .legend button[aria-pressed=false]{opacity:.38}
+.tip{position:fixed;pointer-events:none;background:#1C2238;color:#fff;font:500 .78rem/1.35 var(--sans);padding:7px 9px;border-radius:7px;opacity:0;transition:opacity .12s;z-index:20;max-width:260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin:6px 0}
+.seg button{font:600 .8rem var(--sans);border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--hema);color:#fff}
+
+/* ---------- tables ---------- */
+table.data{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.86rem;margin:10px 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+table.data th{text-align:left;background:#F4F6F9;font-weight:600;padding:8px 10px;color:#3a4160}
+table.data td{padding:7px 10px;border-top:1px solid #E7ECF1;font-variant-numeric:tabular-nums}
+table.data td.n,table.data th.n{text-align:right}
+table.data tr.hl td{background:#F0EFFA;font-weight:600}
+
+/* ---------- interactive widgets ---------- */
+.calc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.calc label{font-family:var(--sans);font-size:.85rem;font-weight:600;display:block;margin-bottom:4px}
+.calc input[type=number]{font:600 1.3rem var(--sans);width:140px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.verdict{font-family:var(--sans);font-size:.95rem;padding:12px 14px;border-radius:10px;background:#F4F6F9}
+.verdict.bad{background:var(--eosin-soft)}
+.verdict.ok{background:var(--benign-soft)}
+.slider{width:100%;accent-color:var(--hema)}
+.big{font-family:var(--sans);font-weight:700;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.duel .panel{padding:14px 16px}
+.duel .lbl{font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+.cnt{display:flex;gap:22px;margin-top:6px}
+.cnt .fn .big{color:var(--eosin)}
+.cnt .fp .big{color:var(--amber)}
+.heat td{text-align:center;font-family:var(--sans);font-size:.86rem;padding:10px;border:2px solid #fff;font-variant-numeric:tabular-nums}
+.heat th{font-family:var(--sans);font-size:.8rem;color:var(--muted);font-weight:600;padding:6px}
+.agent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-family:var(--sans);margin:14px 0}
+@media (max-width:760px){.agent{grid-template-columns:1fr}}
+.agent .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.86rem}
+.agent .box b{display:block;color:var(--hema);margin-bottom:4px}
+.arch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.arch span{background:var(--hema-soft);color:var(--hema);border-radius:6px;padding:3px 8px;font-size:.8rem;font-weight:600}
+.btn{font:600 .88rem var(--sans);background:var(--hema);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--hema);border:1px solid var(--hema)}
+.qa details{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.qa summary{cursor:pointer;padding:12px 16px;font-family:var(--sans);font-weight:600;font-size:.95rem}
+.qa details>div{padding:0 16px 12px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-family:var(--sans);font-size:.85rem;margin:12px 0}
+.map div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.map div b{color:var(--hema)}
+
+.ctrl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;margin:14px 0 18px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:760px){.ctrl{grid-template-columns:1fr}}
+.ctrl>div{padding:14px 18px}
+.ctrl .fixed{background:#fff}
+.ctrl .var{background:var(--hema);color:#fff}
+.ctrl .var h4{color:#fff}
+.ctrl h4{margin:0 0 6px;font-size:.92rem}
+.ctrl ul{margin:0;padding-left:18px;font-size:.95rem}
+.ctrl p{margin:0;font-size:.97rem}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 18px;counter-reset:f}
+@media (max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--sans);font-size:.82rem;position:relative}
+.fstep b{display:block;font-size:.88rem;margin:4px 0 2px}
+.fstep p{margin:0;font-size:.8rem;color:var(--muted);line-height:1.4}
+.fstep .fi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hema);color:#fff;font-weight:700;font-size:.75rem}
+table.fam td{vertical-align:top}
+.famview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:8px 0 10px}
+@media (max-width:820px){.famview{grid-template-columns:1fr}}
+.famview svg{width:100%;height:auto;font-family:var(--sans);font-size:11px}
+.famview h4{margin-top:0}
+.famview p{font-size:.97rem}
+table.sp{margin:0;font-size:.8rem}
+table.sp td,table.sp th{padding:5px 8px}
+.pmwrap{overflow-x:auto}
+table.pm{border-collapse:separate;border-spacing:3px;font-family:var(--sans);font-size:.8rem;margin:8px 0}
+table.pm th{font-weight:600;color:#3a4160;padding:4px 6px;text-align:right;white-space:nowrap}
+table.pm tr:first-child th{text-align:center;writing-mode:initial;font-size:.74rem;max-width:84px;white-space:normal}
+table.pm td{width:78px;height:34px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;cursor:default}
+table.pm td.dg{background:#E7ECF1;color:var(--muted)}
+ol.lessons{font-size:1rem;max-width:72ch;padding-left:22px}
+ol.lessons li{margin:6px 0}
+#trPlay{vertical-align:middle}
+@media (max-width:900px){table.data{display:block;overflow-x:auto}}
+footer{font-family:var(--sans);font-size:.8rem;color:var(--muted);padding:30px 0}
+@media (max-width:1100px){.frame{grid-template-columns:1fr}.rail{display:none}}
+</style>
+<style>
+.bars .row{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-family:var(--sans);font-size:.84rem;padding:3px 0}
+.bars .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .track{background:#EEF1F5;border-radius:4px;height:14px;position:relative;overflow:hidden}
+.bars .track.two{height:20px;display:flex;flex-direction:column;gap:2px;background:transparent}
+.bars .track.two .fill{height:9px;border-radius:3px}
+.bars .fill{display:block;height:100%;border-radius:4px}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;line-height:1.15}
+.bars .row.mine .lab{font-weight:700;color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.code .cap{font-family:var(--sans);font-weight:600;font-size:.92rem;color:var(--hema);margin-bottom:8px}
+.code pre{background:#0E1430;color:#E4E7F5;border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.5 Consolas,"SF Mono",monospace;margin:0 0 8px}
+.code p{font-size:.98rem;max-width:none}
+.circle{fill:none}
+@media (max-width:900px){.frame{grid-template-columns:1fr}.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.rail ol{display:flex;flex-wrap:wrap;gap:4px}.rail li a{grid-template-columns:auto auto}.rail .group{display:none}table.data{display:block;overflow-x:auto}}
+@media (max-width:520px){.bars .row{grid-template-columns:110px minmax(0,1fr) 52px}}
+</style>
+<style>
+.row.mine .lab{font-weight:700}
+.mem{display:inline-block;font-family:var(--sans);font-size:.78rem;background:var(--hema-soft);color:var(--hema);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+.ours-box{border-left:5px solid var(--eosin);background:var(--eosin-soft);padding:12px 16px;border-radius:6px;margin:14px 0}
+.ours-box p{margin:.2em 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-family:var(--sans);font-size:.85rem}
+.flow b{display:block;color:var(--hema)}
+</style>
+</head>
+<body>
+<div class="frame">
+<nav class="rail" aria-label="Sections">
+  <div class="brand">El projet kamel<span>Team WDBC · ANN &amp; Ensembles · 00 → 13</span></div>
+  <ol><li><a href="#intro"><span class="n">·</span>El 7keya kemla</a></li><li><a href="#nb00"><span class="n">00</span>EDA</a></li><li><a href="#nb01"><span class="n">01</span>Reproduction mta3 el paper</a></li><li><a href="#proto"><span class="n">src</span>El protocol el mouchtarak</a></li><li><a href="#p1"><span class="n">02.1–07.1</span>Part 1: 6 tuning methods</a></li><li><a href="#p2"><span class="n">02.2–07.2</span>Part 2: 6 ensembles</a></li><li><a href="#nb08"><span class="n">08</span>Comparison</a></li><li><a href="#nb09"><span class="n">09.x</span>Robustness + XAI (kol wa7ed)</a></li><li><a href="#nb10"><span class="n">10</span>Comparison robustness + XAI</a></li><li><a href="#nb11"><span class="n">11</span>Contribution: SafeStack</a></li><li><a href="#nb12"><span class="n">12</span>RL architecture search</a></li><li><a href="#nb13"><span class="n">13</span>El rapport PDF</a></li><li><a href="#qa"><span class="n">?</span>As2la mta3 el soutenance</a></li></ol>
+</nav>
+<main>
+
+<header class="hero" id="intro">
+  <div>
+    <h1>El projet mte3na, men el data lel rapport, bel derja</h1>
+    <p class="sub">El page hedhi tfasser <b>el khedma mta3 el team el kol</b>: men el <b>EDA</b> (00) lin el <b>rapport</b> (13). El klem bel derja, el <b>mots clés</b> b'l anglais kima fel rapport w fel soutenance.</p>
+    <div class="answer"><p class="q">El jaweb el kbir fi 4 jomal</p>
+      <p>1) El <b>methode mta3 tuning</b> ma tbadelch el ANN: el 7 ANN kif kif (~96%). 2) El <b>ensembles el mtnaw3in</b> (Stacking) homa elli yzidou (97.5%) w homa el a9wa ki el data tkoun khayba. 3) <b>Boosting</b> yaTa7 barcha ki el <b>labels</b> ghalTin. 4) El <b>contribution</b> mte3na (SafeStack + F2 threshold) ta3Ti a7sen <b>sensitivity</b> fel projet: 97.6%, ya3ni a9al <b>missed cancers</b>.</p></div>
+  </div>
+  <div class="panel">
+    <h4 style="margin-top:0">Chkoun 3mal chnowa</h4>
+    <table class="data"><thead><tr><th>Member</th><th>Part 1 (ANN)</th><th>Part 2</th></tr></thead><tbody>
+      <tr><td><b>Sadek</b> (lead)</td><td>02.1 Grid Search</td><td>02.2 XGBoost</td></tr>
+      <tr><td><b>Merhbene</b></td><td>03.1 Random Search</td><td>03.2 LightGBM</td></tr>
+      <tr><td><b>Melek</b></td><td>04.1 Bayesian GP</td><td>04.2 CatBoost</td></tr>
+      <tr><td><b>Habouba</b></td><td>05.1 Optuna TPE</td><td>05.2 HistGB</td></tr>
+      <tr><td><b>Imen</b></td><td>06.1 Hyperband</td><td>06.2 Extra Trees</td></tr>
+      <tr><td><b>Ahd</b></td><td>07.1 Genetic NSGA-II</td><td>07.2 Stacking</td></tr>
+    </tbody></table>
+    <p class="note">Kol wa7ed 3mal zeda el <b>09.0x</b> (robustness + XAI) mta3 el zouz models mte3ou. 00, 01, 08, 10, 11, 12, 13: khedma mouchtarka.</p>
+  </div>
+</header>
+
+<section id="nb00">
+  <div class="chapter-head"><span class="nb">00</span><h2>EDA: na3rfou el data 9bal kol chay</h2></div>
+  <p class="lede"><b>WDBC</b>: <b>569</b> patient, <b>30 features</b> (10 9yesat mta3 el noyau: radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension, w kol wa7da <b>mean</b>, <b>standard error</b> w <b>worst</b>). <b>357 benign</b>, <b>212 malignant</b> (37.3%). Ma fama 7atta <b>missing value</b>.</p>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">Redundancy</h4><p>15 zouz features 3andhom <b>|r| &gt; 0.95</b>: radius, perimeter w area 9rib nafs el 7aja. Hedha bech yrja3lna fel <b>XAI</b>.</p></div>
+    <div class="panel"><h4 style="margin-top:0">El classes mfar9in</h4><p>A7sen features (<b>worst concave points</b>, worst perimeter, mean concave points) yfar9ou b ~1.6 sd. El data <b>sahla</b>: el models el kol bech ykounou 9rab ba3dhhom.</p></div>
+    <div class="panel"><h4 style="margin-top:0">El metric el mohemma</h4><p><b>Missed cancer</b> (false negative) akhtar barcha men false alarm. Donc dima n7otou <b>sensitivity</b> m3a el accuracy.</p></div>
+  </div>
+</section>
+
+<section id="nb01">
+  <div class="chapter-head"><span class="nb">01</span><h2>Reproduction: 3awedna el paper (ANN + Taguchi)</h2></div>
+  <p class="lede">El paper (Rahman et al., 2021): ANN <b>30–15–2</b>, sigmoid, <b>early stopping</b>, w <b>Taguchi</b> yo5tar 15 neurons w split <b>70/15/15</b>. Reported: <b>98.8%</b> test accuracy.</p>
+  <table class="data"><thead><tr><th>Metric</th><th>Paper</th><th>7na (30 runs)</th></tr></thead><tbody>
+    <tr><td>Test accuracy</td><td>98.8%</td><td><b>96.7% ± 1.4</b></td></tr>
+    <tr><td>Sensitivity (malignant)</td><td>98.4%</td><td>94.9% ± 3.1</td></tr>
+    <tr><td>Specificity (benign)</td><td>99.1%</td><td>97.7% ± 1.7</td></tr>
+    <tr><td>10-fold CV accuracy</td><td>98.7%</td><td>96.3% ± 2.7</td></tr>
+  </tbody></table>
+  <div class="answer"><p class="q">Chnowa fhemna?</p><p>El details el na9sin (learning rate, normalisation…) 3abbinehom b <b>MATLAB defaults</b>. <b>Taguchi</b> (440 trainings): 70/15/15 howa el a7sen, ama 3adad el <b>neurons</b> ma ybadel chay (0.02 dB bin 10 w 20). Ya3ni "15" mouch ikhtiyar mohem, w <b>98.8%</b> split mzyen bark.</p></div>
+</section>
+
+<section id="proto">
+  <div class="chapter-head"><span class="nb">src</span><h2>El protocol el mouchtarak: nafs el 9a3da l kol 7ad</h2></div>
+  <div class="flow">
+    <div><b>Test set 15%</b>86 patient, stratified, seed 42, yet7al marra wa7da fel e5er</div>
+    <div><b>30 folds</b>RepeatedStratifiedKFold 10×3 3al 483 dev, nafshom l kol model</div>
+    <div><b>TUNE_CV</b>StratifiedKFold(5), score F1, lel tuning bark</div>
+    <div><b>Pipeline</b>scaler w imputer dakhel el model: no data leakage</div>
+    <div><b>Statistics</b>Friedman + Wilcoxon (paired) + Holm</div>
+  </div>
+  <p>El code el mouchtarak fi <code>src/</code>: <code>config.py</code> (seeds, CV), <code>data.py</code>, <code>evaluation.py</code> (cv_evaluate, test_evaluate, save_results), <code>tuning.py</code> (make_ann, ANN_SPACE, budget 48), <code>robustness.py</code>, <code>xai.py</code>. Kol notebook y3ayyet lhom: ma7adech y3awed yekteb el protocol.</p>
+</section>
+
+<section id="p1">
+  <div class="chapter-head"><span class="nb">02.1–07.1</span><h2>Part 1: nafs el ANN, 6 methodes mta3 tuning</h2></div>
+  <p class="lede">Kol member tuna <b>nafs el ANN</b> (<code>make_ann</code>), fi <b>nafs el space</b> (hidden layers, activation, alpha, learning rate), b <b>nafs el budget</b> (48 trainings). El sou2el: <b>el methode tbadel chay?</b></p>
+  <table class="data"><thead><tr><th>Methode</th><th>Chkoun</th><th>Kifech te5dem</th><th>CV accuracy</th></tr></thead><tbody>
+    <tr><td><b>Grid Search</b></td><td>Sadek</td><td>ycharbi kol el combinaisons mta3 grid sghira</td><td>96.28%</td></tr>
+    <tr><td><b>Random Search</b></td><td>Merhbene</td><td>yo5tar configs random fel space</td><td>95.52%</td></tr>
+    <tr><td><b>Bayesian GP</b></td><td>Melek</td><td>Gaussian Process y9ader el score w yo5tar el point el wa3ed</td><td>95.80%</td></tr>
+    <tr><td><b>Optuna TPE</b></td><td>Habouba</td><td>Tree-structured Parzen Estimator: ymodeli el configs el mzyena vs el khaybin</td><td>96.28%</td></tr>
+    <tr><td><b>Hyperband</b></td><td>Imen</td><td>yo9ef el trials el khaybin bekri (3la folds a9al)</td><td>96.21%</td></tr>
+    <tr><td><b>Genetic NSGA-II</b></td><td>Ahd</td><td>population, crossover, mutation; multi-objective (F1 vs size)</td><td>95.45%</td></tr>
+  </tbody></table>
+  <div class="chart"><div class="title">9addech min training ya7taj bech yousel 99% mel best mte3ou</div><div class="hint">A9al = a5af. RL (notebook 12) zedneh lel comparison.</div>
+  <div class="bars"><div class="row"><span class="lab">Random Search</span><span class="track"><span class="fill" style="width:16.0%;background:var(--hema)"></span></span><span class="val">4</span></div><div class="row"><span class="lab">Bayesian GP</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Optuna TPE</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Genetic NSGA-II</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Grid Search</span><span class="track"><span class="fill" style="width:80.0%;background:var(--hema)"></span></span><span class="val">20</span></div><div class="row"><span class="lab">Hyperband</span><span class="track"><span class="fill" style="width:88.0%;background:var(--hema)"></span></span><span class="val">22</span></div><div class="row mine"><span class="lab">RL REINFORCE ★</span><span class="track"><span class="fill" style="width:96.0%;background:var(--eosin)"></span></span><span class="val">24</span></div></div></div>
+  <div class="answer"><p class="q">El natija</p><p><b>Friedman p = 0.13</b>: el 7 ANN (m3a Taguchi) <b>kif kif</b>. El far9 ken fel <b>efficiency</b>: GP, TPE w NSGA-II yal9aw config mzyena fi ~9 trainings. W fama <b>optimism</b>: elli yfattach barcha 3al nafs el 5 folds yo5rjou score tuning a3la men el CV (GP: +0.022).</p></div>
+</section>
+
+<section id="p2">
+  <div class="chapter-head"><span class="nb">02.2–07.2</span><h2>Part 2: 6 ensembles, el kol b Optuna TPE</h2></div>
+  <table class="data"><thead><tr><th>Model</th><th>Chkoun</th><th>Famille</th><th>Kifech ye5dem</th><th>CV acc.</th><th>Fit (s)</th></tr></thead><tbody>
+    <tr><td><b>XGBoost</b></td><td>Sadek</td><td>boosting</td><td>arbres wa7ed ba3d wa7ed, kol wa7ed ysalla7 el gradient mta3 el loss</td><td>96.14%</td><td>0.12</td></tr>
+    <tr><td><b>LightGBM</b></td><td>Merhbene</td><td>boosting</td><td>histogram + leaf-wise growth: fast barcha</td><td>96.83%</td><td>0.01</td></tr>
+    <tr><td><b>CatBoost</b></td><td>Melek</td><td>boosting</td><td>ordered boosting, arbres symmetric</td><td>96.83%</td><td>3.04</td></tr>
+    <tr><td><b>HistGB</b></td><td>Habouba</td><td>boosting</td><td>version sklearn b histograms, ya9bel NaN</td><td>96.49%</td><td>0.47</td></tr>
+    <tr><td><b>Extra Trees</b></td><td>Imen</td><td>bagging</td><td>barcha arbres random (splits random) w moyenne</td><td>95.86%</td><td>4.32</td></tr>
+    <tr><td><b>Stacking</b></td><td>Ahd</td><td>stacking</td><td>ANN + SVM + LR + Extra Trees, meta-learner logistic</td><td><b>97.52%</b></td><td>8.04</td></tr>
+  </tbody></table>
+  <div class="answer"><p class="q">El natija</p><p><b>Friedman p = 0.004</b>: el ensembles mouch kif kif, w <b>Stacking</b> el loul. Ama 7atta far9 pairwise ma y3addi <b>Holm</b>, w 7atta boosting wa7do ma ghleb el ANN. <b>LightGBM</b> 96.8% b cost 9rib sfer; Stacking yzid ~1.2 point b ~80 marra el wa9t.</p></div>
+</section>
+
+<section id="nb08">
+  <div class="chapter-head"><span class="nb">08</span><h2>Comparison: el leaderboard 3al 30 folds</h2></div>
+  <p class="lede"><code>08_Compare_All</code> ma y3allem 7atta model: y9ra <code>results/*_folds.csv</code> w ya3mel el <b>leaderboard</b> w el <b>tests</b>. Zedna houni SafeStack (11) w RL (12).</p>
+  <div class="cols">
+    <div class="chart"><div class="title">CV accuracy (%)</div><div class="hint">Bleu = ANN, orange = boosting/bagging, rose = Stacking, bleu-vert = contribution.</div><div class="bars"><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:90.0%;background:var(--eosin)"></span></span><span class="val">97.52%</span></div><div class="row"><span class="lab">SafeStack + F2 (contribution)</span><span class="track"><span class="fill" style="width:75.0%;background:var(--ours)"></span></span><span class="val">97.10%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:53.2%;background:var(--amber)"></span></span><span class="val">96.49%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:43.2%;background:var(--hema)"></span></span><span class="val">96.21%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:40.7%;background:var(--amber)"></span></span><span class="val">96.14%</span></div><div class="row"><span class="lab">ANN · RL REINFORCE</span><span class="track"><span class="fill" style="width:38.6%;background:var(--hema)"></span></span><span class="val">96.08%</span></div><div class="row"><span class="lab">ANN · Taguchi (paper)</span><span class="track"><span class="fill" style="width:35.7%;background:var(--hema)"></span></span><span class="val">96.00%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">95.86%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:28.6%;background:var(--hema)"></span></span><span class="val">95.80%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:18.6%;background:var(--hema)"></span></span><span class="val">95.52%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:16.1%;background:var(--hema)"></span></span><span class="val">95.45%</span></div></div></div>
+    <div class="chart"><div class="title">CV sensitivity (%): a9al missed cancers</div><div class="hint">Houni el contribution mte3na el loula.</div><div class="bars"><div class="row"><span class="lab">SafeStack + F2 (contribution)</span><span class="track"><span class="fill" style="width:94.1%;background:var(--ours)"></span></span><span class="val">97.59%</span></div><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:65.1%;background:var(--eosin)"></span></span><span class="val">95.56%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:59.9%;background:var(--amber)"></span></span><span class="val">95.19%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:49.1%;background:var(--amber)"></span></span><span class="val">94.44%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:41.3%;background:var(--amber)"></span></span><span class="val">93.89%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:33.3%;background:var(--amber)"></span></span><span class="val">93.33%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">93.15%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:25.4%;background:var(--hema)"></span></span><span class="val">92.78%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:22.7%;background:var(--hema)"></span></span><span class="val">92.59%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:17.4%;background:var(--hema)"></span></span><span class="val">92.22%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:14.9%;background:var(--hema)"></span></span><span class="val">92.04%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:9.6%;background:var(--hema)"></span></span><span class="val">91.67%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:6.9%;background:var(--hema)"></span></span><span class="val">91.48%</span></div></div></div>
+  </div>
+</section>
+
+<section id="nb09">
+  <div class="chapter-head"><span class="nb">09.x</span><h2>Robustness + XAI: kol member 3al zouz models mte3ou</h2></div>
+  <p class="lede">Nafs el <b>dhrar</b> l kol 7ad, 3al nafs el 30 folds w b nafs el <b>seeds</b> (<code>_rng(fold, experiment, level)</code>), donc kol model ychouf <b>nafs el data el khayba</b> bedhabt.</p>
+  <table class="data"><thead><tr><th>Dhrar</th><th>Win</th><th>Niveaux</th><th>Fel 7a9i9a</th></tr></thead><tbody>
+    <tr><td><b>Feature noise</b></td><td>validation</td><td>10, 20, 30% mta3 el sd</td><td>ghalTa fel 9yes</td></tr>
+    <tr><td><b>Missing values</b></td><td>validation, median imputer</td><td>10, 20, 30%</td><td>dossier na9es</td></tr>
+    <tr><td><b>Train size</b></td><td>training</td><td>75, 50, 25%</td><td>data 9lila</td></tr>
+    <tr><td><b>Label noise</b></td><td>training labels</td><td>5, 10, 20%</td><td>diagnostic ghalet</td></tr>
+  </tbody></table>
+  <table class="data"><thead><tr><th>Notebook</th><th>Member</th><th>El 7aja el mohemma elli l9aha</th></tr></thead><tbody>
+    <tr><td>09.02</td><td>Sadek</td><td>XGBoost −8.8 vs ANN −3.2 fel 20% label noise; 2 missed cancers fel test 9rab mel threshold (0.47, 0.43)</td></tr>
+    <tr><td>09.03</td><td>Merhbene</td><td>LightGBM yaTa7 b 25% data: 62.7% accuracy, 0% sensitivity (min_child_samples = 46)</td></tr>
+    <tr><td>09.04</td><td>Melek</td><td>CatBoost −10.8 fel 20% label noise, akther wa7ed</td></tr>
+    <tr><td>09.05</td><td>Habouba</td><td>HistGB −8.1 vs ANN −2.5; NaN native a7sen mel median fel 30% missing (94.4 vs 93.1)</td></tr>
+    <tr><td>09.06</td><td>Imen</td><td>Extra Trees: a9wa model 3al label noise (−1.1)</td></tr>
+    <tr><td>09.07</td><td>Ahd</td><td>Stacking a7sen model fi kol condition</td></tr>
+  </tbody></table>
+  <p>W fel <b>XAI</b>, kol wa7ed 3mal: <b>SHAP</b> (permutation explainer), <b>permutation importance</b> (ROC-AUC), <b>LIME</b> 3al el missed cancers, w <b>group importance</b> (mean + error + worst mta3 nafs el 9yes m3a ba3dhom).</p>
+</section>
+
+<section id="nb10">
+  <div class="chapter-head"><span class="nb">10</span><h2>Comparison mta3 el robustness w el XAI: el 12 model m3a ba3dhom</h2></div>
+  <div class="chart"><div class="title">9addech ytii7 el accuracy b 20% labels ghalTin (points)</div><div class="hint">Bleu = ANN, orange = boosting/bagging, rose = Stacking. A9sar = a9wa.</div>
+  <div class="bars"><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:9.6%;background:var(--amber)"></span></span><span class="val">−1.1</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:15.6%;background:var(--hema)"></span></span><span class="val">−1.8</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:17.3%;background:var(--hema)"></span></span><span class="val">−2.0</span></div><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:19.1%;background:var(--eosin)"></span></span><span class="val">−2.2</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:19.7%;background:var(--hema)"></span></span><span class="val">−2.3</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:19.7%;background:var(--hema)"></span></span><span class="val">−2.3</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:21.5%;background:var(--hema)"></span></span><span class="val">−2.5</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:28.1%;background:var(--hema)"></span></span><span class="val">−3.2</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:70.2%;background:var(--amber)"></span></span><span class="val">−8.1</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:76.8%;background:var(--amber)"></span></span><span class="val">−8.8</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:87.1%;background:var(--amber)"></span></span><span class="val">−10.0</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:94.2%;background:var(--amber)"></span></span><span class="val">−10.8</span></div></div></div>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">H1: labels ghalTin</h4><p><b>Confirmed.</b> ANN − boosting = <b>+6.5 points</b> (p Holm &lt; 0.0001). Boosting yet3allem el ghalTat; L2 + early stopping y7amiw el ANN.</p></div>
+    <div class="panel"><h4 style="margin-top:0">H2: missing values</h4><p><b>Confirmed.</b> El kol yaTa7: −1.9 → −4.4 accuracy, w <b>−7 → −14 sensitivity</b>. Ma fama far9 bin el families: el mochkla fel <b>imputation</b>.</p></div>
+    <div class="panel"><h4 style="margin-top:0">H3: XAI</h4><p><b>Confirmed.</b> El kol y3tamdou 3la <b>concave points</b>, size, texture. Ama el ANN t9assem 3la radius/perimeter w boosting ya5ou <b>area</b> (58% vs 14%). Spearman ANN–ANN 0.90, ANN–ensemble 0.44.</p></div>
+    <div class="panel"><h4 style="margin-top:0">H4: hard core</h4><p><b>Confirmed.</b> 156 men 180 cancer yetchadou mel kol. Ama <b>5 cancers</b> el 12 model kollhom ma chafouhomch: concave points mte3hom kif el benign.</p></div>
+  </div>
+  <div class="answer"><p class="q">El message</p><p>3al data ndhifa el models 9rab. Ki el data tkhayeb, <b>no3 el model</b> (famille) yhem akther men <b>methode el tuning</b>. W el models ma yghaltouch fi nafs el cancers: hedha elli yfta7 el bab lel contribution.</p></div>
+</section>
+
+<section id="nb11">
+  <div class="chapter-head"><span class="nb">11</span><h2>El contribution mte3na: SafeStack + F2 threshold</h2></div>
+  <p class="lede">3 7ajet lahdhnehom: (1) el ghalTat el ba9yin akther <b>missed cancers</b>; (2) barcha menhom <b>9rab mel threshold</b> (P entre 0.3 w 0.5), w 7atta 7ad ma tuna el threshold; (3) el families yghaltou fi <b>cancers mokhtalfin</b>.</p>
+  <div class="flow">
+    <div><b>ANN (02.1)</b>tuned, smooth, robust lel label noise</div>
+    <div><b>Logistic Regression</b>a7sen model sahel fel week 11</div>
+    <div><b>SVM (RBF)</b>el concurrent el a9wa fel paper</div>
+    <div><b>Meta-learner</b>logistic, 5 inner folds (StackingClassifier)</div>
+    <div><b>F2 threshold</b>TunedThresholdClassifierCV, inner CV 3al training bark</div>
+  </div>
+  <table class="data"><thead><tr><th>Variant (30 folds)</th><th>Threshold</th><th>Accuracy</th><th>Sensitivity</th><th>Missed (/540)</th></tr></thead><tbody>
+    <tr><td>ANN, t = 0.5</td><td>0.50</td><td>96.28%</td><td>92.78%</td><td>39</td></tr>
+    <tr><td>ANN + F2 threshold</td><td>0.35</td><td>95.93%</td><td>96.11%</td><td>21</td></tr>
+    <tr><td>Stacking 07.2 (tuned)</td><td>0.50</td><td>97.52%</td><td>95.56%</td><td>24</td></tr>
+    <tr><td>SafeStack, t = 0.5</td><td>0.50</td><td>97.59%</td><td>95.56%</td><td>24</td></tr>
+    <tr><td><b>SafeStack + F2</b></td><td>0.21</td><td><b>97.10%</b></td><td><b>97.59%</b></td><td><b>13</b></td></tr>
+  </tbody></table>
+  <div class="ours-box"><p><b>El natija:</b> a7sen <b>sensitivity</b> fel projet. +4.8 points 3al ANN (p Holm 0.001), +2.0 3al Stacking el tuned (p Holm 0.04), w accuracy kif kif. Fel test set: el ANN b 0.5 yfawat 2 cancers men 32; b el F2 threshold yal9ahom el zouz bla 7atta false alarm.</p>
+  <p><b>El soum:</b> specificity ta7 1.5 → 2 points (~biopsie zeyda kol 50 benign).</p></div>
+  <div class="answer"><p class="q">El point faible (n9oulouha bsara7a)</p><p>B <b>20% labels ghalTin</b>, el threshold yet3allem mel labels el ghalTin w ygoul "kol 7ad malignant": accuracy 43.7%. Zedna <b>safeguard</b> (specificity ≥ 90% fel inner CV): ma ykallef chay 3al data ndhifa (97.2% / 97.2%) w yraja3 86.6% b label noise, ama mazelt t7t el ANN. <b>Donc:</b> threshold ytune ken 3la labels verified, kima fel WDBC (histopathology).</p></div>
+</section>
+
+<section id="nb12">
+  <div class="chapter-head"><span class="nb">12</span><h2>RL: REINFORCE yo5tar el architecture</h2></div>
+  <p class="lede">Fikra mta3 <b>Neural Architecture Search</b> (Zoph &amp; Le, 2017): <b>controller</b> yo5tar architecture (<b>action</b>), ya5ou el F1 ka <b>reward</b>, w yet3allem b <b>policy gradient</b>. 3malneh <b>methode sab3a</b> fel Part 1: nafs el space, nafs el budget (48), 5 seeds.</p>
+  <table class="data"><thead><tr><th>RL</th><th>Houni</th></tr></thead><tbody>
+    <tr><td><b>Policy</b></td><td>softmax 3la kol choix (layers, activation, 7 niveaux alpha, 7 niveaux lr)</td></tr>
+    <tr><td><b>Update</b></td><td>θ ← θ + η · (R − b) · ∇ log π(a), b = moving average (baseline)</td></tr>
+  </tbody></table>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">R1: yet3allem?</h4><p><b>Ey.</b> Median reward 0.919 (12 el loulin) → 0.937 (12 el lekhrin). El policy tet3ala 3la config wa7da (proba &gt; 0.99).</p></div>
+    <div class="panel"><h4 style="margin-top:0">R2: a7sen?</h4><p><b>La.</b> Best F1 0.954 (fel west), ya7taj 24 trainings bech yfout 0.945 vs 9 lel GP/TPE. Accuracy 96.08%, kif kif m3a el ba9i (p Holm ≥ 0.39).</p></div>
+  </div>
+</section>
+
+<section id="nb13">
+  <div class="chapter-head"><span class="nb">13</span><h2>El rapport: <code>reports/final_report_draft.pdf</code></h2></div>
+  <p class="lede">Draft b'l anglais (13 pages): abstract, 13 sections, 11 figures, tables m3a el ar9am el 7a9i9iyin, <b>limitations</b> w references. Ma3moul b HTML w Chrome headless (<code>final_report_draft.html</code> → PDF).</p>
+  <table class="data"><thead><tr><th>Limitation</th><th>3lech mohemma</th></tr></thead><tbody>
+    <tr><td><b>Ceiling effect</b></td><td>WDBC sahla: barcha far9at mouch significatifs</td></tr>
+    <tr><td><b>Test set sghir</b></td><td>cancer wa7ed = 3.1 points: n3tamdou 3al 30 folds</td></tr>
+    <tr><td><b>Folds correlated</b></td><td>Wilcoxon chwaya optimiste; Holm ysalla7 jez2</td></tr>
+    <tr><td><b>Tuning optimism</b></td><td>nested CV ykoun a7sen ama cost kbir</td></tr>
+    <tr><td><b>Dhrar random</b></td><td>el ghalTat el 7a9i9iya mouch random</td></tr>
+  </tbody></table>
+</section>
+
+<section id="qa">
+  <div class="chapter-head"><span class="nb">?</span><h2>As2la mta3 el soutenance</h2></div>
+  <div class="settings"><details class="set"><summary><span class="what">3lech ma l9inech 98.8% kima el paper?</span><span class="val">reproduction</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>El paper 3mal split wa7ed (70/15/15) w test set sghir: ghalTa wa7da = 1.2 point. 3awedna 30 run b splits mokhtalfin: el moyenne 96.7% w el range 93.5 → 99.4%. Ya3ni 98.8% split mzyen, mouch el niveau el 7a9i9i. W el paper 3akes sensitivity w specificity.</p></div></details><details class="set"><summary><span class="what">Ama methode mta3 tuning a7sen?</span><span class="val">Part 1</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>7atta wa7da fel final: Friedman p = 0.13 3al 7 ANN, w kol el Wilcoxon b Holm p ≥ 0.29. El far9 fel efficiency: Bayesian GP, TPE, NSGA-II yal9aw config mzyena fi ~9 trainings, Grid ya7taj 20. W elli yfattach barcha 3al nafs el 5 folds y3mel optimism (GP: tuning F1 − CV F1 = 0.022).</p></div></details><details class="set"><summary><span class="what">Ensembles a7sen men el ANN?</span><span class="val">Part 2</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Friedman 3al el ensembles p = 0.004: fama far9. Stacking el loul (97.52%) fi kol el folds ta9riban. Ama 7atta far9 pairwise ma y3addi Holm (el a9rab: Stacking vs Extra Trees p Holm 0.056). 7atta boosting wa7do ma ghleb el ANN.</p></div></details><details class="set"><summary><span class="what">3lech boosting yaTa7 ki el labels ghalTin?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Kol arbre jdid fel boosting yet3allem el ghalTat elli 9balou, donc yet3allem 7atta el labels el ma9loubin. El ANN 3andha L2 (alpha) w early stopping: frontière smooth. Fel 20% label noise: boosting −8 → −11 points, ANN −2 → −3, far9 +6.5 points, p Holm &lt; 0.0001.</p></div></details><details class="set"><summary><span class="what">3lech missing values ydharrou el kol?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>N3abbiw el valeurs b median mta3 el training, w el training akther benign. Donc cancer na9es yetkammel b valeurs &#x27;benign&#x27; → missed cancer. Sensitivity ta7 7 → 14 points fel 30% missing, l kol el families (p Holm = 1.0 bin ANN w boosting). HistGB b NaN native a7sen (94.4 vs 93.1).</p></div></details><details class="set"><summary><span class="what">SHAP ygoul el ANN w XGBoost mouch metfa9in?</span><span class="val">XAI</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Spearman ANN–ensemble 0.44 bark, ama hedha mouch khilaf 3al biology. Radius, perimeter w area 9rib nafs el information (|r| &gt; 0.95): el arbre ya5ou wa7da (area: 58% mel size fel boosting), el ANN t9assem 3al koll (area 14%). B grouped importance el kol y3tamdou 3la concave points, size w texture.</p></div></details><details class="set"><summary><span class="what">Chnowa el contribution mte3na bedhabt?</span><span class="val">contribution</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>SafeStack: stack sghir w mtnawa3 (ANN mte3na + Logistic Regression + SVM, meta-learner logistic) + threshold yet5tar b F2 (recall ya7seb 4 marrat akther men precision) b TunedThresholdClassifierCV, inner CV 3al training fold bark: no leakage. Natija: 97.6% sensitivity, a7sen wa7ed fel projet, +2.0 3al Stacking (p Holm 0.04), 13 missed cancers mel 540 vs 24.</p></div></details><details class="set"><summary><span class="what">Chnowa el point faible mta3 el contribution?</span><span class="val">limitation</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>El threshold yet3allem mel labels. B 20% labels ghalTin, F2 yo5tar threshold 9rib 0 w ygoul &#x27;kol 7ad malignant&#x27;: accuracy 43.7%. Safeguard (specificity ≥ 90% fel inner CV) yraja3ha 86.6% ama mazelt t7t el ANN. Donc: threshold ytune ken 3la labels verified (histopathology fel WDBC).</p></div></details><details class="set"><summary><span class="what">3lech RL ma ghlebch?</span><span class="val">RL</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>REINFORCE yet3allem (median reward 0.919 → 0.937) ama yebda random w gradient mta3ou noisy. B 48 trainings bark, ya7taj 24 bech yfout F1 0.945 w BO/TPE ya7tajou 9. RL ma3mol l espaces kbar w alaf episodes (Zoph &amp; Le: 12,800 architectures). El ANN mte3ou 96.08%, kif kif m3a el ba9i (p Holm ≥ 0.39).</p></div></details><details class="set"><summary><span class="what">Kifech 7mina rou7na men data leakage?</span><span class="val">protocol</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 15% yet7al marra wa7da fel e5er. El scaler w el imputer dakhel Pipeline (yet3allmou ken mel training fold). Tuning b TUNE_CV 3al dev set. Threshold b inner CV dakhel kol training fold. W el robustness: el dhrar ytba9 3al validation wala training 7asb el experiment, b nafs el seeds l kol el models.</p></div></details><details class="set"><summary><span class="what">3lech 30 folds w mouch test set bark?</span><span class="val">statistics</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 86 patient w 32 cancer: cancer wa7ed = 3.1 points sensitivity, w barcha models 100% fih. El 30 folds (10×3) nafshom l kol el models → paired tests (Wilcoxon) w Friedman. Holm ysalla7 el p-values 5ater na3mlou barcha tests.</p></div></details></div>
+</section>
+</main>
+</div>
+</body>
+</html>

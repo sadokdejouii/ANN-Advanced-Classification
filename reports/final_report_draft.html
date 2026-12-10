@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ANN and Ensemble Learning on WDBC: report draft</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root { --ink:#1d2330; --muted:#5b6475; --rule:#d5d9e1; --ann:#3E3A8F; --ens:#C98A1B; --hi:#C2416E; --soft:#f3f4f8; }
+  html { font-size: 10.4pt; }
+  body { font-family: Cambria, "Times New Roman", Georgia, serif; color: var(--ink); line-height: 1.45; margin: 0; }
+  h1, h2, h3, .cap, table, .kv, .lead-meta { font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 6pt; color: var(--ann); }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; color: var(--ann); border-bottom: 1.5pt solid var(--ann); padding-bottom: 2pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 11pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 6pt 16pt; padding: 0; } li { margin-bottom: 2pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 8.9pt; break-inside: avoid; }
+  th, td { border-bottom: .6pt solid var(--rule); padding: 2.6pt 5pt; text-align: right; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; border-bottom: 1pt solid #9aa2b3; }
+  td:first-child, th:first-child { text-align: left; }
+  td.l, th.l { text-align: left; }
+  tr.best td { font-weight: 700; } tr.ours td { color: var(--hi); font-weight: 700; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 92mm; }
+  figure.tall img { max-height: 120mm; }
+  .cap { font-size: 8.6pt; color: var(--muted); text-align: left; margin-top: 3pt; }
+  .cap b { color: var(--ink); }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover .band { border-left: 6pt solid var(--ann); padding: 4pt 0 4pt 14pt; margin-top: 30mm; }
+  .cover .sub { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 13pt; color: var(--muted); margin: 0 0 14pt; }
+  .cover .abstract { font-size: 10pt; background: var(--soft); padding: 10pt 12pt; border-radius: 3pt; }
+  .cover table { font-size: 9.5pt; }
+  .lead-meta { font-size: 9.5pt; color: var(--muted); }
+  .box { background: var(--soft); border-left: 3pt solid var(--hi); padding: 6pt 9pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  .box p:last-child { margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .draft { font-family: Calibri, Arial, sans-serif; font-size: 8.5pt; color: var(--hi); }
+  .toc { columns: 2; font-family: Calibri, Arial, sans-serif; font-size: 9.6pt; margin: 0 0 6pt; }
+  .toc div { margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0 2pt; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <p class="draft">Draft, 10 December 2026 · ESPRIT, Advanced Machine Learning, Project 1</p>
+    <div class="band">
+      <h1>ANN hyperparameter search versus ensemble learning for breast cancer diagnosis on WDBC</h1>
+      <p class="sub">Reproduction, controlled comparison, robustness, explainability, and a sensitivity-first contribution</p>
+    </div>
+    <div class="abstract">
+      <p><b>Abstract.</b> We reproduce the ANN + Taguchi method of Rahman et al. (2021) on the Wisconsin Diagnostic Breast Cancer data
+      (569 patients, 30 features) and place it in a controlled experiment. Six hyperparameter-search methods tune the same ANN with the same budget,
+      six ensembles are tuned with Optuna TPE, and every model is evaluated on the same 30 cross-validation folds and one held-out test set.</p>
+      <p>On clean data, all six ANNs reach the same ceiling (95.5–96.3% accuracy, Friedman p = 0.13). The ensembles differ (p = 0.004), and stacking is best (97.5%).</p>
+      <p>Under damaged data, the model family matters more than the tuning method. Boosting loses 8–11 points with 20% wrong labels against 2–3 for the ANNs (p &lt; 0.0001). Missing values hurt every model through missed cancers.</p>
+      <p>XAI shows that all models rely on the same measurements (concave points, size, texture), but ANNs and boosters use different columns. A core of 5 cancers is missed by all 12 models.</p>
+      <p>Our contribution, <b>SafeStack</b>, is a small diverse stack whose decision threshold is tuned for F2 without leakage. It reaches the highest sensitivity of the project (97.6%, +2.0 points over the tuned stacking, p Holm = 0.04) at the same accuracy, provided the training labels are reliable.</p>
+      <p>A REINFORCE architecture search learns, but is less sample-efficient than Bayesian optimisation with 48 trainings.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th class="l">Member</th><th class="l">Part 1: ANN search</th><th class="l">Part 2: ensemble</th><th class="l">Robustness &amp; XAI</th></tr>
+    <tr><td>Mohamed Sadek Déjoui (lead)</td><td class="l">02.1 Grid Search</td><td class="l">02.2 XGBoost</td><td class="l">09.02</td></tr>
+    <tr><td>Mohamed Merhbene</td><td class="l">03.1 Random Search</td><td class="l">03.2 LightGBM</td><td class="l">09.03</td></tr>
+    <tr><td>Melek</td><td class="l">04.1 Bayesian optimisation (GP)</td><td class="l">04.2 CatBoost</td><td class="l">09.04</td></tr>
+    <tr><td>Habouba</td><td class="l">05.1 Optuna TPE</td><td class="l">05.2 HistGradientBoosting</td><td class="l">09.05</td></tr>
+    <tr><td>Imen</td><td class="l">06.1 Hyperband</td><td class="l">06.2 Extra Trees</td><td class="l">09.06</td></tr>
+    <tr><td>Ahd</td><td class="l">07.1 Genetic NSGA-II</td><td class="l">07.2 Stacking</td><td class="l">09.07</td></tr>
+  </table>
+</section>
+
+<div class="toc">
+  <div>1. Introduction and objectives</div><div>2. Data</div><div>3. Shared experimental protocol</div><div>4. Reproduction of the paper</div>
+  <div>5. Part 1: six searches for one ANN</div><div>6. Part 2: six ensembles</div><div>7. Global comparison</div><div>8. Robustness</div>
+  <div>9. Explainability (XAI)</div><div>10. Contribution: SafeStack</div><div>11. Reinforcement-learning search</div><div>12. Discussion and limitations</div>
+  <div>13. Conclusion</div><div>Appendix: repository map</div>
+</div>
+
+<h2>1. Introduction and objectives</h2>
+<p>Breast cancer diagnosis from fine-needle aspirates is a classic benchmark. Rahman et al. (2021) report 98.8% test accuracy with a
+30–15–2 neural network whose size and data split were chosen with a Taguchi design. Such single-split results are hard to compare:
+another split, another tuning method or another model family can move accuracy by one or two points. The project asks four questions:</p>
+<ol>
+  <li><b>Reproduction:</b> can the paper's ANN be reproduced, and is its Taguchi choice meaningful?</li>
+  <li><b>Part 1:</b> with the same model, space and budget, does the hyperparameter-search method change the ANN's performance?</li>
+  <li><b>Part 2:</b> are tuned ensembles (bagging, boosting, stacking) better than the tuned ANN, and at what cost?</li>
+  <li><b>Beyond accuracy:</b> how robust are the models to damaged data, what do they rely on (XAI), and can we reduce missed cancers?</li>
+</ol>
+
+<h2>2. Data</h2>
+<p>WDBC (UCI id 17) has 569 patients: 357 benign and 212 malignant (37.3%). Each tumour has 10 nucleus measurements (radius, texture,
+perimeter, area, smoothness, compactness, concavity, concave points, symmetry, fractal dimension), each given as mean, standard error and worst
+value, for 30 features. There are no missing values and no duplicates.</p>
+<p>The data has two properties that shape every later result:</p>
+<ul>
+  <li><b>Strong redundancy:</b> 15 feature pairs have |r| &gt; 0.95. Radius, perimeter and area carry almost the same information.</li>
+  <li><b>Well-separated classes:</b> the best single features (worst concave points, worst perimeter, mean concave points) separate the classes by about 1.6 standard deviations, and two principal components already show two clouds.</li>
+</ul>
+<p>Because a missed cancer is far more costly than a false alarm, we always report <b>sensitivity</b> (recall of malignant) next to accuracy.</p>
+<figure><img src="../figures/00_eda/pca_2d.png"><div class="cap"><b>Figure 1.</b> The first two principal components (notebook 00). The classes are largely separable; the overlap zone holds the hard cases.</div></figure>
+
+<h2>3. Shared experimental protocol</h2>
+<p>Every notebook imports the same code from <code>src/</code>, so the 13 models are compared under identical conditions:</p>
+<table>
+  <tr><th class="l">Element</th><th class="l">Choice</th></tr>
+  <tr><td>Test set</td><td class="l">15% stratified (86 patients, 32 cancers), seed 42, used once per model at the end</td></tr>
+  <tr><td>Development set</td><td class="l">483 patients, used for all tuning and cross-validation</td></tr>
+  <tr><td>Evaluation CV</td><td class="l"><code>RepeatedStratifiedKFold(10 folds × 3 repeats)</code>: 30 shared folds, so models can be compared fold by fold</td></tr>
+  <tr><td>Tuning CV and score</td><td class="l"><code>StratifiedKFold(5)</code>, F1 score (balances precision and recall)</td></tr>
+  <tr><td>ANN model</td><td class="l">Scaling to [−1, 1] (fitted on training data only) + MLP (Adam, batch 32, early stopping). Space: hidden layers, activation, L2 α, learning rate</td></tr>
+  <tr><td>Budget</td><td class="l">48 trainings per ANN search; ensembles tuned with Optuna TPE</td></tr>
+  <tr><td>Statistics</td><td class="l">Friedman test across models; paired Wilcoxon tests on the 30 folds, Holm correction for multiple comparisons</td></tr>
+</table>
+
+<h2>4. Reproduction of the paper (notebook 01)</h2>
+<p>Training details missing from the paper were filled with MATLAB <code>patternnet</code> defaults (SGD with momentum, [−1, 1] scaling, early stopping
+with patience 6), since the authors used MATLAB. A full Taguchi study (440 trainings) confirms the 70/15/15 split. The neuron count has almost no
+effect (S/N varies by about 0.02 dB between 10 and 20 neurons), so the paper's "15 neurons" is within noise.</p>
+<table>
+  <tr><th class="l">Metric (30 runs, 70/15/15)</th><th>Paper</th><th>Ours</th><th>Difference</th></tr>
+  <tr><td>Test accuracy</td><td>98.8%</td><td>96.7% ± 1.4</td><td>−2.1 pts</td></tr>
+  <tr><td>Sensitivity (malignant recall)</td><td>98.4%</td><td>94.9% ± 3.1</td><td>−3.5 pts</td></tr>
+  <tr><td>Specificity (benign recall)</td><td>99.1%</td><td>97.7% ± 1.7</td><td>−1.4 pts</td></tr>
+  <tr><td>10-fold CV accuracy</td><td>98.7%</td><td>96.3% ± 2.7</td><td>−2.4 pts</td></tr>
+</table>
+<p>We reproduce the method but not the headline number. The paper's 98.8% is very likely one favourable split: our 30 runs range from 93.5% to 99.4%. We also
+note that the paper's "sensitivity" and "specificity" are swapped relative to the usual convention, where malignant is the positive class.</p>
+<figure><img src="../figures/01_ann/reproduction_30runs.png"><div class="cap"><b>Figure 2.</b> Test accuracy of the paper's configuration over 30 random splits, compared with the reported 98.8%.</div></figure>
+
+<h2 class="pb">5. Part 1: six searches for one ANN (notebooks 02.1–07.1)</h2>
+<p>Each member tuned the same ANN in the same space with one search method: grid, random, Bayesian optimisation with a Gaussian process,
+Optuna TPE, Hyperband (early stopping of bad trials on fewer folds) and a genetic algorithm (NSGA-II, F1 vs model size).</p>
+<table>
+  <tr><th class="l">Method</th><th>Best tuning F1</th><th>Trials to 99% of own best</th><th>CV accuracy (30 folds)</th><th>CV sensitivity</th><th>Test acc.</th><th>Test FN</th></tr>
+  <tr class="best"><td>Grid Search</td><td>0.950</td><td>20</td><td>96.28% ± 2.2</td><td>92.8%</td><td>97.7%</td><td>2</td></tr>
+  <tr><td>Optuna TPE</td><td>0.960</td><td>9</td><td>96.28% ± 2.0</td><td>92.2%</td><td>100%</td><td>0</td></tr>
+  <tr><td>Hyperband</td><td>0.952</td><td>22</td><td>96.21% ± 2.0</td><td>92.6%</td><td>95.3%</td><td>4</td></tr>
+  <tr><td>Taguchi (paper, reference)</td><td>–</td><td>–</td><td>96.00% ± 2.7</td><td>92.6%</td><td>100%</td><td>0</td></tr>
+  <tr><td>Bayesian GP</td><td>0.963</td><td>9</td><td>95.80% ± 2.0</td><td>91.5%</td><td>100%</td><td>0</td></tr>
+  <tr><td>Random Search</td><td>0.951</td><td>4</td><td>95.52% ± 2.4</td><td>92.0%</td><td>98.8%</td><td>1</td></tr>
+  <tr><td>Genetic NSGA-II</td><td>0.957</td><td>9</td><td>95.45% ± 2.4</td><td>91.7%</td><td>100%</td><td>0</td></tr>
+</table>
+<p><b>Finding.</b> The methods differ in <i>efficiency</i>, not in <i>final quality</i>.</p>
+<ul>
+  <li>Model-based methods (GP, TPE, NSGA-II) find a good configuration in about 9 trials, against 20 for the grid.</li>
+  <li>On the 30 shared folds, the seven ANNs are statistically equivalent: Friedman χ² = 9.82, p = 0.13, and all pairwise Wilcoxon tests give p Holm ≥ 0.29.</li>
+  <li>The methods with the highest tuning F1 show the most <b>optimism</b>: tuning F1 minus CV F1 is 0.022 for GP and 0.020 for NSGA-II, but 0.001 for the grid. Searching harder over the same 5 folds partly overfits them.</li>
+</ul>
+<figure><img src="../figures/08_compare_all/part1_search_efficiency.png"><div class="cap"><b>Figure 3.</b> Best tuning F1 so far vs number of trainings, for the six Part 1 methods (notebook 08).</div></figure>
+
+<h2>6. Part 2: six ensembles (notebooks 02.2–07.2)</h2>
+<p>Each member tuned one ensemble with Optuna TPE: XGBoost, LightGBM, CatBoost, HistGradientBoosting, Extra Trees, and a stacking of tuned ANN,
+SVM, logistic regression and Extra Trees with a logistic meta-learner.</p>
+<table>
+  <tr><th class="l">Model</th><th>CV accuracy</th><th>CV sensitivity</th><th>CV specificity</th><th>ROC-AUC</th><th>Fit time (s)</th><th>Search time (s)</th><th>Test acc.</th></tr>
+  <tr class="best"><td>Stacking</td><td>97.52% ± 2.1</td><td>95.6%</td><td>98.7%</td><td>0.994</td><td>8.04</td><td>259</td><td>100%</td></tr>
+  <tr><td>CatBoost</td><td>96.83% ± 2.1</td><td>93.9%</td><td>98.6%</td><td>0.994</td><td>3.04</td><td>108</td><td>100%</td></tr>
+  <tr><td>LightGBM</td><td>96.83% ± 2.3</td><td>94.4%</td><td>98.2%</td><td>0.994</td><td>0.01</td><td>2</td><td>98.8%</td></tr>
+  <tr><td>HistGradientBoosting</td><td>96.49% ± 2.4</td><td>93.1%</td><td>98.5%</td><td>0.994</td><td>0.47</td><td>19</td><td>98.8%</td></tr>
+  <tr><td>XGBoost</td><td>96.14% ± 2.5</td><td>93.3%</td><td>97.8%</td><td>0.991</td><td>0.12</td><td>5</td><td>100%</td></tr>
+  <tr><td>Extra Trees</td><td>95.86% ± 3.3</td><td>95.2%</td><td>96.3%</td><td>0.990</td><td>4.32</td><td>91</td><td>98.8%</td></tr>
+  <tr><td><i>ANN · Grid Search (reference)</i></td><td>96.28% ± 2.2</td><td>92.8%</td><td>98.4%</td><td>0.989</td><td>0.10</td><td>30</td><td>97.7%</td></tr>
+</table>
+<p><b>Finding.</b> The ensembles are not all equal (Friedman p = 0.004), and stacking ranks first in almost every fold.</p>
+<ul>
+  <li>No single pairwise difference survives Holm. The closest are stacking vs Extra Trees (+1.65 points, p Holm = 0.056) and stacking vs XGBoost (+1.38, p Holm = 0.078).</li>
+  <li>No single boosting model beats the tuned ANN significantly.</li>
+  <li>LightGBM gives 96.8% at a fraction of the cost. Stacking buys about 1.2 extra points (and +2.8 points of sensitivity over the ANN) for about 80 times the fit time.</li>
+</ul>
+<figure><img src="../figures/08_compare_all/part2_tradeoffs.png"><div class="cap"><b>Figure 4.</b> Accuracy vs training cost and sensitivity for the Part 2 models (notebook 08).</div></figure>
+
+<h2 class="pb">7. Global comparison (notebook 08)</h2>
+<figure><img src="../figures/08_compare_all/part2_boxplots.png"><div class="cap"><b>Figure 5.</b> CV accuracy over the 30 shared folds for the ensembles and the reference ANNs.</div></figure>
+<div class="box"><p><b>Answer to Parts 1 and 2.</b> Choosing a better search method does not improve the ANN on WDBC; it only finds the same ceiling faster.
+Combining diverse models (stacking) is the only change that moves accuracy and sensitivity up, by about 1–1.5 points. All differences are small
+because the data is easy: the remaining errors are a handful of borderline cancers.</p></div>
+
+<h2>8. Robustness (notebooks 09.02–09.07 and 10)</h2>
+<p>Each member applied the same damage to their two models, on the same 30 folds and with the same random seeds, so every model sees exactly the same damaged data:</p>
+<ul>
+  <li><b>feature noise</b> on the validation features: 10, 20 and 30% of the feature standard deviation;</li>
+  <li><b>missing values</b> in the validation data, filled by the training median: 10, 20 and 30%;</li>
+  <li><b>reduced training size:</b> 75, 50 and 25%;</li>
+  <li><b>flipped training labels:</b> 5, 10 and 20%.</li>
+</ul>
+<p>Notebook 10 puts the 12 models together.</p>
+<figure class="tall"><img src="../figures/10_compare_robustness_xai/drop_heatmaps.png"><div class="cap"><b>Figure 6.</b> Drop in CV accuracy (left) and sensitivity (right) vs clean data, for the 12 models and 12 damage levels. Rows above the black line are ANNs.</div></figure>
+<table>
+  <tr><th class="l">Damage (strongest level)</th><th>ANN family</th><th>Boosting family</th><th>ANN − boosting</th><th>p (Holm)</th><th class="l">Note</th></tr>
+  <tr><td>Wrong labels 20%</td><td>−1.8 to −3.2</td><td>−8.1 to −10.8</td><td>+6.5 pts</td><td>&lt; 0.0001</td><td class="l">Extra Trees −1.1 (most robust)</td></tr>
+  <tr><td>Wrong labels 10%</td><td>−0.4 to −1.5</td><td>−2.3 to −5.5</td><td>+2.2 pts</td><td>0.008</td><td class="l"></td></tr>
+  <tr><td>Training size 25%</td><td>−1.6 to −3.4</td><td>−1.9 to −34.1</td><td>+7.3 pts</td><td>&lt; 0.0001</td><td class="l">LightGBM collapses (0% sensitivity)</td></tr>
+  <tr><td>Missing values 30%</td><td>−2.4 to −4.0</td><td>−3.4 to −4.4</td><td>+0.3 pts</td><td>1.0</td><td class="l">Sensitivity −7 to −14 for all</td></tr>
+  <tr><td>Feature noise 30%</td><td>−0.4 to +0.8</td><td>−0.9 to −1.9</td><td>+0.8 pts</td><td>0.64</td><td class="l">Negligible</td></tr>
+</table>
+<ul>
+  <li><b>Wrong labels hurt boosting most.</b> Each new tree fits the remaining errors, so it also learns the flipped labels. The ANN's L2 penalty and early stopping keep a smooth boundary.</li>
+  <li><b>Missing values hurt everyone, through missed cancers.</b> The median of a mostly benign training set pulls a cancer's filled-in values towards "benign". Native NaN handling (HistGB, 09.05) does better at 30% missing: 94.4% vs 93.1% (p Holm = 0.011).</li>
+  <li><b>Small data breaks one model.</b> LightGBM's tuned <code>min_child_samples = 46</code> is larger than the number of cancers left in a fold, so it cannot create a split.</li>
+  <li><b>Stacking is the best model under every one of the 13 conditions.</b></li>
+</ul>
+
+<h2 class="pb">9. Explainability (notebooks 09.x and 10)</h2>
+<p>Each member computed SHAP (permutation explainer), permutation importance on ROC-AUC, LIME for the missed cancers, and group importance
+(mean, error and worst of the same measurement together). Notebook 10 compares the 12 models.</p>
+<div class="two">
+<figure><img src="../figures/10_compare_robustness_xai/shap_agreement_matrix.png"><div class="cap"><b>Figure 7.</b> Spearman agreement of the SHAP rankings. ANN–ANN ρ = 0.90, ensemble–ensemble 0.75, ANN–ensemble 0.44.</div></figure>
+<figure><img src="../figures/10_compare_robustness_xai/grouped_importance_heatmap.png"><div class="cap"><b>Figure 8.</b> Share of importance by measurement group. Concave points, size and texture dominate for every model.</div></figure>
+</div>
+<ul>
+  <li><b>Same information, different columns.</b> Worst concave points is in the top 5 of 11 models out of 12. Size (radius + perimeter + area) takes 33–50% of the importance in every family. Within size, area is 14% for the ANNs and 58% for the boosters: a tree picks one split variable among correlated twins, while the ANN spreads the weight.</li>
+  <li><b>A low SHAP agreement is not a medical disagreement.</b> It reflects how correlated features share credit. Grouped importance is the fair comparison.</li>
+  <li><b>A hard core of cancers.</b> Out of the 180 development cancers (out-of-fold), 156 are caught by every model, but 5 are missed by all 12. These have benign-looking concave points (median 0.029 vs 0.023 benign and 0.086 malignant), so no model fixes them.</li>
+  <li><b>The ANNs miss the same cancers</b> (Jaccard 0.7–1.0). The ensembles miss fewer and partly different ones. A simple average of the 12 models misses 9 cancers with only 1 false alarm.</li>
+</ul>
+<figure><img src="../figures/10_compare_robustness_xai/missed_cancers_overlap.png"><div class="cap"><b>Figure 9.</b> Left: number of models (of 12) that miss each cancer. Right: overlap (Jaccard) of the missed cancers between models.</div></figure>
+
+<h2 class="pb">10. Contribution: SafeStack, a sensitivity-first diverse stack (notebook 11)</h2>
+<p><b>Motivation.</b> Three findings point to the same fix:</p>
+<ol>
+  <li>The remaining errors are mostly missed cancers.</li>
+  <li>Many of them are near the 0.5 threshold, with P(malignant) between 0.3 and 0.5, and nobody had tuned that threshold.</li>
+  <li>Models from different families miss different cancers.</li>
+</ol>
+<p><b>Method.</b> SafeStack combines three base models through a logistic meta-learner (5 inner folds):</p>
+<ul>
+  <li>our tuned ANN (02.1);</li>
+  <li>a logistic regression;</li>
+  <li>an RBF SVM.</li>
+</ul>
+<p>LR and SVM keep default settings: SafeStack needs no new search.</p>
+<p>The decision threshold is then chosen by <code>TunedThresholdClassifierCV</code> to maximise <b>F2</b>, where recall counts four times more than precision.
+The choice is made with an inner 5-fold CV on the training fold only, so the validation folds and the test set never influence it.</p>
+<table>
+  <tr><th class="l">Variant (30 shared folds)</th><th>Threshold (median)</th><th>Accuracy</th><th>Sensitivity</th><th>Specificity</th><th>F2</th><th>Missed cancers (of 540)</th></tr>
+  <tr><td>ANN · Grid Search, t = 0.5</td><td>0.50</td><td>96.28%</td><td>92.78%</td><td>98.35%</td><td>93.6</td><td>39</td></tr>
+  <tr><td>ANN · Grid Search + F2 threshold</td><td>0.35</td><td>95.93%</td><td>96.11%</td><td>95.82%</td><td>95.5</td><td>21</td></tr>
+  <tr><td>Stacking 07.2 (tuned, team best)</td><td>0.50</td><td>97.52%</td><td>95.56%</td><td>98.68%</td><td>–</td><td>24</td></tr>
+  <tr><td>SafeStack, t = 0.5</td><td>0.50</td><td>97.59%</td><td>95.56%</td><td>98.79%</td><td>96.0</td><td>24</td></tr>
+  <tr class="ours"><td>SafeStack + F2 threshold (contribution)</td><td>0.21</td><td>97.10%</td><td>97.59%</td><td>96.82%</td><td>97.0</td><td>13</td></tr>
+</table>
+<ul>
+  <li><b>The threshold alone helps the ANN:</b> +3.3 points of sensitivity (p Holm = 0.019), with no significant change in accuracy.</li>
+  <li><b>SafeStack + F2 gives the highest sensitivity of the project.</b> It is +4.8 points over the ANN (p Holm = 0.001) and +2.0 points over the tuned team stacking (p Holm = 0.040), with no significant accuracy difference. It misses 13 cancers instead of 24–39.</li>
+  <li><b>The price</b> is 1.5–2 points of specificity, about one extra biopsy per 50 benign patients.</li>
+  <li><b>On the test set</b>, the ANN at 0.5 misses 2 of the 32 cancers; with its F2 threshold, and with SafeStack, all 32 are caught without a false alarm.</li>
+</ul>
+<figure><img src="../figures/11_contribution/thresholds_and_tradeoff.png"><div class="cap"><b>Figure 10.</b> Left: thresholds chosen by the inner CV in the 30 folds. Right: sensitivity vs specificity of the variants.</div></figure>
+<p><b>Robustness and an honest limitation.</b> Under the same damage as Section 8, SafeStack keeps more sensitivity than the ANN at 30% missing values
+(+12.0 points) and at 25% training size (+11.7 points).</p>
+<p>It fails with 20% wrong labels. The threshold is learned from the labels, and "call everyone malignant" really maximises F2 on noisy labels: accuracy falls to 43.7%.</p>
+<p>A safeguard (F2 only among thresholds with inner-CV specificity ≥ 90%) costs nothing on clean data (97.2% accuracy, 97.2% sensitivity). It recovers accuracy to 86.6%, still below the ANN and the stacking.</p>
+<p>A threshold should therefore be tuned only on verified labels. That is the case in WDBC, where the diagnosis comes from histopathology.</p>
+
+<h2>11. Reinforcement-learning architecture search (notebook 12)</h2>
+<p>Following the idea of neural architecture search with RL (Zoph &amp; Le, 2017), a REINFORCE controller samples one choice per hyperparameter from softmax policies:</p>
+<ul>
+  <li>hidden layers and activation;</li>
+  <li>7 log-spaced levels of α and of the learning rate.</li>
+</ul>
+<p>The reward is the tuning F1, and a moving-average baseline reduces variance. It runs under the same 48-training budget as the other methods, with 5 seeds.</p>
+<ul>
+  <li><b>The controller learns:</b> the median reward rises from 0.919 (first 12 trainings) to 0.937 (last 12), and the policies concentrate on one configuration.</li>
+  <li><b>It is not more efficient.</b> Its best tuning F1 is 0.954 (0.954–0.960 over the seeds), in the middle of the seven methods. It needs 24 trainings to pass F1 0.945, against 4–9 for random, GP, TPE and NSGA-II.</li>
+  <li><b>Its best ANN is equivalent to the others:</b> one layer of 30 logistic units, 96.08% CV accuracy, 100% test accuracy, every p Holm ≥ 0.39, and Friedman over 8 ANNs p = 0.11.</li>
+</ul>
+<p>RL is built for huge spaces and thousands of episodes; with a small space and 48 trainings, model-based search is the better tool.</p>
+<figure><img src="../figures/12_rl_search/rl_vs_part1_search.png"><div class="cap"><b>Figure 11.</b> Best tuning F1 so far: REINFORCE (5 seeds) vs the six Part 1 methods with the same 48-training budget.</div></figure>
+
+<h2 class="pb">12. Discussion and limitations</h2>
+<ul>
+  <li><b>Ceiling effect.</b> WDBC is small and well separated, so most models sit between 95.5% and 97.5% and most pairwise differences are not significant after correction. Conclusions about search methods may differ on harder data.</li>
+  <li><b>Small test set.</b> 86 patients and 32 cancers: one error moves sensitivity by 3.1 points. We base every conclusion on the 30 shared folds and use the test set only as a confirmation. Several models are perfect on it.</li>
+  <li><b>Correlated CV folds.</b> Repeated k-fold scores are not independent, so the Wilcoxon p-values are somewhat optimistic. The Holm correction and the consistency of the results across analyses mitigate this.</li>
+  <li><b>Tuning optimism.</b> Searching harder over the same 5 tuning folds partly overfits them (Section 5). A nested CV around each search would measure this exactly, at a much higher cost.</li>
+  <li><b>Simulated damage.</b> Noise, missingness and label flips were random. Real errors (a mislabelled borderline case, a missing measurement because a nucleus was unclear) are not random and could be worse.</li>
+  <li><b>XAI with correlated features.</b> SHAP and permutation importance split credit between correlated twins. We used grouped importance to compare fairly.</li>
+  <li><b>Threshold and labels.</b> The contribution's gain depends on reliable labels (Section 10).</li>
+</ul>
+
+<h2>13. Conclusion</h2>
+<ol>
+  <li>The paper's ANN is reproducible, but its 98.8% is optimistic: about 96.5% under repeated evaluation. The Taguchi choice of 15 neurons is within noise.</li>
+  <li><b>The tuning method does not matter for the final ANN on WDBC.</b> All seven searches, including RL, reach the same accuracy. Bayesian GP and TPE get there fastest; random search is a strong cheap baseline.</li>
+  <li><b>Diverse ensembles matter more than tuning.</b> Stacking is the best model on clean data and under all 13 damage conditions.</li>
+  <li><b>Boosting is fragile to wrong labels,</b> LightGBM to small data, and every model to missing values. Robustness should be checked before deployment, not only accuracy.</li>
+  <li>All models rely on concave points, size and texture. A small core of benign-looking cancers is out of reach of the current features.</li>
+  <li><b>Our contribution, SafeStack + F2 threshold,</b> gives the best sensitivity of the project (97.6%, 13 missed cancers of 540) at the same accuracy as the best ensemble, without leakage and without a new search, provided labels are trustworthy.</li>
+</ol>
+
+<h3>References</h3>
+<p style="font-size:9pt">
+Rahman, M. M. et al. (2021). Artificial neural network with Taguchi method for robust classification model to improve classification accuracy of breast cancer. <i>PeerJ Computer Science</i>, 7, e344. doi:10.7717/peerj-cs.344<br>
+Street, W. N., Wolberg, W. H., &amp; Mangasarian, O. L. (1993). Nuclear feature extraction for breast tumor diagnosis. <i>IS&amp;T/SPIE Electronic Imaging</i>.<br>
+Zoph, B., &amp; Le, Q. V. (2017). Neural architecture search with reinforcement learning. <i>ICLR</i>.<br>
+Akiba, T. et al. (2019). Optuna: a next-generation hyperparameter optimization framework. <i>KDD</i>.<br>
+Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS</i>.<br>
+Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. <i>JMLR</i>, 7, 1–30.</p>
+<p class="draft">To check before submission: the full author list of Rahman et al. (2021), and whether the instructor wants every member's notebook-level details in an annex.</p>
+
+<h3>Appendix: repository map</h3>
+<table>
+  <tr><th class="l">Notebook</th><th class="l">Content</th><th class="l">Main outputs</th></tr>
+  <tr><td>00</td><td class="l">EDA</td><td class="l"><code>results/eda/</code></td></tr>
+  <tr><td>01</td><td class="l">Paper reproduction, Taguchi study</td><td class="l"><code>results/ann_reproduction/</code></td></tr>
+  <tr><td>02.1–07.1</td><td class="l">Six ANN searches (Part 1)</td><td class="l"><code>results/&lt;model&gt;_folds.csv</code>, <code>results/search/</code></td></tr>
+  <tr><td>02.2–07.2</td><td class="l">Six ensembles (Part 2)</td><td class="l"><code>results/&lt;model&gt;_folds.csv</code></td></tr>
+  <tr><td>08</td><td class="l">Leaderboard, Friedman, Wilcoxon + Holm, cost</td><td class="l"><code>results/comparison/</code></td></tr>
+  <tr><td>09.02–09.07</td><td class="l">Robustness and XAI per member</td><td class="l"><code>results/robustness/</code>, <code>results/xai/</code></td></tr>
+  <tr><td>10</td><td class="l">Robustness and XAI comparison of the 12 models</td><td class="l"><code>results/comparison_robustness_xai/</code></td></tr>
+  <tr><td>11</td><td class="l">Contribution: SafeStack + F2 threshold</td><td class="l"><code>results/contribution/</code></td></tr>
+  <tr><td>12</td><td class="l">REINFORCE architecture search</td><td class="l"><code>results/rl/</code></td></tr>
+</table>
+</body>
+</html>

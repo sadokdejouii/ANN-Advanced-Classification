@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khedmti fel projet WDBC</title>
+<meta name="claude:search" content="A study guide in Tunisian Arabic (Latin script) with English technical keywords, explaining one student's part of a machine-learning project on breast-cancer biopsy data: data exploration, paper reproduction, a grid-searched neural network, a tuned XGBoost, the team comparison, robustness tests and explainability. Readers scroll chapters with interactive charts, then a code walkthrough and defense questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glass:#EDF1F4; --panel:#FFFFFF; --ink:#1C2238; --muted:#596179; --line:#D3DAE3;
+  --hema:#3E3A8F; --hema-soft:#E4E3F4; --eosin:#C2416E; --eosin-soft:#F7E1EA; --benign:#2A8C82; --benign-soft:#DDF0ED;
+  --amber:#C98A1B; --slate:#7D8AA0; --ours:#1F7A99;
+  --sans:"Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--glass);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6}
+a{color:var(--hema)}
+:focus-visible{outline:3px solid var(--hema);outline-offset:2px;border-radius:3px}
+h1,h2,h3,h4,.ui{font-family:var(--sans)}
+h1{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 .6em;font-weight:700}
+h2{font-size:1.9rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 .35em;font-weight:700}
+h3{font-size:1.2rem;margin:1.6em 0 .4em;font-weight:600}
+h4{font-size:1rem;margin:1em 0 .3em;font-weight:600}
+p{margin:.55em 0 .85em;max-width:68ch}
+small,.note{font-family:var(--sans);font-size:.82rem;color:var(--muted)}
+code{font-family:Consolas,"SF Mono",monospace;font-size:.86em;background:var(--hema-soft);padding:.05em .35em;border-radius:4px}
+b{font-weight:600}
+
+/* ---------- frame ---------- */
+.frame{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 28px 24px;border-right:1px solid var(--line);font-family:var(--sans)}
+.rail .brand{font-weight:700;font-size:.95rem;line-height:1.3;margin-bottom:18px}
+.rail .brand span{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:4px}
+.rail ol{list-style:none;padding:0;margin:0}
+.rail li a{display:grid;grid-template-columns:44px 1fr;gap:6px;padding:6px 8px;border-radius:7px;text-decoration:none;color:var(--muted);font-size:.86rem;line-height:1.3}
+.rail li a .n{font-variant-numeric:tabular-nums;color:var(--hema);font-weight:600}
+.rail li a:hover{background:var(--panel);color:var(--ink)}
+.rail li a.on{background:var(--hema);color:#fff}
+.rail li a.on .n{color:#fff}
+.rail .group{margin:14px 8px 4px;font-size:.75rem;color:var(--muted)}
+main{padding:0 clamp(18px,4vw,56px) 80px;min-width:0}
+section{padding:64px 0 24px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.chapter-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.chapter-head .nb{font-family:var(--sans);font-weight:700;font-size:1rem;color:#fff;background:var(--hema);padding:2px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.lede{font-size:1.12rem;color:#2b3250}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:18px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.panel.flat{border:0;background:transparent;padding:0}
+.wwc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wwc>div{padding:16px 18px;border-right:1px solid var(--line)}
+.wwc>div:last-child{border-right:0}
+.wwc h4{margin:0 0 6px;font-size:.9rem;color:var(--hema)}
+.wwc p{font-size:.95rem;margin:0}
+@media (max-width:820px){.wwc{grid-template-columns:1fr}.wwc>div{border-right:0;border-bottom:1px solid var(--line)}}
+.answer{border-left:4px solid var(--hema);background:var(--hema-soft);padding:12px 18px;border-radius:0 10px 10px 0;margin:20px 0}
+.answer p{margin:.2em 0}
+.answer .q{font-family:var(--sans);font-weight:600;font-size:.9rem;color:var(--hema)}
+
+/* ---------- hero ---------- */
+.hero{padding:54px 0 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center;border-bottom:1px solid var(--line)}
+@media (max-width:980px){.hero{grid-template-columns:1fr}}
+.hero .sub{font-size:1.15rem;color:#2b3250;max-width:56ch}
+.slide{background:#0E1430;border-radius:16px;padding:14px;color:#fff;font-family:var(--sans);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.slide canvas{width:100%;aspect-ratio:1.25/1;display:block;border-radius:10px;background:radial-gradient(circle at 50% 45%,#1b2350,#0E1430 70%)}
+.slide .caption{min-height:3.4em;font-size:.92rem;line-height:1.4;margin:10px 4px 8px;color:#D8DCF0}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{font:600 .82rem var(--sans);border:1px solid #3a4374;background:transparent;color:#c9cdea;padding:6px 10px;border-radius:999px;cursor:pointer}
+.steps button[aria-pressed=true]{background:#fff;color:#0E1430;border-color:#fff}
+.legend-dots{display:flex;gap:14px;font-size:.8rem;color:#c9cdea;margin:0 4px 6px}
+.legend-dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 8px}
+@media (max-width:900px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pipe button{font-family:var(--sans);text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;color:var(--ink);position:relative}
+.pipe button .k{font-size:.74rem;color:var(--muted);display:block}
+.pipe button .t{font-weight:600;font-size:.92rem;line-height:1.25;display:block;margin-top:2px}
+.pipe button[aria-selected=true]{border-color:var(--hema);box-shadow:0 0 0 2px var(--hema) inset}
+.pipe-detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;min-height:150px}
+.pipe-detail h4{margin-top:0}
+
+/* ---------- protocol (details) ---------- */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:16px 0}
+details.set{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0}
+details.set summary{list-style:none;cursor:pointer;padding:13px 16px;font-family:var(--sans);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary .what{font-weight:600;font-size:.95rem}
+details.set summary .val{font-size:.85rem;color:var(--hema);font-weight:600;text-align:right}
+details.set summary .why{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+details.set[open] summary .why{display:none}
+details.set .body{padding:0 16px 14px;font-size:.97rem;border-top:1px dashed var(--line)}
+details.set .body p{margin:.6em 0 0}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 0}
+.tabs button{font:600 .86rem var(--sans);background:transparent;border:0;border-bottom:3px solid transparent;padding:9px 12px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--hema);border-bottom-color:var(--hema)}
+.tabpanel{padding:18px 0}
+.member{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.member{grid-template-columns:1fr}}
+.member .panel h4{margin-top:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.member .panel h4 .acc{font-variant-numeric:tabular-nums;color:var(--hema)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-family:var(--sans);font-size:.84rem;margin-top:10px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+
+/* ---------- charts ---------- */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:16px 0}
+.chart .title{font-family:var(--sans);font-weight:600;font-size:.92rem;margin-bottom:2px}
+.chart .hint{font-family:var(--sans);font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.chart svg{width:100%;height:auto;display:block;font-family:var(--sans);overflow:visible}
+.chart svg text{font-size:11px;fill:#596179}
+.chart .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chart .legend button{font:500 .78rem var(--sans);border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer;color:var(--ink)}
+.chart .legend button i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart .legend button[aria-pressed=false]{opacity:.38}
+.tip{position:fixed;pointer-events:none;background:#1C2238;color:#fff;font:500 .78rem/1.35 var(--sans);padding:7px 9px;border-radius:7px;opacity:0;transition:opacity .12s;z-index:20;max-width:260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;margin:6px 0}
+.seg button{font:600 .8rem var(--sans);border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--hema);color:#fff}
+
+/* ---------- tables ---------- */
+table.data{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.86rem;margin:10px 0;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+table.data th{text-align:left;background:#F4F6F9;font-weight:600;padding:8px 10px;color:#3a4160}
+table.data td{padding:7px 10px;border-top:1px solid #E7ECF1;font-variant-numeric:tabular-nums}
+table.data td.n,table.data th.n{text-align:right}
+table.data tr.hl td{background:#F0EFFA;font-weight:600}
+
+/* ---------- interactive widgets ---------- */
+.calc{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.calc{grid-template-columns:1fr}}
+.calc label{font-family:var(--sans);font-size:.85rem;font-weight:600;display:block;margin-bottom:4px}
+.calc input[type=number]{font:600 1.3rem var(--sans);width:140px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.verdict{font-family:var(--sans);font-size:.95rem;padding:12px 14px;border-radius:10px;background:#F4F6F9}
+.verdict.bad{background:var(--eosin-soft)}
+.verdict.ok{background:var(--benign-soft)}
+.slider{width:100%;accent-color:var(--hema)}
+.big{font-family:var(--sans);font-weight:700;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.duel .panel{padding:14px 16px}
+.duel .lbl{font-family:var(--sans);font-size:.8rem;color:var(--muted)}
+.cnt{display:flex;gap:22px;margin-top:6px}
+.cnt .fn .big{color:var(--eosin)}
+.cnt .fp .big{color:var(--amber)}
+.heat td{text-align:center;font-family:var(--sans);font-size:.86rem;padding:10px;border:2px solid #fff;font-variant-numeric:tabular-nums}
+.heat th{font-family:var(--sans);font-size:.8rem;color:var(--muted);font-weight:600;padding:6px}
+.agent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-family:var(--sans);margin:14px 0}
+@media (max-width:760px){.agent{grid-template-columns:1fr}}
+.agent .box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.86rem}
+.agent .box b{display:block;color:var(--hema);margin-bottom:4px}
+.arch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.arch span{background:var(--hema-soft);color:var(--hema);border-radius:6px;padding:3px 8px;font-size:.8rem;font-weight:600}
+.btn{font:600 .88rem var(--sans);background:var(--hema);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--hema);border:1px solid var(--hema)}
+.qa details{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.qa summary{cursor:pointer;padding:12px 16px;font-family:var(--sans);font-weight:600;font-size:.95rem}
+.qa details>div{padding:0 16px 12px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;font-family:var(--sans);font-size:.85rem;margin:12px 0}
+.map div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.map div b{color:var(--hema)}
+
+.ctrl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;margin:14px 0 18px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+@media (max-width:760px){.ctrl{grid-template-columns:1fr}}
+.ctrl>div{padding:14px 18px}
+.ctrl .fixed{background:#fff}
+.ctrl .var{background:var(--hema);color:#fff}
+.ctrl .var h4{color:#fff}
+.ctrl h4{margin:0 0 6px;font-size:.92rem}
+.ctrl ul{margin:0;padding-left:18px;font-size:.95rem}
+.ctrl p{margin:0;font-size:.97rem}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 18px;counter-reset:f}
+@media (max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--sans);font-size:.82rem;position:relative}
+.fstep b{display:block;font-size:.88rem;margin:4px 0 2px}
+.fstep p{margin:0;font-size:.8rem;color:var(--muted);line-height:1.4}
+.fstep .fi{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hema);color:#fff;font-weight:700;font-size:.75rem}
+table.fam td{vertical-align:top}
+.famview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:8px 0 10px}
+@media (max-width:820px){.famview{grid-template-columns:1fr}}
+.famview svg{width:100%;height:auto;font-family:var(--sans);font-size:11px}
+.famview h4{margin-top:0}
+.famview p{font-size:.97rem}
+table.sp{margin:0;font-size:.8rem}
+table.sp td,table.sp th{padding:5px 8px}
+.pmwrap{overflow-x:auto}
+table.pm{border-collapse:separate;border-spacing:3px;font-family:var(--sans);font-size:.8rem;margin:8px 0}
+table.pm th{font-weight:600;color:#3a4160;padding:4px 6px;text-align:right;white-space:nowrap}
+table.pm tr:first-child th{text-align:center;writing-mode:initial;font-size:.74rem;max-width:84px;white-space:normal}
+table.pm td{width:78px;height:34px;text-align:center;border-radius:6px;font-variant-numeric:tabular-nums;cursor:default}
+table.pm td.dg{background:#E7ECF1;color:var(--muted)}
+ol.lessons{font-size:1rem;max-width:72ch;padding-left:22px}
+ol.lessons li{margin:6px 0}
+#trPlay{vertical-align:middle}
+@media (max-width:900px){table.data{display:block;overflow-x:auto}}
+footer{font-family:var(--sans);font-size:.8rem;color:var(--muted);padding:30px 0}
+@media (max-width:1100px){.frame{grid-template-columns:1fr}.rail{display:none}}
+</style>
+<style>
+.bars .row{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-family:var(--sans);font-size:.84rem;padding:3px 0}
+.bars .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .track{background:#EEF1F5;border-radius:4px;height:14px;position:relative;overflow:hidden}
+.bars .track.two{height:20px;display:flex;flex-direction:column;gap:2px;background:transparent}
+.bars .track.two .fill{height:9px;border-radius:3px}
+.bars .fill{display:block;height:100%;border-radius:4px}
+.bars .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;line-height:1.15}
+.bars .row.mine .lab{font-weight:700;color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+.code .cap{font-family:var(--sans);font-weight:600;font-size:.92rem;color:var(--hema);margin-bottom:8px}
+.code pre{background:#0E1430;color:#E4E7F5;border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.5 Consolas,"SF Mono",monospace;margin:0 0 8px}
+.code p{font-size:.98rem;max-width:none}
+.circle{fill:none}
+@media (max-width:900px){.frame{grid-template-columns:1fr}.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.rail ol{display:flex;flex-wrap:wrap;gap:4px}.rail li a{grid-template-columns:auto auto}.rail .group{display:none}table.data{display:block;overflow-x:auto}}
+@media (max-width:520px){.bars .row{grid-template-columns:110px minmax(0,1fr) 52px}}
+</style>
+</head>
+<body>
+<div class="frame">
+<nav class="rail" aria-label="Sections">
+  <div class="brand">Khedmti fel projet<span>Mohamed Sadek Déjoui · ANN &amp; Ensembles · WDBC</span></div>
+  <ol>
+    <li><a href="#intro"><span class="n">·</span>El 7keya kemla</a></li>
+    <li><a href="#nb00"><span class="n">00</span>EDA: na3rfou el data</a></li>
+    <li><a href="#nb01"><span class="n">01</span>Reproduction mta3 el paper</a></li>
+    <li><a href="#nb021"><span class="n">02.1</span>ANN + Grid Search</a></li>
+    <li><a href="#nb022"><span class="n">02.2</span>XGBoost + Optuna TPE</a></li>
+    <li><a href="#nb08"><span class="n">08</span>Comparison mta3 el kol</a></li>
+    <li><a href="#nb09"><span class="n">09.02</span>Robustness + XAI</a></li>
+    <li class="group">Code expliqué</li>
+    <li><a href="#code021"><span class="n">02.1</span>Code Grid Search</a></li>
+    <li><a href="#code022"><span class="n">02.2</span>Code XGBoost</a></li>
+    <li><a href="#code09"><span class="n">09.02</span>Code Robustness/XAI</a></li>
+    <li><a href="#qa"><span class="n">?</span>As2la mta3 el soutenance</a></li>
+  </ol>
+</nav>
+<main>
+
+<header class="hero" id="intro">
+  <div>
+    <h1>Khedmti, mfasra bel derja</h1>
+    <p class="sub">El page hedhi tfasser <b>ken khedmti ana</b> fel projet: men el <b>EDA</b> lin el <b>Robustness</b> w el <b>XAI</b>. El klem bel derja, ama el <b>mots clés</b> b'l anglais, kima nest7a9hom fel rapport w fel soutenance.</p>
+    <div class="answer"><p class="q">El jaweb el kbir fi jomla</p>
+      <p>El <b>ANN</b> mte3i (Grid Search) w el <b>XGBoost</b> mte3i <b>kif kif</b> 3al data ndhifa (96.28% vs 96.14%, p = 0.69). Ama ki el <b>labels</b> ykounou ghalTin, el ANN <b>a9wa barcha</b>: XGBoost yaTa7 8.8 points w el ANN 3.2 bark.</p></div>
+  </div>
+  <div class="panel">
+    <h4 style="margin-top:0">El fichiers mte3i</h4>
+    <table class="data"><thead><tr><th>Notebook</th><th>Chnowa fih</th></tr></thead><tbody>
+      <tr><td><code>00_EDA</code></td><td>exploration mta3 el dataset</td></tr>
+      <tr><td><code>01_ANN_Taguchi_reproduction</code></td><td>n3awdou el paper (ANN + Taguchi)</td></tr>
+      <tr><td><code>02.1_ANN_GridSearch</code></td><td>Part 1: el ANN b <b>Grid Search</b></td></tr>
+      <tr><td><code>02.2_XGBoost</code></td><td>Part 2: <b>XGBoost</b> b <b>Optuna TPE</b></td></tr>
+      <tr><td><code>08_Compare_All</code></td><td>comparison mta3 el 13 models</td></tr>
+      <tr><td><code>09.02_Robustness_XAI_…</code></td><td><b>robustness</b>, <b>XAI</b>, <b>statistics</b></td></tr>
+    </tbody></table>
+    <p class="note">Code partagé: <code>src/config.py</code>, <code>src/data.py</code>, <code>src/evaluation.py</code>, <code>src/tuning.py</code>, <code>src/robustness.py</code>, <code>src/xai.py</code>.</p>
+  </div>
+</header>
+
+<section id="nb00">
+  <div class="chapter-head"><span class="nb">00</span><h2>EDA: na3rfou el data 9bal kol chay</h2></div>
+  <p class="lede">El dataset howa <b>WDBC</b> (Wisconsin Diagnostic Breast Cancer): <b>569</b> biopsie, kol wa7da fiha <b>30 features</b> ma7soubin men taswira mta3 el cellules.</p>
+  <div class="wwc">
+    <div><h4>Chnowa fih</h4><p>357 <b>benign</b> w 212 <b>malignant</b> (37.3%). <code>y = 1</code> ya3ni malignant (el <b>positive class</b>). Ma fama 7atta <b>missing value</b>.</p></div>
+    <div><h4>Kifech mbni</h4><p>10 9yesat (radius, texture, perimeter, area, …), w kol wa7da marra <b>mean</b>, marra <b>error</b> (standard error), marra <b>worst</b>: 10 × 3 = 30.</p></div>
+    <div><h4>El mochkla</h4><p>Barcha features <b>correlated</b>: <code>mean radius</code> w <code>mean perimeter</code> r = <b>0.998</b>. Ya3ni nafs el ma3loma marrtin.</p></div>
+  </div>
+  <div class="chart"><div class="title">Anahom el features elli yfar9ou bin benign w malignant akther?</div>
+    <div class="hint">El far9 bin el moyenne mta3 el zouz classes, b'l unité mta3 el standard deviation (|standardised mean difference|). Kol ma ykoun akbar, kol ma el feature tfar9 akther.</div>
+    <div id="sepBars" class="bars"></div></div>
+  <div class="answer"><p class="q">3lech mohem?</p><p>El features mta3 <b>size</b> (radius, perimeter, area) w <b>concave points</b> homa elli yfar9ou akther. El data <b>9riba barcha men linearly separable</b>, donc les models el bsaT (Logistic Regression) yjibou résultats behin. W el correlation bin radius/perimeter/area bech terja3lna fel <b>XAI</b> (09.02).</p></div>
+</section>
+
+<section id="nb01">
+  <div class="chapter-head"><span class="nb">01</span><h2>Reproduction: 3awedna el paper</h2></div>
+  <p class="lede">El paper (Rahman et al. 2021) ya3mel <b>ANN</b> b 15 neurones (MATLAB <code>patternnet</code>) w ykhayer el configuration b <b>Taguchi method</b>. Y9oul <b>98.8%</b> test accuracy.</p>
+  <table class="data"><thead><tr><th>Metric (30 runs, 70/15/15)</th><th class="r">Paper</th><th class="r">A7na</th><th class="r">Far9</th></tr></thead><tbody>
+    <tr><td>Test accuracy</td><td class="r">98.8%</td><td class="r">96.7% ± 1.4</td><td class="r">−2.1</td></tr>
+    <tr><td>Train accuracy</td><td class="r">98.5%</td><td class="r">97.8%</td><td class="r">−0.7</td></tr>
+    <tr><td>Validation accuracy</td><td class="r">98.3%</td><td class="r">97.6%</td><td class="r">−0.7</td></tr>
+    <tr><td>Recall mta3 el malignant (paper y9ollou "specificity")</td><td class="r">98.4%</td><td class="r">94.9%</td><td class="r">−3.5</td></tr>
+    <tr><td>10-fold CV test accuracy</td><td class="r">98.7%</td><td class="r">96.3%</td><td class="r">−2.4</td></tr>
+  </tbody></table>
+  <div class="cols">
+    <div class="chart" style="margin:0"><div class="title">Taguchi: anahou el partition el a7sen?</div><div class="hint">S/N ratio (larger-the-better), moyenne 3la kol el neurones. A9rab lel 0 = a7sen.</div><div id="snPart" class="bars"></div></div>
+    <div class="chart" style="margin:0"><div class="title">W 3adad el neurones?</div><div class="hint">S/N ratio mta3 kol 3adad men 10 lel 20 neurone.</div><svg id="snNeur" viewBox="0 0 420 200" role="img" aria-label="S/N ratio par nombre de neurones"></svg></div>
+  </div>
+  <div class="answer"><p class="q">Chnowa fhemna?</p>
+    <p>1) <b>Ma najjamnech n3awdou 98.8%</b>: 1 ghalTa fel test = 1.2 point, donc el 98.8% tbanli <b>split mzayyen</b> (favourable split).</p>
+    <p>2) El <b>70/15/15</b> howa el a7sen kima 9al el paper. Ama <b>3adad el neurones ma ybaddel chay</b>: el S/N yetbaddel b 0.04 dB bark. Ya3ni Taguchi <b>tuna parametre mouch mohem</b>.</p>
+    <p>3) Fel paper "sensitivity" w "specificity" <b>ma9loubin</b>: y7essbou el benign houwa el positive class. A7na <code>y = 1</code> = malignant.</p></div>
+</section>
+
+<section id="nb021">
+  <div class="chapter-head"><span class="nb">02.1</span><h2>Part 1: el ANN b Grid Search</h2></div>
+  <p class="lede">Fel <b>Part 1</b>, 6 membres y3amlou tuning l <b>nafs el ANN</b>, kol wa7ed b <b>search method</b> o5ra. Ana 3malt <b>Grid Search</b>: njarreb <b>kol el combinaisons</b>.</p>
+  <div class="wwc">
+    <div><h4>Nafs el model</h4><p><code>make_ann()</code>: <b>MinMaxScaler(−1, 1)</b> + <b>MLPClassifier</b> (Adam, batch 32, <b>early stopping</b>).</p></div>
+    <div><h4>Nafs el budget</h4><p><b>48 configurations</b> = 4 architectures × 3 activations × 2 <code>alpha</code> × 2 learning rates.</p></div>
+    <div><h4>Nafs el score</h4><p><b>TUNE_CV</b> = 5 folds 3al dev set, <b>F1</b> score. El <b>test set</b> ma nmasouhech.</p></div>
+  </div>
+  <div class="chart"><div class="title">El 48 configuration, mratbin men el a5yeb lel a7sen</div>
+    <div class="hint">Kol no9ta = configuration. El couleur = activation. 3adi el souris 3la no9ta bech tchouf el details.</div>
+    <svg id="gridDots" viewBox="0 0 760 230" role="img" aria-label="Scores F1 des 48 configurations"></svg>
+    <div class="legend" id="gridLeg"></div></div>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">Anahou el hyperparameter elli ybaddel akther?</h4>
+      <p class="note">Range = el far9 bin el a7sen w el a5yeb F1 ki nbaddlou el valeur mte3ou.</p>
+      <div class="bars" id="gridRange"></div>
+      <p style="font-size:.95rem"><b>activation</b> w <b>architecture</b> homa elli ybaddlou. <code>alpha</code> (L2) <b>ma ybaddel chay</b> (0.0002).</p></div>
+    <div class="panel"><h4 style="margin-top:0">El résultat</h4>
+      <dl class="kv">
+        <dt>Best config</dt><dd><code>relu</code>, <code>(30,)</code>, α = 0.01, lr = 0.01</dd>
+        <dt>Tuning F1</dt><dd>0.9498 (13.2 s 3al 48 config)</dd>
+        <dt>CV accuracy (30 folds)</dt><dd><b>96.28% ± 2.18</b></dd>
+        <dt>CV sensitivity</dt><dd>92.78%</dd>
+        <dt>CV specificity</dt><dd>98.35%</dd>
+        <dt>CV ROC-AUC</dt><dd>0.9887</dd>
+        <dt>Test (86 patients)</dt><dd><b>97.67%</b>: 2 FN, 0 FP</dd>
+        <dt>vs paper ANN</dt><dd>96.28 vs 96.00, Wilcoxon p = 0.60</dd>
+      </dl></div>
+  </div>
+  <div class="answer"><p class="q">El message</p><p>Grid Search l9a configuration <b>a7sen chwaya</b> men el ANN mta3 el paper, ama el far9 <b>mouch significatif</b> (p = 0.60). Fel <b>08</b>, el ANN mte3i ja <b>el loul</b> fel 7 ANN, ama el 7 kolhom f 0.83 point. El ANN 3al WDBC wsel lel <b>plafond</b> mte3ou, mahma kanet el search method.</p></div>
+</section>
+
+<section id="nb022">
+  <div class="chapter-head"><span class="nb">02.2</span><h2>Part 2: XGBoost b Optuna TPE</h2></div>
+  <p class="lede">Fel <b>Part 2</b>, kol membre jab <b>ensemble</b> mokhtalef, w el kol ya3mlou tuning b <b>nafs el méthode</b>: <b>Optuna TPE</b>, 50 trials. Ana jebt <b>XGBoost</b>.</p>
+  <div class="wwc">
+    <div><h4>Boosting</h4><p>El arbres yetzedou wa7da ba3d wa7da. Kol <b>tree</b> jdida tet3allem men <b>el ghalTat</b> (gradients) mta3 elli 9balha.</p></div>
+    <div><h4>Regularised</h4><p><code>reg_lambda</code>, <code>reg_alpha</code>, <code>min_child_weight</code> yms3dou bech ma ysirech <b>overfitting</b>.</p></div>
+    <div><h4>TPE</h4><p><b>Bayesian</b>: ba3d chwaya trials random, y3allem anahi el valeurs elli jebou score behi w ywalli yjarreb 9rib menhom.</p></div>
+  </div>
+  <div class="cols">
+    <div class="chart" style="margin:0"><div class="title">El search mta3 TPE (50 trials)</div><div class="hint">No9at = kol trial. El 5aT = <b>best so far</b>.</div><svg id="tpe" viewBox="0 0 420 220" role="img" aria-label="Historique Optuna TPE"></svg></div>
+    <div class="panel"><h4 style="margin-top:0">Chnowa tbaddel?</h4>
+      <p class="note">fANOVA importance: chkoun el hyperparameter elli y2aththar akther 3al F1.</p>
+      <div class="bars" id="fanova"></div></div>
+  </div>
+  <table class="data"><thead><tr><th>Model (30 folds)</th><th class="r">Accuracy</th><th class="r">Sensitivity</th><th class="r">ROC-AUC</th><th class="r">Test</th></tr></thead><tbody>
+    <tr><td>XGBoost default</td><td class="r">95.65%</td><td class="r">92.22%</td><td class="r">0.9916</td><td class="r">–</td></tr>
+    <tr><td><b>XGBoost tuned (Optuna TPE)</b></td><td class="r"><b>96.14% ± 2.46</b></td><td class="r">93.33%</td><td class="r">0.9906</td><td class="r"><b>100%</b> (0 FN, 0 FP)</td></tr>
+    <tr><td>Paper ANN (Taguchi)</td><td class="r">96.00%</td><td class="r">92.59%</td><td class="r">0.9893</td><td class="r">100%</td></tr>
+  </tbody></table>
+  <div class="answer"><p class="q">El message</p><p>El tuning zed <b>+0.5 point</b> ama <b>mouch significatif</b> (Wilcoxon p = 0.11). Best params: <code>n_estimators=400</code>, <code>learning_rate=0.18</code>, <code>max_depth=3</code>, <code>colsample_bytree=0.42</code>. 100% fel test <b>ma ta3nich</b> XGBoost el a7sen: 86 patient bark, el CV fiha 30 fold w hiya elli nthi9ou fiha.</p></div>
+</section>
+
+<section id="nb08">
+  <div class="chapter-head"><span class="nb">08</span><h2>Comparison: el 13 model 3la nafs el 30 folds</h2></div>
+  <p class="lede"><code>08_Compare_All</code> ma y3allem 7atta model: y9ra el fichiers <code>results/*_folds.csv</code> w ya3mel el <b>leaderboard</b> w el <b>statistical tests</b>.</p>
+  <div class="chart"><div class="title">CV accuracy mta3 el 13 model</div><div class="hint">Mte3i b'l couleur el gham9a. Ki tenzel 3al bouton, tchouf el sensitivity.</div>
+    <div class="seg" id="lbSeg"><button aria-pressed="true" data-k="1">Accuracy</button><button aria-pressed="false" data-k="2">Sensitivity</button></div>
+    <div id="lbBars" class="bars"></div></div>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">Part 1: Taguchi a7sen?</h4><p style="font-size:.97rem"><b>Friedman</b> 3al 7 ANN: p = <b>0.13</b>. Ma fama 7atta far9 significatif. El ANN mte3i (Grid Search) el loul, ama Taguchi w el methods el okhrin <b>kif kif</b>.</p></div>
+    <div class="panel"><h4 style="margin-top:0">Part 2: el ANN ghleb el ensembles?</h4><p style="font-size:.97rem"><b>La</b>. Friedman p = <b>0.004</b>: fama far9. <b>Stacking</b> el loul (97.52%), +1.23 3al ANN mte3i, ama ba3d <b>Holm</b> p = 0.32, mouch significatif.</p></div>
+    <div class="panel"><h4 style="margin-top:0">XGBoost vs ANN mte3i</h4><p style="font-size:.97rem">Far9 −0.14 point, Wilcoxon <b>p = 0.69</b>. El zouz models mte3i <b>kif kif</b> 3al data ndhifa. Hedha 3lech fel 09.02 n7awel nfar9hom b <b>robustness</b>.</p></div>
+  </div>
+  <div class="answer"><p class="q">3lech Wilcoxon w Holm?</p><p>El 30 folds homa <b>nafshom</b> l kol model (RepeatedStratifiedKFold 10×3, seed 42), donc nnajjmou na3mlou <b>paired test</b>. <b>Wilcoxon signed-rank</b> ma yest7a9ech el distribution tkoun normale. W ki na3mlou barcha tests, <b>Holm</b> ysalla7 el p-values bech ma nal9awech far9 "bel zhar" (false positive).</p></div>
+</section>
+
+<section id="nb09">
+  <div class="chapter-head"><span class="nb">09.02</span><h2>Robustness + XAI + statistics mta3 el zouz models mte3i</h2></div>
+  <p class="lede">El sou2el: ki el data tkoun <b>khayba</b> (noise, missing, data 9lila, labels ghalTin), 9addech ykhsrou el models? W 3la chnowa y3tamdou bech y9arrrou?</p>
+  <h3>1 · Robustness: 4 anwe3 dhrar × 3 niveaux, 3al 30 folds</h3>
+  <table class="data"><thead><tr><th>Dhrar</th><th>Win</th><th>Niveaux</th><th>Fel 7a9i9a</th></tr></thead><tbody>
+    <tr><td><b>Feature noise</b></td><td>validation: Gaussian noise</td><td>10, 20, 30% mta3 el sd</td><td>ghalTa fel 9yes mta3 el taswira</td></tr>
+    <tr><td><b>Missing values</b></td><td>validation: n7ou valeurs, n3abbiwhom b <b>median</b></td><td>10, 20, 30%</td><td>dossier patient na9es</td></tr>
+    <tr><td><b>Train size</b></td><td>training: nkhalliw jez2 bark</td><td>75, 50, 25%</td><td>sbitar sghir, cas 9lal</td></tr>
+    <tr><td><b>Label noise</b></td><td>training: n9allbou diagnostic</td><td>5, 10, 20%</td><td>ghalTat fel diagnostic el 9dim</td></tr>
+  </tbody></table>
+  <div class="chart"><div class="title" id="robTitle">Robustness</div>
+    <div class="hint">El no9ta el loula = data ndhifa. Ikhtar el dhrar w el metric.</div>
+    <div class="seg" id="robExp"><button aria-pressed="true" data-k="label_noise">Label noise</button><button aria-pressed="false" data-k="missing">Missing</button><button aria-pressed="false" data-k="train_size">Train size</button><button aria-pressed="false" data-k="feature_noise">Feature noise</button></div>
+    <div class="seg" id="robMet"><button aria-pressed="true" data-k="acc">Accuracy</button><button aria-pressed="false" data-k="sens">Sensitivity</button></div>
+    <svg id="robChart" viewBox="0 0 640 260" role="img" aria-label="Courbes de robustesse"></svg>
+    <div class="legend"><button aria-pressed="true" style="cursor:default"><i style="background:var(--hema)"></i>ANN Grid Search</button><button aria-pressed="true" style="cursor:default"><i style="background:var(--amber)"></i>XGBoost (Optuna TPE)</button></div>
+    <p id="robNote" style="font-size:.95rem;margin:.6em 0 0"></p></div>
+  <table class="data"><thead><tr><th>Hypothèse</th><th>Résultat</th></tr></thead><tbody>
+    <tr><td><b>H1</b>: noise w missing &lt; 2 points</td><td><b>Nos-nos.</b> Feature noise ma y2aththarech. Ama 30% missing: −4 points accuracy w −12 lel −14 points sensitivity.</td></tr>
+    <tr><td><b>H2</b>: label noise yadhorr XGBoost akther</td><td><b>Confirmé.</b> 20% labels ghalTin: XGBoost −8.8, ANN −3.2. Far9 5.7 points, <b>p Holm = 0.0004</b>.</td></tr>
+    <tr><td><b>H3</b>: data 9lila tadhorr el model el m3a99ed akther</td><td><b>Mouch confirmé.</b> 25% data: el zouz −2.7 point. Ama el ANN ykhser akther fel sensitivity (84% vs 89%).</td></tr>
+  </tbody></table>
+  <div class="answer"><p class="q">3lech el ANN a9wa m3a el labels el ghalTin?</p><p>El <b>boosting</b> kol tree jdida t7awel tsalla7 el ghalTat elli 9balha, donc ki el label ghalet, y7awel "yetfakkar" el ghalTa hedhi. El ANN 3andou <b>L2 penalty</b> (α = 0.01) w <b>early stopping</b>, el 7add mte3ou yob9a <b>smooth</b> w ma yetba3ch kol no9ta.</p>
+    <p class="q" style="margin-top:.8em">W 3lech el missing values tadhorr el cancers?</p><p>El <b>median</b> ma7soub men el training, w 63% menhom benign. Ki n3abbiw valeur mta3 cancer b'l median, ywalli <b>yechbah el benign</b>, donc el model y9oul benign: <b>missed cancer</b>.</p></div>
+
+  <h3>2 · XAI: 3la chnowa y3tamdou?</h3>
+  <p>Kifech: <b>SHAP</b> (permutation explainer, 50 patient background) 3al 86 patient mta3 el test, <b>permutation importance</b>, w <b>grouped importance</b> (mean + error + worst mta3 kol 9yes).</p>
+  <div class="cols">
+    <div class="chart" style="margin:0"><div class="title">Top 10 features: mean |SHAP|</div><div class="hint">Bel probabilité (0.07 = 7 points fel P(malignant)).</div><div class="bars pair" id="shapBars"></div></div>
+    <div class="chart" style="margin:0"><div class="title">Grouped importance (10 groupes)</div><div class="hint">Sum mta3 mean + error + worst.</div><div class="bars pair" id="grpBars"></div></div>
+  </div>
+  <div class="answer"><p class="q">Chnowa nfahmou?</p>
+    <p>El zouz y3tamdou 3al <b>concave points</b> el loul. Ama el <b>size</b>: el ANN yesta3mel <b>radius + perimeter</b>, w XGBoost yesta3mel <b>area</b> (area error w worst area homa el top 2 mte3ou). Radius/perimeter/area correlated b 0.99, ya3ni <b>nafs el ma3loma</b>. Ki nlemmou el size: 0.17 (ANN) vs 0.21 (XGBoost), 9rab.</p>
+    <p>Donc el <b>Spearman ρ</b> bin el zouz rankings 0.40 bark (6/10 top features ma3a ba3dhom), mouch 5ater ykhamou b'chkel mokhtalef, ama 5ater kol wa7ed khtar <b>colonne o5ra</b> lel nafs el ma3loma (<b>H4 confirmé</b>).</p>
+    <p><b>Limite:</b> el <b>permutation importance</b> sghira barcha (max 0.004 AUC): ki nkhalltou feature, el "twin" mte3ha yo9ef blasetha. SHAP a7sen 3al WDBC.</p></div>
+
+  <h3>3 · Errors: anahom el cancers elli yfoutouhom?</h3>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">Out-of-fold (483 patient)</h4><dl class="kv">
+      <dt>ANN missed cancers</dt><dd>15 / 180 (6 false alarms)</dd>
+      <dt>XGBoost missed cancers</dt><dd>13 / 180 (5 false alarms)</dd>
+      <dt>Missed by both</dt><dd><b>8</b></dd></dl>
+      <p style="font-size:.95rem">El 8 hedhom 3andhom <b>concavity</b> w <b>concave points</b> 9rib lel benign: cancers sghar w "shape" mte3hom ndhif. El zouz models ykhammou fihom benign (<b>H5 nos-nos</b>).</p></div>
+    <div class="panel"><h4 style="margin-top:0">Test set + LIME</h4>
+      <p style="font-size:.95rem">XGBoost ma fawet 7atta cancer. El ANN fawet <b>patient 329</b> (P = 0.47) w <b>patient 99</b> (P = 0.43): zouz <b>ta7t el threshold 0.5 b chwaya</b>.</p>
+      <p style="font-size:.95rem"><b>LIME</b> y9oul: el ANN cheff el evidence (concave points, concavity, radius) ama w9ef 9bal 0.5. XGBoost wsel 0.99 b <b>area error</b>, feature el ANN ma yesta3melhech.</p>
+      <p style="font-size:.95rem">➜ Ken nhabbtou el <b>threshold</b> mta3 el ANN chwaya, ychedhom. Hedhi el fekra mta3 el <b>contribution</b> mte3na.</p></div>
+  </div>
+</section>
+
+<section id="code021">
+  <div class="chapter-head"><span class="nb">02.1</span><h2>El code mta3 Grid Search, mfasser</h2></div>
+  <p class="lede">El notebook kollou <b>y3ayyet 3al <code>src/</code></b>: ma n3awdouch nekteb el protocol, bech kol el membres ykounou 3la nafs el 9a3da.</p>
+  <div class="code"><div class="cap">1 · Setup w imports</div>
+<pre>X_dev, X_test, y_dev, y_test = dev_test()
+FIG = figure_dir("02.1_ann_grid_search")
+grid = ann_grid()          # {'mlp__hidden_layer_sizes': [...], 'mlp__activation': [...], ...}</pre>
+  <p><code>dev_test()</code> yraja3 el <b>split</b> el wa7ed elli kol el team yesta3mlou: 483 lel <b>dev</b>, 86 lel <b>test</b> (15%, <b>stratified</b>, seed 42). <code>ann_grid()</code> yjib el grid men <code>src/tuning.py</code> b'l prefix <code>mlp__</code>, 5ater el model <b>Pipeline</b> w el MLP esmou <code>mlp</code> fih.</p></div>
+
+  <div class="code"><div class="cap">2 · El model: <code>make_ann()</code> (fi <code>src/tuning.py</code>)</div>
+<pre>mlp = MLPClassifier(solver="adam", batch_size=32, early_stopping=True,
+                    validation_fraction=0.15, n_iter_no_change=10, max_iter=1000, random_state=SEED)
+return Pipeline([("scale", MinMaxScaler(feature_range=(-1, 1))), ("mlp", mlp)])</pre>
+  <p><b>MinMaxScaler(−1, 1)</b> kima MATLAB (<code>mapminmax</code>). El scaler <b>dakhel el Pipeline</b>: ya3ni yet3allem ken men el training fold, <b>no data leakage</b>. <b>Early stopping</b>: ya5ou 15% men el train ka validation w yo9ef ki 10 epochs ma t7assench.</p></div>
+
+  <div class="code"><div class="cap">3 · El Grid Search</div>
+<pre>search = GridSearchCV(make_ann(), grid, cv=TUNE_CV, scoring=TUNE_SCORING, n_jobs=-1)
+search.fit(X_dev, y_dev)
+trials = save_trials(NAME, pd.DataFrame({"score": res.mean_test_score, ...}))</pre>
+  <p><code>GridSearchCV</code> yjarreb el <b>48 config</b>, kol wa7da b <code>TUNE_CV</code> (5-fold <b>StratifiedKFold</b>) w <b>F1</b>. 3lech F1? 5ater yjma3 bin <b>missed cancers (FN)</b> w <b>false alarms (FP)</b>. <code>n_jobs=-1</code> = ykhaddem el CPU kollou. <code>save_trials</code> yekteb el historique fi <code>results/search/</code> bech el 08 ya3mel el courbes.</p></div>
+
+  <div class="code"><div class="cap">4 · Evaluation b'l protocol partagé</div>
+<pre>ann_grid_best = make_ann(**{k.replace("mlp__", ""): v for k, v in search.best_params_.items()})
+folds = cv_evaluate(ann_grid_best, NAME)                       # 30 folds
+p = wilcoxon(folds.accuracy, ref_folds.accuracy, zero_method="zsplit").pvalue
+test_m = test_evaluate(ann_grid_best, NAME, fig_dir=FIG)       # test set, marra wa7da
+save_results(NAME, folds, test_m, {...})</pre>
+  <p>N3awed nebni el model b'l <b>best params</b> (nna7i el <code>mlp__</code>). <code>cv_evaluate</code> = <b>RepeatedStratifiedKFold 10×3</b> = 30 folds, <b>nafshom</b> l kol model. <b>Wilcoxon</b> ykarenni m3a el ANN mta3 el paper fold b fold (<b>paired</b>). <code>test_evaluate</code> y3allem 3al dev kollou w y9ayyem <b>marra wa7da</b> 3al test (confusion matrix, ROC, PR). <code>save_results</code> yekteb <code>results/ann_grid_search_summary.csv</code> w <code>_folds.csv</code>: kol membre fichiers mte3ou, <b>no merge conflicts</b>.</p></div>
+
+  <div class="code"><div class="cap">5 · XAI loul</div>
+<pre>w1 = np.abs(ann_grid_best[-1].coefs_[0]).mean(axis=1)
+perm = plot_importance(ann_grid_best, NAME, native=w1, ...)</pre>
+  <p><code>coefs_[0]</code> = el <b>weights</b> bin el input w el hidden layer. El moyenne mta3 |weight| = 9addech el input "ma7soub". <code>plot_importance</code> y7ot 7dheha el <b>permutation importance</b> (9addech yo5ser el ROC-AUC ki nkhalltou feature).</p></div>
+</section>
+
+<section id="code022">
+  <div class="chapter-head"><span class="nb">02.2</span><h2>El code mta3 XGBoost, mfasser</h2></div>
+  <div class="code"><div class="cap">1 · Kifech nebni el model</div>
+<pre>def build(params):
+    return XGBClassifier(**params, eval_metric="logloss", tree_method="hist",
+                         random_state=SEED, n_jobs=1)
+folds_default = cv_evaluate(build({}), "XGBoost (default)")</pre>
+  <p><code>build</code> fonction wa7da tebni el model men dict mta3 params: nesta3mlouha lel <b>baseline</b> (<code>{}</code> = default) w lel tuning. <code>tree_method="hist"</code> = asra3. <code>n_jobs=1</code> 5ater el CV <b>deja</b> parallèle (ma n3amlouch parallèle dakhel parallèle). Ma fama 7atta <b>scaler</b>: el trees ma yhemmhomch el échelle, yesta3mlou <b>thresholds</b> bark.</p></div>
+
+  <div class="code"><div class="cap">2 · El search space</div>
+<pre>def suggest(trial):
+    return {
+        "n_estimators":     trial.suggest_int("n_estimators", 50, 600, step=25),
+        "learning_rate":    trial.suggest_float("learning_rate", 0.01, 0.3, log=True),
+        "max_depth":        trial.suggest_int("max_depth", 2, 8),
+        "min_child_weight": trial.suggest_float("min_child_weight", 0.5, 10, log=True),
+        "subsample":        trial.suggest_float("subsample", 0.5, 1.0),
+        "colsample_bytree": trial.suggest_float("colsample_bytree", 0.3, 1.0), ...}
+study, trials = tune_optuna(build, suggest, NAME)</pre>
+  <p><code>suggest</code> t9oul l <b>Optuna</b> chnowa ynajjem yjarreb. <code>log=True</code>: lel valeurs elli tetbaddel b <b>ordre de grandeur</b> (0.01 vs 0.1). <code>tune_optuna</code> (fi <code>src/tuning.py</code>) ya3mel <b>TPESampler(seed=42)</b>, 50 trials, kol trial b <code>TUNE_CV</code> w F1: <b>nafs el règles</b> l kol el ensembles mta3 el team.</p></div>
+
+  <div class="code"><div class="cap">3 · Analyse mta3 el search</div>
+<pre>imp = optuna.importance.get_param_importances(study, evaluator=FanovaImportanceEvaluator(seed=SEED))</pre>
+  <p><b>fANOVA</b> y9ayyes 9addech kol hyperparameter y"fassar" el variance mta3 el F1: <code>min_child_weight</code> (0.45) w <code>learning_rate</code> (0.44) homa elli ybaddlou, el be9i chwaya.</p></div>
+
+  <div class="code"><div class="cap">4 · Evaluation + XAI</div>
+<pre>xgb_best = build(study.best_params)
+folds = cv_evaluate(xgb_best, NAME)
+test_m = test_evaluate(xgb_best, NAME, fig_dir=FIG)
+perm = plot_importance(xgb_best, NAME, native=xgb_best.feature_importances_)
+sv = shap.TreeExplainer(xgb_best)(X_test)</pre>
+  <p>Nafs el protocol mta3 02.1. <code>feature_importances_</code> = el <b>gain</b> mta3 kol feature fel trees. <b>TreeExplainer</b> = SHAP exact w sri3 lel trees. (Fel 09.02 nesta3mlou <b>permutation explainer</b> lel zouz bech nkarnou b <b>nafs el méthode</b>.)</p></div>
+</section>
+
+<section id="code09">
+  <div class="chapter-head"><span class="nb">09.02</span><h2>El code mta3 Robustness w XAI, mfasser</h2></div>
+  <p class="lede">Zouz fichiers partagés jdod: <code>src/robustness.py</code> w <code>src/xai.py</code>. El notebook <code>09.02</code> y3ayyet-lhom bark.</p>
+  <div class="code"><div class="cap">1 · Njibou el models mta3 02.1 w 02.2 (ma n3awdouch tuning)</div>
+<pre>ann_params, xgb_params = load_params("ANN Grid Search"), load_params("XGBoost (Optuna TPE)")
+def make_my_ann(): return make_ann(**ann_params)
+def make_my_xgb(): return XGBClassifier(**xgb_params, eval_metric="logloss", tree_method="hist", random_state=SEED, n_jobs=1)</pre>
+  <p><code>load_params</code> y9ra el colonne <code>params</code> men <code>results/&lt;slug&gt;_summary.csv</code>, ynna7i el bookkeeping (<code>budget</code>, <code>trials</code>…) w el prefix <code>mlp__</code>. Ya3ni nedrsou <b>bedhabt</b> el models elli tkarnou fel 08. <b>Check</b>: el condition "clean" lazem ta3ti <b>nafs el 30 accuracies</b> mta3 02.1/02.2 (True).</p></div>
+
+  <div class="code"><div class="cap">2 · El dhrar, fold b fold (<code>_one_fold</code>)</div>
+<pre>def _rng(fold, experiment, level):
+    return np.random.default_rng([SEED, fold, exp_id, int(round(level * 1000))])
+
+build = lambda: Pipeline([("impute", SimpleImputer(strategy="median")), ("model", clone(make_model()))])
+noise = _rng(fold, "feature_noise", level).normal(0, 1, X_va.shape) * sd * level   # validation
+Xv[_rng(fold, "missing", level).random(X_va.shape) &lt; level] = np.nan             # validation
+keep, _ = train_test_split(..., train_size=level, stratify=y_tr)                     # training
+y_noisy[flip] = 1 - y_noisy[flip]                                                     # training</pre>
+  <p>El <b>seed</b> yet7seb men (fold, dhrar, niveau) bark, <b>mouch men el model</b>: donc el ANN, XGBoost, w el models mta3 el team kolhom ychoufou <b>nafs el data el khayba</b>. Hedha y5allina na3mlou <b>paired tests</b>. El <b>SimpleImputer</b> dakhel el Pipeline: el median yet7seb men el training fold bark (<b>no leakage</b>). Noise w missing 3al <b>validation</b> (data khayba waqt el prediction), train size w label noise 3al <b>training</b> (data khayba waqt el apprentissage).</p></div>
+
+  <div class="code"><div class="cap">3 · Run kamel + cache</div>
+<pre>out = Parallel(n_jobs=-1)(delayed(_one_fold)(make_model, X, y, f, tr, va)
+                          for f, (tr, va) in enumerate(CV.split(X, y)))
+df.to_csv(ROB_DIR / f"{slugify(name)}_folds.csv")     # 30 folds × 13 conditions = 390 lignes</pre>
+  <p><code>joblib.Parallel</code> ykhaddem el 30 fold fi nafs el wa9t. El résultat yetsajjel fi <code>results/robustness/</code>; ki <code>RERUN = False</code> el notebook y9rah direct (≈ 20 s bech y3awed).</p></div>
+
+  <div class="code"><div class="cap">4 · Statistics</div>
+<pre>drop_tests(rob)       # kol niveau vs clean, l kol model: Wilcoxon + Holm (12 tests / model)
+pairwise_tests(rob)   # ANN vs XGBoost fi kol condition: Wilcoxon + Holm (13 tests)</pre>
+  <p><code>_wilcoxon</code> yesta3mel <code>zero_method="zsplit"</code> (el ties yet9asmou) w yraja3 p = 1 ki el zouz kif kif bedhabt. <code>holm</code> mekteba bel yed: ntartbou el p-values, el loula × m, el thenya × (m−1)… w nkhalliwha <b>monotone</b>.</p></div>
+
+  <div class="code"><div class="cap">5 · XAI (<code>src/xai.py</code>)</div>
+<pre>shap.explainers.Permutation(proba_fn, shap.maskers.Independent(bg, max_samples=50), seed=SEED)
+permutation_importance(model, X, y, scoring="roc_auc", n_repeats=20)
+group_importance(imp)                        # mean + error + worst → 10 groupes
+cross_val_predict(model, X_dev, y_dev, cv=OOF_CV, method="predict_proba")   # out-of-fold
+LimeTabularExplainer(...).explain_instance(x, model.predict_proba, num_samples=5000)
+spearmanr(a, b)                              # agreement bin zouz rankings</pre>
+  <p><b>Permutation SHAP</b> = <b>model-agnostic</b>: nafs el explainer lel ANN w lel XGBoost, donc el importances <b>comparables</b>. <b>Out-of-fold</b>: kol patient mta3 el dev ya5ou prediction men model <b>ma cheffouch</b>, bech nal9aw barcha <b>missed cancers</b> (el test fih 32 cancer bark). <b>LIME</b> ya3mel model linéaire sghir 7awel patient wa7ed bech yfasser 3lech t9arrer haka.</p></div>
+</section>
+
+<section id="qa">
+  <div class="chapter-head"><span class="nb">?</span><h2>As2la mta3 el soutenance</h2></div>
+  <div class="settings" id="qaList"></div>
+</section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const D = {"sep":[["worst concave points",1.64],["worst perimeter",1.618],["mean concave points",1.605],["worst radius",1.605],["mean perimeter",1.535],["worst area",1.516],["mean radius",1.509],["mean area",1.465],["mean concavity",1.439],["worst concavity",1.363]],"part":[["50/25/25",-0.248],["60/20/20",-0.256],["70/15/15",-0.171],["80/10/10",-0.309]],"neur":[[10,-0.252],[11,-0.243],[12,-0.262],[13,-0.264],[14,-0.265],[15,-0.241],[16,-0.254],[17,-0.238],[18,-0.231],[19,-0.232],[20,-0.224]],"grid":[[0.5414,"logistic","(15,)",0.0001,0.001],[0.9316,"logistic","(15,)",0.0001,0.01],[0.8884,"logistic","(30,)",0.0001,0.001],[0.9155,"logistic","(30,)",0.0001,0.01],[0.9211,"logistic","(64,)",0.0001,0.001],[0.933,"logistic","(64,)",0.0001,0.01],[0.1944,"logistic","(30, 15)",0.0001,0.001],[0.9279,"logistic","(30, 15)",0.0001,0.01],[0.5414,"logistic","(15,)",0.01,0.001],[0.9343,"logistic","(15,)",0.01,0.01],[0.8884,"logistic","(30,)",0.01,0.001],[0.9155,"logistic","(30,)",0.01,0.01],[0.9211,"logistic","(64,)",0.01,0.001],[0.9251,"logistic","(64,)",0.01,0.01],[0.1944,"logistic","(30, 15)",0.01,0.001],[0.9279,"logistic","(30, 15)",0.01,0.01],[0.8929,"tanh","(15,)",0.0001,0.001],[0.9189,"tanh","(15,)",0.0001,0.01],[0.9354,"tanh","(30,)",0.0001,0.001],[0.9404,"tanh","(30,)",0.0001,0.01],[0.9147,"tanh","(64,)",0.0001,0.001],[0.9052,"tanh","(64,)",0.0001,0.01],[0.9222,"tanh","(30, 15)",0.0001,0.001],[0.9366,"tanh","(30, 15)",0.0001,0.01],[0.8929,"tanh","(15,)",0.01,0.001],[0.922,"tanh","(15,)",0.01,0.01],[0.9354,"tanh","(30,)",0.01,0.001],[0.9458,"tanh","(30,)",0.01,0.01],[0.9147,"tanh","(64,)",0.01,0.001],[0.9089,"tanh","(64,)",0.01,0.01],[0.9258,"tanh","(30, 15)",0.01,0.001],[0.9366,"tanh","(30, 15)",0.01,0.01],[0.8893,"relu","(15,)",0.0001,0.001],[0.9157,"relu","(15,)",0.0001,0.01],[0.9296,"relu","(30,)",0.0001,0.001],[0.949,"relu","(30,)",0.0001,0.01],[0.9272,"relu","(64,)",0.0001,0.001],[0.931,"relu","(64,)",0.0001,0.01],[0.9309,"relu","(30, 15)",0.0001,0.001],[0.9323,"relu","(30, 15)",0.0001,0.01],[0.8893,"relu","(15,)",0.01,0.001],[0.9191,"relu","(15,)",0.01,0.01],[0.9296,"relu","(30,)",0.01,0.001],[0.9498,"relu","(30,)",0.01,0.01],[0.9241,"relu","(64,)",0.01,0.001],[0.9279,"relu","(64,)",0.01,0.01],[0.9282,"relu","(30, 15)",0.01,0.001],[0.9301,"relu","(30, 15)",0.01,0.01]],"tpe":[[0.9574,0.9574],[0.9295,0.9574],[0.9441,0.9574],[0.9602,0.9602],[0.9431,0.9602],[0.9324,0.9602],[0.9294,0.9602],[0.9345,0.9602],[0.9351,0.9602],[0.9523,0.9602],[0.9597,0.9602],[0.9577,0.9602],[0.9486,0.9602],[0.9576,0.9602],[0.952,0.9602],[0.9551,0.9602],[0.9519,0.9602],[0.9576,0.9602],[0.9519,0.9602],[0.9574,0.9602],[0.9551,0.9602],[0.9607,0.9607],[0.9548,0.9607],[0.9574,0.9607],[0.9551,0.9607],[0.9604,0.9607],[0.9523,0.9607],[0.9548,0.9607],[0.9494,0.9607],[0.9576,0.9607],[0.9519,0.9607],[0.9605,0.9607],[0.9548,0.9607],[0.9496,0.9607],[0.9577,0.9607],[0.9468,0.9607],[0.9548,0.9607],[0.9604,0.9607],[0.9546,0.9607],[0.9549,0.9607],[0.9605,0.9607],[0.9551,0.9607],[0.9493,0.9607],[0.9519,0.9607],[0.9602,0.9607],[0.9578,0.9607],[0.9603,0.9607],[0.9549,0.9607],[0.9547,0.9607],[0.9544,0.9607]],"lb":[["ANN \u00b7 Grid Search",96.28,92.78,1,2],["ANN \u00b7 Optuna TPE",96.28,92.22,1,0],["ANN \u00b7 Hyperband",96.21,92.59,1,4],["ANN \u00b7 Taguchi (paper)",96.0,92.59,1,0],["ANN \u00b7 Bayesian GP",95.8,91.48,1,0],["ANN \u00b7 Random Search",95.52,92.04,1,1],["ANN \u00b7 Genetic NSGA-II",95.45,91.67,1,0],["Stacking",97.52,95.56,2,0],["LightGBM",96.83,94.44,2,1],["CatBoost",96.83,93.89,2,0],["HistGradientBoosting",96.49,93.15,2,1],["XGBoost",96.14,93.33,2,0],["Extra Trees",95.86,95.19,2,1]],"rob":{"acc":{"ANN Grid Search":{"clean":[[0.0,96.28]],"feature_noise":[[0.1,96.28],[0.2,96.07],[0.3,95.86]],"label_noise":[[0.05,96.15],[0.1,94.96],[0.2,93.05]],"missing":[[0.1,96.0],[0.2,94.06],[0.3,92.27]],"train_size":[[0.25,93.59],[0.5,94.83],[0.75,95.52]]},"XGBoost (Optuna TPE)":{"clean":[[0.0,96.14]],"feature_noise":[[0.1,96.28],[0.2,96.07],[0.3,95.1]],"label_noise":[[0.05,95.45],[0.1,92.55],[0.2,87.31]],"missing":[[0.1,95.66],[0.2,93.86],[0.3,91.72]],"train_size":[[0.25,93.51],[0.5,95.38],[0.75,95.51]]}},"sens":{"ANN Grid Search":{"clean":[[0.0,92.78]],"feature_noise":[[0.1,92.59],[0.2,92.22],[0.3,92.59]],"label_noise":[[0.05,92.59],[0.1,90.93],[0.2,90.37]],"missing":[[0.1,90.74],[0.2,84.81],[0.3,80.56]],"train_size":[[0.25,84.07],[0.5,87.96],[0.75,91.11]]},"XGBoost (Optuna TPE)":{"clean":[[0.0,93.33]],"feature_noise":[[0.1,93.7],[0.2,93.7],[0.3,94.26]],"label_noise":[[0.05,92.59],[0.1,88.33],[0.2,82.96]],"missing":[[0.1,90.56],[0.2,84.81],[0.3,79.07]],"train_size":[[0.25,89.44],[0.5,92.41],[0.75,92.78]]}}},"grp":[["concave points",0.1157,0.1075],["texture",0.0754,0.0818],["concavity",0.0564,0.0858],["area",0.0197,0.1195],["radius",0.0785,0.0456],["perimeter",0.076,0.04],["smoothness",0.0391,0.0487],["symmetry",0.0331,0.0518],["fractal dimension",0.0392,0.0079],["compactness",0.0062,0.0318]],"shap":[["worst concave points",0.0715,0.049],["worst texture",0.0449,0.0461],["mean concave points",0.04,0.0454],["worst perimeter",0.0466,0.0365],["worst radius",0.0413,0.0384],["area error",0.0036,0.059],["mean concavity",0.035,0.0269],["worst area",0.0083,0.0525],["worst concavity",0.0165,0.043],["mean texture",0.0196,0.0352]]};
+const $ = s => document.querySelector(s);
+const C = {ann: "#3E3A8F", xgb: "#C98A1B", logistic: "#7D8AA0", tanh: "#2A8C82", relu: "#3E3A8F", mine: "#3E3A8F", other: "#C9CFDA"};
+const tip = $("#tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 12) + "px"; };
+const hideTip = () => tip.style.opacity = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+
+// HTML bar rows
+function bars(el, rows, max, fmt = v => v, color = () => "var(--hema)") {
+  el.innerHTML = rows.map(([lab, v], i) =>
+    `<div class="row"><span class="lab">${esc(lab)}</span><span class="track"><span class="fill" style="width:${Math.max(0, 100 * v / max)}%;background:${color(lab, i)}"></span></span><span class="val">${fmt(v)}</span></div>`).join("");
+}
+function pairBars(el, rows) {
+  const max = Math.max(...rows.flatMap(r => [r[1], r[2]]));
+  el.innerHTML = rows.map(([lab, a, b]) =>
+    `<div class="row"><span class="lab">${esc(lab)}</span><span class="track two"><span class="fill" style="width:${100 * a / max}%;background:${C.ann}" title="ANN ${a}"></span><span class="fill" style="width:${100 * b / max}%;background:${C.xgb}" title="XGBoost ${b}"></span></span><span class="val">${a.toFixed(3)}<br>${b.toFixed(3)}</span></div>`).join("")
+    + `<p class="note" style="margin:.4em 0 0"><i class="sw" style="background:${C.ann}"></i>ANN Grid Search &nbsp; <i class="sw" style="background:${C.xgb}"></i>XGBoost</p>`;
+}
+
+// 00
+bars($("#sepBars"), D.sep, 1.7, v => v.toFixed(2), l => /concave/.test(l) ? "var(--eosin)" : /radius|perimeter|area/.test(l) ? "var(--hema)" : "var(--slate)");
+// 01
+bars($("#snPart"), D.part.map(([p, v]) => [p, v]), 0.35, v => v.toFixed(3) + " dB", l => l === "70/15/15" ? "var(--benign)" : "var(--slate)");
+document.querySelectorAll("#snPart .fill").forEach((f, i) => { const v = -D.part[i][1]; f.style.width = (100 * (0.35 - v) / 0.35 + 8) + "%"; });
+{
+  const s = $("#snNeur"), W = 420, H = 200, L = 46, R = 10, T = 14, B = 30;
+  const xs = n => L + (n - 10) / 10 * (W - L - R), ys = v => T + (v - -0.22) / (-0.28 - -0.22) * (H - T - B);
+  let g = "";
+  [-0.22, -0.24, -0.26, -0.28].forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E5E9EF"/><text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end">${v}</text>`);
+  D.neur.forEach(([n]) => g += `<text x="${xs(n)}" y="${H - 10}" text-anchor="middle">${n}</text>`);
+  g += `<polyline fill="none" stroke="var(--hema)" stroke-width="2" points="${D.neur.map(([n, v]) => xs(n) + "," + ys(v)).join(" ")}"/>`;
+  g += D.neur.map(([n, v]) => `<circle cx="${xs(n)}" cy="${ys(v)}" r="${n === 15 ? 5 : 3.5}" fill="${n === 15 ? "var(--eosin)" : "var(--hema)"}"><title>${n} neurones: ${v} dB</title></circle>`).join("");
+  g += `<text x="${xs(15)}" y="${ys(-0.241) - 10}" text-anchor="middle" style="fill:var(--eosin);font-weight:600">15 (paper)</text>`;
+  s.innerHTML = g;
+}
+// 02.1 grid dots
+{
+  const s = $("#gridDots"), W = 760, H = 230, L = 46, R = 10, T = 12, B = 34;
+  const d = D.grid.map((r, i) => ({s: r[0], act: r[1], arch: r[2], a: r[3], lr: r[4]})).sort((a, b) => a.s - b.s);
+  const lo = 0.15, hi = 0.97;
+  const xs = i => L + i / (d.length - 1) * (W - L - R), ys = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  let g = "";
+  [0.2, 0.4, 0.6, 0.8, 0.95].forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E5E9EF"/><text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end">${v}</text>`);
+  g += `<text x="${L}" y="${H - 8}">a5yeb config</text><text x="${W - R}" y="${H - 8}" text-anchor="end">a7sen config (relu, (30,), α 0.01, lr 0.01)</text>`;
+  g += `<text transform="translate(12 ${H / 2}) rotate(-90)" text-anchor="middle">tuning F1</text>`;
+  g += d.map((p, i) => `<circle class="pt" data-i="${i}" cx="${xs(i)}" cy="${ys(p.s)}" r="${i === d.length - 1 ? 7 : 5}" fill="${C[p.act]}" stroke="#fff" stroke-width="1.2"/>`).join("");
+  s.innerHTML = g;
+  s.querySelectorAll(".pt").forEach(c => {
+    const p = d[+c.dataset.i];
+    c.addEventListener("mousemove", e => showTip(e, `<b>F1 ${p.s.toFixed(4)}</b><br>activation: ${p.act}<br>architecture: ${p.arch}<br>alpha: ${p.a} · lr: ${p.lr}`));
+    c.addEventListener("mouseleave", hideTip);
+  });
+  $("#gridLeg").innerHTML = ["logistic", "tanh", "relu"].map(a => `<button aria-pressed="true" style="cursor:default"><i style="background:${C[a]}"></i>${a}</button>`).join("");
+}
+bars($("#gridRange"), [["activation", 0.1438], ["architecture", 0.1196], ["learning rate", 0.1045], ["alpha", 0.0002]], 0.15, v => v.toFixed(4));
+// 02.2 TPE
+{
+  const s = $("#tpe"), W = 420, H = 220, L = 46, R = 10, T = 12, B = 30, lo = 0.90, hi = 0.965;
+  const xs = i => L + i / 49 * (W - L - R), ys = v => T + (hi - Math.max(v, lo)) / (hi - lo) * (H - T - B);
+  let g = "";
+  [0.90, 0.92, 0.94, 0.96].forEach(v => g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E5E9EF"/><text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`);
+  [1, 10, 20, 30, 40, 50].forEach(t => g += `<text x="${xs(t - 1)}" y="${H - 10}" text-anchor="middle">${t}</text>`);
+  g += D.tpe.map(([v], i) => `<circle cx="${xs(i)}" cy="${ys(v)}" r="3.2" fill="${v < lo ? "#C9CFDA" : "var(--amber)"}" opacity=".75"><title>trial ${i + 1}: F1 ${v}</title></circle>`).join("");
+  g += `<polyline fill="none" stroke="var(--eosin)" stroke-width="2.2" points="${D.tpe.map(([, b], i) => xs(i) + "," + ys(b)).join(" ")}"/>`;
+  g += `<text x="${xs(30)}" y="${ys(0.9607) - 8}" style="fill:var(--eosin);font-weight:600">best 0.9607 (trial 22)</text>`;
+  s.innerHTML = g;
+}
+bars($("#fanova"), [["min_child_weight", 0.446], ["learning_rate", 0.444], ["colsample_bytree", 0.052], ["subsample", 0.031], ["n_estimators", 0.011], ["max_depth", 0.009], ["reg_lambda", 0.007], ["reg_alpha", 0.000]], 0.5, v => v.toFixed(3), () => "var(--amber)");
+// 08 leaderboard
+{
+  const draw = k => {
+    const rows = [...D.lb].sort((a, b) => b[k] - a[k]);
+    const lo = k === 1 ? 94 : 90, hi = k === 1 ? 98 : 96;
+    $("#lbBars").innerHTML = rows.map(r => {
+      const mine = r[0] === "ANN · Grid Search" || r[0] === "XGBoost";
+      return `<div class="row${mine ? " mine" : ""}"><span class="lab">${esc(r[0])}${mine ? " ★" : ""}</span><span class="track"><span class="fill" style="width:${100 * (r[k] - lo) / (hi - lo)}%;background:${mine ? (r[3] === 1 ? C.ann : C.xgb) : (r[3] === 1 ? "#B9B7DD" : "#E6CFA3")}"></span></span><span class="val">${r[k].toFixed(2)}%</span></div>`;
+    }).join("") + `<p class="note" style="margin:.4em 0 0">Bars mabdouyin men ${lo}% bech el far9 yban. Lila = ANN (Part 1), dhhbi = ensembles (Part 2), ★ = mte3i.</p>`;
+  };
+  draw(1);
+  $("#lbSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("#lbSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(+b.dataset.k); });
+}
+// 09 robustness
+{
+  const names = {ann: "ANN Grid Search", xgb: "XGBoost (Optuna TPE)"};
+  const lab = {label_noise: "flipped training labels", missing: "missing values (validation)", train_size: "training data kept", feature_noise: "feature noise (share of sd)"};
+  const notes = {
+    label_noise: "<b>El far9 el kbir:</b> b 20% labels ghalTin XGBoost yaTa7 lel 87.3% w el ANN yo9ef 3and 93.1%. Far9 significatif (p Holm = 0.0004 b 20%, 0.021 b 10%).",
+    missing: "El zouz yaT7ou kif kif: −2.2/−2.3 b 20% w −4.0/−4.4 b 30% (significatif). Fel sensitivity el ta7 kbir: ~80% b 30% missing.",
+    train_size: "B 25% mel data, el zouz −2.7 point (ma fama 7atta far9 binethom, p = 0.69). Ama el ANN ykhser akther fel sensitivity (84% vs 89%).",
+    feature_noise: "Noise 7atta 30% mel sd ma y2aththarech: 7atta drop mouch significatif. WDBC sahel w el 7add bin el classes wase3."
+  };
+  let exp = "label_noise", met = "acc";
+  const s = $("#robChart");
+  const draw = () => {
+    const W = 640, H = 260, L = 50, R = 16, T = 14, B = 36;
+    const series = Object.entries(names).map(([k, n]) => {
+      const dat = D.rob[met][n], clean = dat.clean[0][1];
+      let pts = dat[exp].map(([l, v]) => [l, v]);
+      pts = exp === "train_size" ? [[1, clean], ...pts.sort((a, b) => b[0] - a[0])] : [[0, clean], ...pts.sort((a, b) => a[0] - b[0])];
+      return {k, pts};
+    });
+    const all = series.flatMap(x => x.pts.map(p => p[1]));
+    const lo = Math.floor(Math.min(...all) - 1), hi = Math.ceil(Math.max(...all) + 0.5);
+    const xv = series[0].pts.map(p => p[0]);
+    const xs = i => L + i / (xv.length - 1) * (W - L - R), ys = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    let g = "";
+    const step = hi - lo > 10 ? 4 : 2;
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#E5E9EF"/><text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end">${v}%</text>`;
+    xv.forEach((x, i) => g += `<text x="${xs(i)}" y="${H - 16}" text-anchor="middle">${i === 0 ? "clean" : Math.round(x * 100) + "%"}</text>`);
+    g += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle">${lab[exp]}</text>`;
+    series.forEach(({k, pts}) => {
+      g += `<polyline fill="none" stroke="${C[k]}" stroke-width="2.4" points="${pts.map((p, i) => xs(i) + "," + ys(p[1])).join(" ")}"/>`;
+      g += pts.map((p, i) => `<circle cx="${xs(i)}" cy="${ys(p[1])}" r="4.5" fill="${C[k]}"><title>${names[k]}: ${p[1].toFixed(2)}%</title></circle>`).join("");
+      const last = pts[pts.length - 1];
+      g += `<text x="${xs(pts.length - 1) - 8}" y="${ys(last[1]) + (k === "ann" ? -10 : 16)}" text-anchor="end" style="fill:${C[k]};font-weight:600">${last[1].toFixed(1)}%</text>`;
+    });
+    s.innerHTML = g;
+    $("#robTitle").textContent = `${met === "acc" ? "CV accuracy" : "CV sensitivity"} ki nzidou ${lab[exp]} (moyenne 3al 30 folds)`;
+    $("#robNote").innerHTML = notes[exp];
+  };
+  const seg = (id, set) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); set(b.dataset.k); draw(); });
+  seg("#robExp", k => exp = k); seg("#robMet", k => met = k);
+  draw();
+}
+pairBars($("#shapBars"), D.shap);
+pairBars($("#grpBars"), D.grp);
+// Q&A
+const QA = [
+  ["3lech ma najjamtouch t3awdou 98.8%?", "Split", "3malna 30 random split b nafs el protocol (70/15/15, 15 neurones, trainscg, max_fail 6) w jebna 96.7% ± 1.4. Fel test ~85 patient, ghalTa wa7da = 1.2 point; el paper ma 3tach el seeds wala el normalisation. El 98.8% tbanli split mzayyen. W ma najmouch n7ekmou 3la model b split wa7ed: 3lech a7na nesta3mlou 30 folds."],
+  ["3lech Grid Search w mouch Random Search?", "Fair budget", "Fel Part 1 kol membre khdhe method. El budget nafsou (48 config), el space nafsou, el score nafsou. Grid Search l9a el a7sen F1 (0.9498) w el a7sen CV accuracy fel 7 ANN, ama Friedman p = 0.13: el methods kif kif 3al WDBC."],
+  ["3lech F1 lel tuning w mouch accuracy?", "Class imbalance", "37% malignant bark. Accuracy tnajjem tkoun mlii7a 7atta ki el model yfawet cancers. F1 yjma3 precision w recall mta3 el malignant, ya3ni yaghsob 3al missed cancers (FN) w false alarms (FP)."],
+  ["Kifech t2akked ma fama 7atta data leakage?", "Pipeline", "El scaler w el imputer dakhel el Pipeline: yet3allmou ken 3al training fold. El tuning 3al dev set bark (TUNE_CV). El test set (86) yetesta3mel marra wa7da fel e5er. Fel robustness, el median yet7seb men el training fold."],
+  ["XGBoost 100% fel test: ya3ni howa el a7sen?", "Variance", "La. 86 patient, 32 cancer: 1 ghalTa = 1.2 point. Fel 30 folds XGBoost 96.14% w el ANN 96.28%, Wilcoxon p = 0.69: kif kif. El CV hiya elli nthi9ou fiha, el test confirmation bark."],
+  ["3lech Wilcoxon w Holm?", "Paired test", "Kol el models 3la nafs el 30 folds, donc el scores paired. Wilcoxon signed-rank ma yest7a9ech normalité (30 fold, scores m9allbin). Holm 5ater na3mlou barcha tests: bla correction, 5% mel tests ykounou significatifs bel zhar."],
+  ["Chnowa el original fel robustness mte3kom?", "Same damage", "El seed mta3 el dhrar yet7seb men (fold, type, niveau) bark. Ya3ni el 12 model mta3 el team ychoufou nafs el data el khayba bedhabt: nnajmou nkarnou robustness b paired tests, mouch ken moyennes."],
+  ["3lech SHAP w permutation ma yetfa9ouch?", "Correlated features", "Radius/perimeter/area correlated b 0.99. Ki nkhalltou wa7da fel permutation importance, el o5rin yo9fou blasetha: importance sghira. SHAP y3ti el credit lel colonne elli el model khtarha. Bech hedha 3malna grouped importance."],
+];
+$("#qaList").innerHTML = QA.map(([q, k, a]) => `<details class="set"><summary><span class="what">${esc(q)}</span><span class="val">${esc(k)}</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>${esc(a)}</p></div></details>`).join("");
+// rail highlight
+const links = [...document.querySelectorAll(".rail a")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), {rootMargin: "-40% 0px -55% 0px"});
+document.querySelectorAll("main > section, main > header").forEach(s => io.observe(s));
+}
+
+</script>
+</body>
+</html>

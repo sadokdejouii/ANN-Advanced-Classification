@@ -1,0 +1,41 @@
+model,patient_index,feature_condition,lime_weight
+ann_hyperband,385,worst texture > 29.99,0.14796620341850125
+ann_hyperband,385,mean texture > 21.81,0.07570149531550606
+ann_hyperband,385,mean fractal dimension <= 0.06,0.06361783466278392
+ann_hyperband,385,texture error > 1.47,-0.056701538460843595
+ann_hyperband,385,worst symmetry <= 0.25,-0.04301755679087096
+ann_hyperband,385,smoothness error > 0.01,-0.03169856701213596
+ann_hyperband,385,0.16 < mean symmetry <= 0.18,-0.02808069435529768
+ann_hyperband,385,86.24 < mean perimeter <= 104.05,0.026254990030610124
+ann_hyperband,329,mean concave points > 0.07,0.1588911405285
+ann_hyperband,329,mean radius > 15.81,0.14661085687001976
+ann_hyperband,329,mean perimeter > 104.05,0.14271399653627695
+ann_hyperband,329,mean concavity > 0.13,0.1329272478135756
+ann_hyperband,329,mean area > 785.60,0.09572759036616767
+ann_hyperband,329,mean texture > 21.81,0.0756211463918469
+ann_hyperband,329,21.26 < worst texture <= 25.45,-0.04726494620545875
+ann_hyperband,329,fractal dimension error > 0.00,-0.046974989609266854
+ann_hyperband,99,worst texture > 29.99,0.14857486739038914
+ann_hyperband,99,texture error > 1.47,-0.056332704235024206
+ann_hyperband,99,86.24 < mean perimeter <= 104.05,0.028763587759843643
+ann_hyperband,99,0.06 < mean concavity <= 0.13,-0.022142096655087713
+ann_hyperband,99,18.84 < mean texture <= 21.81,0.021699565830430083
+ann_hyperband,99,0.18 < mean symmetry <= 0.20,0.021313120420054753
+ann_hyperband,99,symmetry error <= 0.02,0.020981638915352943
+ann_hyperband,99,0.00 < fractal dimension error <= 0.00,0.020548687560004643
+ann_hyperband,100,worst texture > 29.99,0.14991460105134172
+ann_hyperband,100,mean texture > 21.81,0.07557592116796621
+ann_hyperband,100,mean symmetry <= 0.16,-0.060233269334828886
+ann_hyperband,100,86.24 < mean perimeter <= 104.05,0.028632237913986443
+ann_hyperband,100,0.11 < worst smoothness <= 0.13,-0.02522160911977208
+ann_hyperband,100,0.06 < mean fractal dimension <= 0.06,0.024803783070197618
+ann_hyperband,100,0.06 < mean concavity <= 0.13,-0.022866400133346176
+ann_hyperband,100,symmetry error <= 0.02,0.01946821284410511
+extra_trees_optuna_tpe,385,worst texture > 29.99,0.028472501035559736
+extra_trees_optuna_tpe,385,0.23 < worst concavity <= 0.39,0.02572160313768627
+extra_trees_optuna_tpe,385,worst symmetry <= 0.25,-0.02039333155554476
+extra_trees_optuna_tpe,385,mean texture > 21.81,0.018452872382935092
+extra_trees_optuna_tpe,385,86.24 < mean perimeter <= 104.05,0.01743264892406365
+extra_trees_optuna_tpe,385,97.65 < worst perimeter <= 126.50,0.011953858145921127
+extra_trees_optuna_tpe,385,0.03 < mean concave points <= 0.07,0.010002876482786553
+extra_trees_optuna_tpe,385,0.11 < worst smoothness <= 0.13,-0.009278657627921754
