@@ -1,0 +1,6 @@
+Hypothesis,Statement,Evidence,Decision
+H1,Hyperband optimization improves ANN performance.,CV F1 increased from 0.9131 to 0.9475; Wilcoxon p = 0.000452.,Supported
+H2,Extra Trees achieves higher cancer detection sensitivity than ANN Hyperband.,Higher observed sensitivity in CV (95.19% vs 92.59%) and test (96.88% vs 87.50%).,Partially Supported
+H3,Both models maintain reasonable performance under moderate data perturbations.,Both models degrade under missing data and reduced training size.,Partially Supported
+H4,SHAP and permutation importance provide consistent feature rankings.,Spearman rho = 0.832 for ANN and 0.884 for Extra Trees.,Supported
+H5,LIME provides useful local explanations for missed malignant cases.,LIME identifies local conditions supporting or opposing malignant predictions.,Qualitatively Supported
