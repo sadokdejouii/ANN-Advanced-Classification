@@ -1,20 +1,21 @@
+# Exact versions used for the results of the report (Python 3.13)
 # Core scientific stack
-numpy
-pandas
-scikit-learn>=1.5
-scipy
-matplotlib
-seaborn
-joblib
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2
+joblib==1.6.0
 # Models and XAI
-xgboost>=2.1.4
-shap
-lime
-optuna
-lightgbm
-catboost
+xgboost==3.4.1
+shap==0.54.1
+lime==0.2.0.1
+optuna==5.1.0
+lightgbm==4.7.0
+catboost==1.2.10
+torch==2.15.0
 # Running the notebooks locally (Colab already has these)
-jupyter
-nbconvert
-ipykernel
-torch
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0
