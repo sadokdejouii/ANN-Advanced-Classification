@@ -14,7 +14,7 @@ The paper trains a 30–15–2 sigmoid ANN, chooses its configuration with the T
 2. **compare six hyperparameter-search methods** for the ANN against the paper's Taguchi method (Grid, Random, Gaussian-process Bayesian, Optuna TPE, Hyperband, genetic);
 3. **compare it with ensemble learning**: XGBoost, LightGBM, CatBoost, HistGradientBoosting, Extra Trees and Stacking, all tuned the same way;
 4. **explain** the models with XAI (permutation importance, SHAP, LIME);
-5. propose **one original improvement** (Week 12): a stacked ANN + linear/SVM model with a sensitivity-oriented decision threshold.
+5. test a **reinforcement-learning architecture search** (REINFORCE) against the six other search methods.
 
 ---
 
@@ -54,11 +54,12 @@ ANN-Advanced-Classification/
 │   ├── xai.py             # step 09: SHAP, permutation, grouped importance, out-of-fold errors, LIME
 │   └── colab.py           # setup() and push() for Google Colab (no-ops elsewhere)
 ├── notebooks/             # 00_EDA, 01_ANN_Taguchi_reproduction, 02.1 … 07.2 (members, Parts 1 and 2), 08_Compare_All,
-│                          # 09.02 … 09.07 (robustness + XAI of each member's two models)
+│                          # 08.1 (classic ensembles, linear baselines, ANN depth/dropout), 09.02 … 09.07 (robustness + XAI per member),
+│                          # 10 (robustness/XAI comparison), 12 (RL architecture search), 13 (live demo). There is no notebook 11
 ├── results/               # <model>_summary.csv + <model>_folds.csv per model; extra tables in subfolders
 ├── figures/               # one subfolder per notebook: 00_eda/, 01_ann/, ...
-├── reports/               # weekly notes (week11_results.md) and the final report
-└── presentations/         # slides (Week 10 paper presentation)
+├── reports/               # final_report.html/.pdf, defense_guide.md, week11_results.md, Derja explainer pages
+└── presentations/         # slides: Week 10 paper presentation, final defense
 ```
 
 ---
@@ -66,7 +67,7 @@ ANN-Advanced-Classification/
 ## Setup
 
 ### Option A: local (VS Code / Jupyter)
-Python 3.10+ is required.
+Tested with Python 3.13 (the pinned versions in `requirements.txt` need a recent Python).
 ```bash
 git clone https://github.com/sadokdejouii/ANN-Advanced-Classification.git
 cd ANN-Advanced-Classification
@@ -106,14 +107,25 @@ Run the notebooks in this order. Each one is self-contained and can be run with 
 | 2 | `01_ANN_Taguchi_reproduction.ipynb` | `results/ann_reproduction/`, `results/ann_*`, `figures/01_ann/` |
 | 3 | `02.1` … `07.2` (one pair per member, any order) | `results/<model>_*`, `results/search/<model>_trials.csv`, `figures/0X.Y_<model>/` |
 | 4 | `08_Compare_All.ipynb` (trains nothing, reads `results/`) | `results/comparison/`, `figures/08_compare_all/` |
-| 5 | `09.0X_Robustness_XAI_*.ipynb` (one per member, after 02.1–07.2) | `results/robustness/<model>_folds.csv`, `results/xai/<model>_*.csv`, `figures/09.0X_robustness_xai/` |
+| 5 | `08.1_Classic_Ensembles_and_ANN_Architecture.ipynb` (RF, Bagging, AdaBoost; Logistic Regression and SVM references; PyTorch ANN depth / dropout / weight decay / optimizer) | `results/extra/`, `figures/08.1_extra_models/` |
+| 6 | `09.0X_Robustness_XAI_*.ipynb` (one per member, after 02.1–07.2) | `results/robustness/<model>_folds.csv`, `results/xai/<model>_*.csv`, `figures/09.0X_robustness_xai/` |
+| 7 | `10_Compare_Robustness_XAI.ipynb` (trains nothing, reads the 09 outputs of the 12 models) | `results/comparison_robustness_xai/`, `figures/10_compare_robustness_xai/` |
+| 8 | `12_RL_Architecture_Search.ipynb` (optional: REINFORCE controller, same budget as Part 1) | `results/rl/`, `figures/12_rl_search/` |
+| 9 | `13_Live_Demo.ipynb` (for the defense: diagnose, explain, damage the data; under 1 minute) | on screen only |
+| 10 | `python reports/make_confusion_figure.py`, then print `reports/final_report.html` with Chrome headless (command below) | `reports/final_report.pdf` |
 
 To execute a notebook from the command line (this is how the skeleton was tested):
 ```bash
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_ANN_Taguchi_reproduction.ipynb
 ```
-Approximate run times on a laptop: `00` < 1 min, `01` ≈ 1 min.
-All seeds are fixed, so a rerun gives the same numbers.
+Approximate run times on a laptop CPU: `00`, `01`, `08` < 1 min; each `0X.1` / `0X.2` 0.5–3 min; `08.1`, `09.0X`, `10`, `12` 1–10 min
+(their expensive steps are cached in `results/`; set `RERUN = True` in the notebook to recompute them). The whole pipeline takes under an hour.
+
+To rebuild the PDF report (Windows PowerShell, Chrome installed, from the repository root):
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --allow-file-access-from-files --print-to-pdf="$PWD\reports\final_report.pdf" "$PWD\reports\final_report.html"
+```
+All seeds are fixed and `requirements.txt` pins the versions we used, so a rerun gives the same scores (run times change).
 
 ---
 
@@ -145,7 +157,7 @@ team comparison still follows the shared protocol.
 6. `test_evaluate` once on the held-out test set
 7. `plot_importance` (permutation + native importance), the first XAI step
 8. `save_results(...)`; figures go to `figures/<nn>_<model>/`
-9. "Your interpretation" cell, to fill in for the report and the defense
+9. "Interpretation" cell: what the numbers mean, with the hypothesis and its result
 
 ---
 
@@ -208,8 +220,9 @@ Shared protocol: 3×10-fold CV on the dev set (mean ± std) and a single evaluat
 **Part 1 (is Taguchi better?):** no ANN is significantly different from another (Friedman p = 0.13; every Wilcoxon vs Taguchi has Holm p = 1.0).
 The 7 ANNs lie within 0.83 points of accuracy. Tuning activation, depth, L2 and learning rate did not beat the paper's 15-neuron network,
 and Taguchi did not beat the modern search methods either: on WDBC the ANN is at its ceiling whatever the search method.
-**Part 2 (does the ANN beat ensembles?):** no. Friedman p = 0.004, so the models differ; Stacking is best (97.5%, sensitivity 95.6%),
+**Part 2 (does the ANN beat ensembles?):** no. Friedman p = 0.004, so the models differ; Stacking has the highest accuracy (97.5%, sensitivity 95.6%),
 +1.2 points over the best ANN (Wilcoxon p = 0.013, but Holm p = 0.32, not significant after correction). Stacking is also ~80× slower to train (8 s vs 0.1 s per fit).
+**Simple reference (notebook `08.1`):** an untuned Logistic Regression reaches 97.31% on the same folds, not significantly different from Stacking (Holm p = 1.0), and trains in under 0.1 s.
 Details, figures and tests: `notebooks/08_Compare_All.ipynb`, `results/comparison/`.
 <!-- RESULTS_TABLE_END -->
 
@@ -235,10 +248,10 @@ Notes: the paper's "sensitivity/specificity" are measured with *benign* as the f
 - **Week 10:** paper presentation and mind map. *(done)*
 - **Week 11:** first implementation and initial results. *(done: EDA, paper reproduction, first model comparison)*
 - **Week 12:** Taguchi vs Grid / Random / Optuna; deeper ANN with dropout and weight decay; robustness (noise, missing values,
-  small training sets); SHAP/LIME across models; our contribution (stacked ANN + linear/SVM, threshold tuned for sensitivity);
+  small training sets); SHAP/LIME across models;
   optional RL-based architecture search. *(done: Parts 1 and 2 in notebooks 02.1–07.2, comparison in `08_Compare_All`;
-  next, after 08: robustness, XAI, our contribution, optional RL, each followed by a comparison, then the draft of the final report)*
-- **Week 13:** final defense (English report, slides, this repository).
+  08.1 classic ensembles and ANN architecture; 09.02–09.07 robustness + XAI; 10 comparison; 12 RL search)*
+- **Week 13:** final defense: `reports/final_report.pdf`, `presentations/Final_presentation.pptx`, `notebooks/13_Live_Demo.ipynb`, `reports/defense_guide.md`.
 
 ## Reference
 Rahman et al. (2021). Artificial neural network with Taguchi method for robust classification model to improve

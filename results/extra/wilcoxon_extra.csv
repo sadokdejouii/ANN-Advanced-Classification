@@ -1,0 +1,25 @@
+A,B,metric,A - B (pts),p,p (Holm),significant
+"3 layers (64, 32, 16)",1 layer (30),accuracy,-0.3415532879818591,0.4551564180415614,1.0,False
+"3 layers (64, 32, 16)",1 layer (30),overfitting gap,0.24949332717885056,0.5371585768540648,1.0,False
+"4 layers (128, 64, 32, 16)",1 layer (30),accuracy,0.1431405895691614,0.7450968847599799,1.0,False
+"4 layers (128, 64, 32, 16)",1 layer (30),overfitting gap,-0.30409544240388076,0.7891429008089998,1.0,False
+"deep, dropout 0.5","deep, dropout 0",accuracy,-0.41241496598639366,0.26500308945618634,1.0,False
+"deep, dropout 0.5","deep, dropout 0",overfitting gap,-0.23175757140082723,0.5439849088404338,1.0,False
+"deep, dropout 0.2","deep, dropout 0",accuracy,0.13747165532879801,0.9412941190497933,1.0,False
+"deep, dropout 0.2","deep, dropout 0",overfitting gap,-0.45189508877336565,0.1680102101768629,1.0,False
+"deep, wd 1e-2","deep, wd 0",accuracy,0.3429705215419502,0.2602298278622287,1.0,False
+"deep, wd 1e-2","deep, wd 0",overfitting gap,-0.7186083554667696,0.07854391544349236,1.0,False
+"sgd, relu","adam, relu",accuracy,0.06944444444444568,0.7877460966027456,1.0,False
+"sgd, relu","adam, relu",overfitting gap,-0.2686781609195421,0.5927846322229917,1.0,False
+"adam, tanh","adam, relu",accuracy,0.005668934240364113,0.8030159995080501,1.0,False
+"adam, tanh","adam, relu",overfitting gap,-0.38930507316015217,0.5370724396707331,1.0,False
+"adam, sigmoid","adam, relu",accuracy,0.28344671201814087,0.39615936308680777,1.0,False
+"adam, sigmoid","adam, relu",overfitting gap,-0.45983317316544736,0.36543635941926456,1.0,False
+torch 1 layer (30),ANN · Grid Search (02.1),accuracy,0.20408163265306034,0.6936206522865778,1.0,False
+torch 1 layer (30),Stacking (07.2),accuracy,-1.0289115646258506,0.0826868054620181,1.0,False
+Random Forest,ANN · Grid Search (02.1),accuracy,-0.9722222222222233,0.13343880793035967,1.0,False
+Random Forest,Stacking (07.2),accuracy,-2.205215419501134,0.00040098309180799344,0.009623594203391843,True
+Bagging (decision trees),ANN · Grid Search (02.1),accuracy,-0.9722222222222237,0.1652658888293762,1.0,False
+Bagging (decision trees),Stacking (07.2),accuracy,-2.2052154195011346,0.0004080821820933623,0.009623594203391843,True
+AdaBoost,ANN · Grid Search (02.1),accuracy,0.544217687074829,0.46363494552611795,1.0,False
+AdaBoost,Stacking (07.2),accuracy,-0.6887755102040819,0.08802898672755752,1.0,False

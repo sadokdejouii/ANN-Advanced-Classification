@@ -230,12 +230,23 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .flow div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-family:var(--sans);font-size:.85rem}
 .flow b{display:block;color:var(--hema)}
 </style>
+<style>
+.deep{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--hema);border-radius:8px;padding:14px 18px;margin:16px 0}
+.deep>h4{margin:0 0 8px;font-family:var(--sans);color:var(--hema)}
+.deep h5{font-family:var(--sans);font-size:.95rem;margin:12px 0 4px;color:var(--ink)}
+.deep p,.deep li{font-size:.97rem}
+.deep ul{margin:4px 0 8px 18px;padding:0}
+.formula{font-family:Consolas,monospace;background:var(--glass);border-radius:6px;padding:6px 10px;display:inline-block;margin:4px 0;font-size:.9rem}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.gloss div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.93rem}
+.gloss b{display:block;font-family:var(--sans);color:var(--hema)}
+</style>
 </head>
 <body>
 <div class="frame">
 <nav class="rail" aria-label="Sections">
   <div class="brand">El projet kamel<span>Team WDBC · ANN &amp; Ensembles · 00 → 13</span></div>
-  <ol><li><a href="#intro"><span class="n">·</span>El 7keya kemla</a></li><li><a href="#nb00"><span class="n">00</span>EDA</a></li><li><a href="#nb01"><span class="n">01</span>Reproduction mta3 el paper</a></li><li><a href="#proto"><span class="n">src</span>El protocol el mouchtarak</a></li><li><a href="#p1"><span class="n">02.1–07.1</span>Part 1: 6 tuning methods</a></li><li><a href="#p2"><span class="n">02.2–07.2</span>Part 2: 6 ensembles</a></li><li><a href="#nb08"><span class="n">08</span>Comparison</a></li><li><a href="#nb09"><span class="n">09.x</span>Robustness + XAI (kol wa7ed)</a></li><li><a href="#nb10"><span class="n">10</span>Comparison robustness + XAI</a></li><li><a href="#nb11"><span class="n">11</span>Contribution: SafeStack</a></li><li><a href="#nb12"><span class="n">12</span>RL architecture search</a></li><li><a href="#nb13"><span class="n">13</span>El rapport PDF</a></li><li><a href="#qa"><span class="n">?</span>As2la mta3 el soutenance</a></li></ol>
+  <ol><li><a href="#intro"><span class="n">·</span>El 7keya kemla</a></li><li><a href="#nb00"><span class="n">00</span>EDA</a></li><li><a href="#nb01"><span class="n">01</span>Reproduction mta3 el paper</a></li><li><a href="#proto"><span class="n">src</span>El protocol el mouchtarak</a></li><li><a href="#p1"><span class="n">02.1–07.1</span>Part 1: 6 tuning methods</a></li><li><a href="#p2"><span class="n">02.2–07.2</span>Part 2: 6 ensembles</a></li><li><a href="#nb08"><span class="n">08</span>Comparison</a></li><li><a href="#nb081"><span class="n">08.1</span>RF, Bagging, AdaBoost + dropout</a></li><li><a href="#nb09"><span class="n">09.x</span>Robustness + XAI (kol wa7ed)</a></li><li><a href="#nb10"><span class="n">10</span>Comparison robustness + XAI</a></li><li><a href="#nb12"><span class="n">12</span>RL architecture search</a></li><li><a href="#nb13"><span class="n">13</span>El rapport PDF</a></li><li><a href="#gloss"><span class="n">A–Z</span>Glossaire mots clés</a></li><li><a href="#qa"><span class="n">?</span>As2la mta3 el soutenance</a></li></ol>
 </nav>
 <main>
 
@@ -244,7 +255,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <h1>El projet mte3na, men el data lel rapport, bel derja</h1>
     <p class="sub">El page hedhi tfasser <b>el khedma mta3 el team el kol</b>: men el <b>EDA</b> (00) lin el <b>rapport</b> (13). El klem bel derja, el <b>mots clés</b> b'l anglais kima fel rapport w fel soutenance.</p>
     <div class="answer"><p class="q">El jaweb el kbir fi 4 jomal</p>
-      <p>1) El <b>methode mta3 tuning</b> ma tbadelch el ANN: el 7 ANN kif kif (~96%). 2) El <b>ensembles el mtnaw3in</b> (Stacking) homa elli yzidou (97.5%) w homa el a9wa ki el data tkoun khayba. 3) <b>Boosting</b> yaTa7 barcha ki el <b>labels</b> ghalTin. 4) El <b>contribution</b> mte3na (SafeStack + F2 threshold) ta3Ti a7sen <b>sensitivity</b> fel projet: 97.6%, ya3ni a9al <b>missed cancers</b>.</p></div>
+      <p>1) El <b>methode mta3 tuning</b> ma tbadelch el ANN: el 7 ANN kif kif (~96%). 2) <b>Stacking</b> 3andha a3la accuracy (97.5%), ama <b>Logistic Regression</b> bla tuning ta3Ti 97.3%: el far9 mouch significatif. 3) <b>Boosting</b> yaTa7 barcha ki el <b>labels</b> ghalTin. 4) El kol y3tamdou 3la <b>concave points, size, texture</b>, w 5 cancers el 12 model kollhom fawtouhom.</p></div>
   </div>
   <div class="panel">
     <h4 style="margin-top:0">Chkoun 3mal chnowa</h4>
@@ -268,6 +279,23 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="panel"><h4 style="margin-top:0">El classes mfar9in</h4><p>A7sen features (<b>worst concave points</b>, worst perimeter, mean concave points) yfar9ou b ~1.6 sd. El data <b>sahla</b>: el models el kol bech ykounou 9rab ba3dhhom.</p></div>
     <div class="panel"><h4 style="margin-top:0">El metric el mohemma</h4><p><b>Missed cancer</b> (false negative) akhtar barcha men false alarm. Donc dima n7otou <b>sensitivity</b> m3a el accuracy.</p></div>
   </div>
+<div class="deep"><h4>Fahhemni akther: 3lech el EDA mohem, w chnowa el features</h4>
+<h5>Men win jeyin el 30 features?</h5>
+<p>El tabib ya3mel <b>fine-needle aspirate (FNA)</b>: ybrra sghira yejbed biha chwaya cellules mel boule. Ytsawrou ta7t el microscope, w <b>logiciel</b> yrasem el contour mta3 kol <b>noyau</b> (nucleus). Mel contour y7seb 10 9yesat:</p>
+<ul>
+<li><b>radius, perimeter, area</b>: el 7ajm mta3 el noyau. El cellules el cancereuses ghaleban akbar.</li>
+<li><b>texture</b>: el ikhtilef fel lawn (gray levels) dakhel el noyau.</li>
+<li><b>smoothness</b>: el contour mlis wala fih tkasser sghar.</li>
+<li><b>compactness</b> (perimeter² / area − 1): el chakl 9rib mel dayra wala la.</li>
+<li><b>concavity, concave points</b>: 9addech fama "dkhoul" fel contour, w 3adadhom. El cancer y3mel contours mkassrin, donc <b>concave points</b> houwa a9wa feature fel projet el kol.</li>
+<li><b>symmetry, fractal dimension</b>: el tanasoq w el "complexity" mta3 el contour.</li>
+</ul>
+<p>W l kol 9yes 3 valeurs: <b>mean</b> (moyenne 3al el noyaux), <b>standard error</b> (9addech ykhtalfou) w <b>worst</b> (moyenne mta3 el 3 akbar valeurs). Donc 10 × 3 = 30.</p>
+<h5>3lech el redundancy tkhallina na3mlou attention?</h5>
+<p>Radius, perimeter w area mrabtin b formule (perimeter ≈ 2πr, area ≈ πr²). Ya3ni el model ynajjem ya5ou ay wa7da menhom w y3ti nafs el natija. Fel <b>XAI</b>, hedha y3awed el importance <b>tet9assem</b> binathom b tari9a 3achwa2iya. Hedha 3lech fel 09/10 3malna <b>grouped importance</b>.</p>
+<h5>3lech el imbalance (37% malignant) mohem?</h5>
+<p>Model ygoul "kol 7ad benign" yjib 62.7% accuracy w houwa ma ya3mel chay. Donc accuracy wa7dha <b>tkadheb</b>. Hedha 3lech dima n7ottou <b>sensitivity</b> (9addech men cancer l9ina), <b>specificity</b> (9addech men benign 9olna 3lih benign), <b>F1</b> w <b>PR-AUC</b>. W kol split <b>stratified</b>: kol fold fih nafs el nesba 37%.</p>
+</div>
 </section>
 
 <section id="nb01">
@@ -280,6 +308,30 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <tr><td>10-fold CV accuracy</td><td>98.7%</td><td>96.3% ± 2.7</td></tr>
   </tbody></table>
   <div class="answer"><p class="q">Chnowa fhemna?</p><p>El details el na9sin (learning rate, normalisation…) 3abbinehom b <b>MATLAB defaults</b>. <b>Taguchi</b> (440 trainings): 70/15/15 howa el a7sen, ama 3adad el <b>neurons</b> ma ybadel chay (0.02 dB bin 10 w 20). Ya3ni "15" mouch ikhtiyar mohem, w <b>98.8%</b> split mzyen bark.</p></div>
+<div class="deep"><h4>Fahhemni akther: kifech ye5dem el ANN w Taguchi</h4>
+<h5>El ANN (Artificial Neural Network) bel 9a3da</h5>
+<p>Kol <b>neuron</b> ya5ou el 30 features, yedhrob kol wa7da f <b>weight</b>, yjma3hom, yzid <b>bias</b>, w y3addi el natija 3la <b>activation function</b> (sigmoid / tanh / ReLU) bech tkoun non-linear:</p>
+<span class="formula">h = tanh(W·x + b)</span>
+<p>El paper 3andou 15 neuron f <b>hidden layer</b> wa7da, w ba3d <b>softmax</b> 3la 2 outputs (P(benign), P(malignant)).</p>
+<h5>Kifech yet3allem?</h5>
+<ul>
+<li><b>Loss</b>: cross-entropy. Kol ma el model ygoul probabilité 9rib mel label el s7i7, kol ma el loss sghir.</li>
+<li><b>Backpropagation</b>: n7sbou el <b>gradient</b> mta3 el loss b nesba l kol weight (chain rule).</li>
+<li><b>Optimisation</b>: el paper (MATLAB) yesta3mel <b>scaled conjugate gradient (trainscg)</b>, el ANN mte3na fel Part 1 yesta3mel <b>Adam</b>. El zouz ybaddlou el weights fi direction elli tna9es el loss.</li>
+<li><b>Early stopping</b>: na5dhou 15% mel training ka <b>validation</b>. Ki el validation loss tw9ef ma t7assench 6 marrat (<b>max_fail</b>), nwa9fou w nraj3ou a7sen weights. Hedha ymna3 el <b>overfitting</b> (el model y7fadh el training bla ma yefhem).</li>
+</ul>
+<h5>Taguchi: chnowa w kifech?</h5>
+<p>Methode men el <b>quality engineering</b>: 3ou4 ma tjarreb kol el combinaisons, testa3mel <b>orthogonal arrays</b> (L21, L4) bech tjarreb niveaux mta3 kol facteur b 3adad sghir mel experiences. Ba3d t7seb <b>signal-to-noise ratio</b> "larger-the-better":</p>
+<span class="formula">S/N = −10 · log10( mean( 1 / accuracy² ) )</span>
+<p>S/N ykafe2 el config elli <b>a3la</b> w <b>stable</b> (accuracy ma tetbaddelch barcha bin el runs). 7na jarrabna <b>kol</b> el cellules (440 training) 3ou4 orthogonal array, bech nchoufou el effet bedhabt: el partition 70/15/15 a7sen, ama el neurons <b>ma ybadlou chay</b> (0.02 dB).</p>
+<h5>3lech ma l9inech 98.8%? (el jaweb lel prof)</h5>
+<ul>
+<li>El paper ma 9alech el learning rate, el normalisation, el initialisation: 3abbinehom b MATLAB defaults (<code>src/patternnet.py</code>).</li>
+<li>Test set fih 170 patient: ghalTa wa7da = 0.6 point, w el 30 runs mte3na bin 93.5% w 99.4%. Donc <b>98.8% momken f split mzyen</b>, ama el moyenne el 7a9i9iya ~96.7%.</li>
+<li>Barcha valeurs fel Table 3 mta3 el paper <b>impossible</b> b 170 test samples (test mta3 coherence fel notebook): el protocol mouch wadh7.</li>
+<li>El paper 3akes "sensitivity" w "specificity".</li>
+</ul>
+</div>
 </section>
 
 <section id="proto">
@@ -292,6 +344,28 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div><b>Statistics</b>Friedman + Wilcoxon (paired) + Holm</div>
   </div>
   <p>El code el mouchtarak fi <code>src/</code>: <code>config.py</code> (seeds, CV), <code>data.py</code>, <code>evaluation.py</code> (cv_evaluate, test_evaluate, save_results), <code>tuning.py</code> (make_ann, ANN_SPACE, budget 48), <code>robustness.py</code>, <code>xai.py</code>. Kol notebook y3ayyet lhom: ma7adech y3awed yekteb el protocol.</p>
+<div class="deep"><h4>Fahhemni akther: el protocol: 3lech kol detail mohem</h4>
+<h5>Data leakage: chnowa w kifech 7amina rou7na</h5>
+<p><b>Leakage</b> = ma3louma mel validation/test tod5ol fel training bla ma t7es. Mithel: ta3mel scaling (min/max) 3al data el kol 9bal el split: el model "ychouf" chwaya mel test. El natija tkoun a7sen mel 7a9i9a.</p>
+<ul>
+<li>El <b>scaler</b> w el <b>imputer</b> dima <b>dakhel el Pipeline</b>: yet3allmou ken mel training fold.</li>
+<li>El <b>test set</b> (86) yet7al marra wa7da fel e5er, ba3d ma kol chay yetkhtar.</li>
+<li>El <b>tuning</b> (TUNE_CV, 5 folds) 3al el dev set bark.</li>
+</ul>
+<h5>3lech 30 folds (RepeatedStratifiedKFold 10 × 3)?</h5>
+<p>Split wa7ed y3ti natija <b>bel zhar</b>. 10 folds: kol patient yod5ol validation marra. Na3mlouha 3 marrat b shuffles mokhtalfin → 30 score l kol model. W el 30 folds <b>nafshom l kol el models</b> (seed 42): donc nnajjmou n9arnou <b>fold b fold</b> (paired). Hedha y5alli el tests a9wa barcha.</p>
+<h5>El statistical tests b'l sahel</h5>
+<ul>
+<li><b>Friedman</b>: f kol fold, nratbou el models (1 = a7sen). Ken el models kif kif, el ranks el moyenin ykounou 9rab. Ken p &lt; 0.05: fama wa7ed 3al el a9al ykhtalef.</li>
+<li><b>Wilcoxon signed-rank</b>: l zouz models, n7sbou el far9 f kol fold, nratbou el far9at b 9imethom, w nchoufou ken el positifs akther mel negatifs b barcha. Ma yest7a9ech distribution normale.</li>
+<li><b>Holm</b>: ki ta3mel 20 test b seuil 5%, ta9ra test wa7ed "significatif" bel zhar. Holm yratteb el p-values w yedhrob el sghira f 3adad el tests (m, m−1, …): y7ami men el <b>false positives</b>.</li>
+</ul>
+<h5>Metrics: kol wa7da 3lech</h5>
+<ul>
+<li><b>Accuracy</b>: nesba el s7i7. <b>Sensitivity (recall)</b> = TP / (TP + FN): 9addech men cancer l9ina. <b>Specificity</b> = TN / (TN + FP). <b>Precision</b> = TP / (TP + FP).</li>
+<li><b>F1</b>: moyenne harmonique precision/recall. <b>ROC-AUC</b>: el model yratteb el malignant fou9 el benign (indépendant mel threshold). <b>PR-AUC</b>: ahamm ki el classe positive a9al.</li>
+</ul>
+</div>
 </section>
 
 <section id="p1">
@@ -303,11 +377,29 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <tr><td><b>Bayesian GP</b></td><td>Melek</td><td>Gaussian Process y9ader el score w yo5tar el point el wa3ed</td><td>95.80%</td></tr>
     <tr><td><b>Optuna TPE</b></td><td>Habouba</td><td>Tree-structured Parzen Estimator: ymodeli el configs el mzyena vs el khaybin</td><td>96.28%</td></tr>
     <tr><td><b>Hyperband</b></td><td>Imen</td><td>yo9ef el trials el khaybin bekri (3la folds a9al)</td><td>96.21%</td></tr>
-    <tr><td><b>Genetic NSGA-II</b></td><td>Ahd</td><td>population, crossover, mutation; multi-objective (F1 vs size)</td><td>95.45%</td></tr>
+    <tr><td><b>Genetic NSGA-II</b></td><td>Ahd</td><td>population, crossover, mutation; houni objective wa7ed (F1)</td><td>95.45%</td></tr>
   </tbody></table>
   <div class="chart"><div class="title">9addech min training ya7taj bech yousel 99% mel best mte3ou</div><div class="hint">A9al = a5af. RL (notebook 12) zedneh lel comparison.</div>
   <div class="bars"><div class="row"><span class="lab">Random Search</span><span class="track"><span class="fill" style="width:16.0%;background:var(--hema)"></span></span><span class="val">4</span></div><div class="row"><span class="lab">Bayesian GP</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Optuna TPE</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Genetic NSGA-II</span><span class="track"><span class="fill" style="width:36.0%;background:var(--hema)"></span></span><span class="val">9</span></div><div class="row"><span class="lab">Grid Search</span><span class="track"><span class="fill" style="width:80.0%;background:var(--hema)"></span></span><span class="val">20</span></div><div class="row"><span class="lab">Hyperband</span><span class="track"><span class="fill" style="width:88.0%;background:var(--hema)"></span></span><span class="val">22</span></div><div class="row mine"><span class="lab">RL REINFORCE ★</span><span class="track"><span class="fill" style="width:96.0%;background:var(--eosin)"></span></span><span class="val">24</span></div></div></div>
-  <div class="answer"><p class="q">El natija</p><p><b>Friedman p = 0.13</b>: el 7 ANN (m3a Taguchi) <b>kif kif</b>. El far9 ken fel <b>efficiency</b>: GP, TPE w NSGA-II yal9aw config mzyena fi ~9 trainings. W fama <b>optimism</b>: elli yfattach barcha 3al nafs el 5 folds yo5rjou score tuning a3la men el CV (GP: +0.022).</p></div>
+  <div class="answer"><p class="q">El natija</p><p><b>Friedman p = 0.13</b>: el 7 ANN (m3a Taguchi) <b>kif kif</b>. El far9 ken fel <b>efficiency</b>: Random Search el asra3 (4 trainings), GP/TPE/NSGA-II 9, Grid 20. <b>Attention:</b> el 9 hedhouma fel start-up el <b>random</b> (nafs el seed), donc mouch preuve elli el model yserra3. W fama <b>optimism</b>: elli yfattach barcha 3al nafs el 5 folds yo5rjou score tuning a3la men el CV (GP: +0.022).</p></div>
+<div class="deep"><h4>Fahhemni akther: kifech te5dem kol methode mta3 tuning</h4>
+<h5>Grid Search (Sadek)</h5>
+<p>Ta3ti liste valeurs l kol hyperparameter, w hiya tjarreb <b>kol</b> el combinaisons (4 architectures × 3 activations × 2 alpha × 2 lr = 48). Avantage: sahla, exhaustive 3al el grid. Defaut: tdhayya3 trainings 3la regions khayba, w ma tjarreb chay bin el valeurs.</p>
+<h5>Random Search (Merhbene)</h5>
+<p>Tekhtar configs <b>random</b> fel space (continu). Bergstra &amp; Bengio (2012) warrew elli ki chwaya hyperparameters homa elli yhemmou, random tjarreb valeurs akther 3la kol wa7ed mennhom. Hedha 3lech wsel l 99% mel best fi <b>4 trials</b> bark.</p>
+<h5>Bayesian optimisation b Gaussian Process (Melek)</h5>
+<p>Tebni <b>modèle probabiliste</b> (GP) lel fonction "config → F1" mel trials elli fatou. El GP y3ti <b>prediction</b> w <b>incertitude</b>. Fonction <b>acquisition</b> (ex. Expected Improvement) tekhtar el config elli fiha a7sen compromis bin <b>exploitation</b> (9rib mel mzyen) w <b>exploration</b> (blasa ma3rafnehech).</p>
+<h5>Optuna TPE (Habouba)</h5>
+<p><b>Tree-structured Parzen Estimator</b>: y9assem el trials l "mzyenin" (top ~25%) w "khaybin", w yebni distribution l kol groupe. Ba3d yekhtar el config elli el ratio P(mzyen)/P(khayeb) mte3ha a3la. Fast w yekhdem mzyen m3a categorical params.</p>
+<h5>Hyperband (Imen)</h5>
+<p>Ybda barcha configs b <b>budget sghir</b> (folds a9al), w kol round y9os el nos el khayeb w y3ti budget akther lel ba9yin (<b>successive halving</b>). Y9os el trials el khaybin <b>bekri</b> (pruned).</p>
+<h5>Genetic NSGA-II (Ahd)</h5>
+<p><b>Population</b> mta3 configs, ba3d <b>selection</b>, <b>crossover</b> (n5altou zouz configs) w <b>mutation</b> (tbaddil sghir). NSGA-II ma3moula l <b>barcha objectives</b>, ama houni esta3malnaha b objective wa7ed: F1.</p>
+<h5>3lech el kol wslou l nafs el ANN?</h5>
+<p>WDBC sahla w 9rib linear: kol ANN "ma39oul" ywsel ~96%. El far9 bin el methodes <b>a9al</b> mel variance bin el folds (±2 points). Donc Friedman ma yal9a 7atta far9. El far9 el wa7ed: <b>9addech men training</b> bech twsel.</p>
+<h5>Optimism: fekra mohemma lel soutenance</h5>
+<p>Ki tfattach barcha 3la nafs el 5 folds, tal9a config mzyena <b>3la el 5 folds hedhom</b> b chwaya zhar. Ba3d 3al 30 folds jdod el score yahbet. GP: tuning F1 0.963 → CV 0.941 (optimism 0.022). Grid: 0.950 → 0.948 (0.001). El 7al el s7i7: <b>nested CV</b> (cost kbir).</p>
+</div>
 </section>
 
 <section id="p2">
@@ -321,15 +413,71 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <tr><td><b>Stacking</b></td><td>Ahd</td><td>stacking</td><td>ANN + SVM + LR + Extra Trees, meta-learner logistic</td><td><b>97.52%</b></td><td>8.04</td></tr>
   </tbody></table>
   <div class="answer"><p class="q">El natija</p><p><b>Friedman p = 0.004</b>: el ensembles mouch kif kif, w <b>Stacking</b> el loul. Ama 7atta far9 pairwise ma y3addi <b>Holm</b>, w 7atta boosting wa7do ma ghleb el ANN. <b>LightGBM</b> 96.8% b cost 9rib sfer; Stacking yzid ~1.2 point b ~80 marra el wa9t.</p></div>
+<div class="deep"><h4>Fahhemni akther: kifech ye5dmou el ensembles</h4>
+<h5>El fekra el kbira</h5>
+<p>Barcha models "mouch mzyenin barcha" (<b>weak learners</b>, ghaleban arbres) yetjam3ou bech y3amlou model a9wa. Zouz tri9at:</p>
+<ul>
+<li><b>Bagging</b> (parallel): kol arbre yet3allem 3la <b>bootstrap sample</b> (tirage avec remise) w nakhdhou <b>moyenne/vote</b>. Ynaa9es el <b>variance</b>. Extra Trees: zeda el seuils mta3 el splits <b>random</b> → arbres mtnaw3in akther.</li>
+<li><b>Boosting</b> (sequentiel): kol arbre jdid yet3allem 3al <b>ghalTat</b> el 9dim (gradient mta3 el loss). Ynaa9es el <b>bias</b>, ama ynajjem yet3allem el <b>noise</b>.</li>
+</ul>
+<h5>El far9 bin el boosters</h5>
+<ul>
+<li><b>XGBoost</b> (Sadek): gradient boosting b <b>regularisation</b> L1/L2 fel objective w second-order gradient. Robust w classique.</li>
+<li><b>LightGBM</b> (Merhbene): <b>histograms</b> + croissance <b>leaf-wise</b> (y9assem el feuille elli tna9es el loss akther): fast barcha, ama 7assas l <code>min_child_samples</code> (7a9i9a ki el data 9lila: 09.03).</li>
+<li><b>CatBoost</b> (Melek): <b>ordered boosting</b> (yna9es el target leakage) w <b>arbres symmetric</b> (nafs el split f kol niveau).</li>
+<li><b>HistGradientBoosting</b> (Habouba): version sklearn b histograms, ya9bel <b>NaN natively</b> (yet3allem win yab3ath el valeurs el na9sa).</li>
+</ul>
+<h5>Stacking (Ahd)</h5>
+<p>Base models <b>mtnaw3in</b> (ANN, SVM, LR, Extra Trees) y3atiw probabilités <b>out-of-fold</b>, w <b>meta-learner</b> (Logistic Regression) yet3allem kifech ywazen binathom. Ki el models yghaltou fi blays mokhtalfa, el meta-learner yesla7 ba3dhom b ba3dhom. Hedha 3lech Stacking el a7sen.</p>
+<h5>Optuna TPE l kol el ensembles: 3lech?</h5>
+<p>Bech el comparaison <b>3adla</b>: nafs el optimizer, nafs el budget (50 trials), nafs el score (F1, 5 folds). El far9 yji mel <b>model</b> mouch mel tuning.</p>
+</div>
 </section>
 
 <section id="nb08">
   <div class="chapter-head"><span class="nb">08</span><h2>Comparison: el leaderboard 3al 30 folds</h2></div>
-  <p class="lede"><code>08_Compare_All</code> ma y3allem 7atta model: y9ra <code>results/*_folds.csv</code> w ya3mel el <b>leaderboard</b> w el <b>tests</b>. Zedna houni SafeStack (11) w RL (12).</p>
+  <p class="lede"><code>08_Compare_All</code> ma y3allem 7atta model: y9ra <code>results/*_folds.csv</code> w ya3mel el <b>leaderboard</b> w el <b>tests</b>. Zedna houni RL (12).</p>
   <div class="cols">
-    <div class="chart"><div class="title">CV accuracy (%)</div><div class="hint">Bleu = ANN, orange = boosting/bagging, rose = Stacking, bleu-vert = contribution.</div><div class="bars"><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:90.0%;background:var(--eosin)"></span></span><span class="val">97.52%</span></div><div class="row"><span class="lab">SafeStack + F2 (contribution)</span><span class="track"><span class="fill" style="width:75.0%;background:var(--ours)"></span></span><span class="val">97.10%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:53.2%;background:var(--amber)"></span></span><span class="val">96.49%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:43.2%;background:var(--hema)"></span></span><span class="val">96.21%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:40.7%;background:var(--amber)"></span></span><span class="val">96.14%</span></div><div class="row"><span class="lab">ANN · RL REINFORCE</span><span class="track"><span class="fill" style="width:38.6%;background:var(--hema)"></span></span><span class="val">96.08%</span></div><div class="row"><span class="lab">ANN · Taguchi (paper)</span><span class="track"><span class="fill" style="width:35.7%;background:var(--hema)"></span></span><span class="val">96.00%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">95.86%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:28.6%;background:var(--hema)"></span></span><span class="val">95.80%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:18.6%;background:var(--hema)"></span></span><span class="val">95.52%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:16.1%;background:var(--hema)"></span></span><span class="val">95.45%</span></div></div></div>
-    <div class="chart"><div class="title">CV sensitivity (%): a9al missed cancers</div><div class="hint">Houni el contribution mte3na el loula.</div><div class="bars"><div class="row"><span class="lab">SafeStack + F2 (contribution)</span><span class="track"><span class="fill" style="width:94.1%;background:var(--ours)"></span></span><span class="val">97.59%</span></div><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:65.1%;background:var(--eosin)"></span></span><span class="val">95.56%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:59.9%;background:var(--amber)"></span></span><span class="val">95.19%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:49.1%;background:var(--amber)"></span></span><span class="val">94.44%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:41.3%;background:var(--amber)"></span></span><span class="val">93.89%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:33.3%;background:var(--amber)"></span></span><span class="val">93.33%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">93.15%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:25.4%;background:var(--hema)"></span></span><span class="val">92.78%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:22.7%;background:var(--hema)"></span></span><span class="val">92.59%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:17.4%;background:var(--hema)"></span></span><span class="val">92.22%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:14.9%;background:var(--hema)"></span></span><span class="val">92.04%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:9.6%;background:var(--hema)"></span></span><span class="val">91.67%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:6.9%;background:var(--hema)"></span></span><span class="val">91.48%</span></div></div></div>
+    <div class="chart"><div class="title">CV accuracy (%)</div><div class="hint">Bleu = ANN, orange = boosting/bagging, rose = Stacking.</div><div class="bars"><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:90.0%;background:var(--eosin)"></span></span><span class="val">97.52%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:65.4%;background:var(--amber)"></span></span><span class="val">96.83%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:53.2%;background:var(--amber)"></span></span><span class="val">96.49%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:45.7%;background:var(--hema)"></span></span><span class="val">96.28%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:43.2%;background:var(--hema)"></span></span><span class="val">96.21%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:40.7%;background:var(--amber)"></span></span><span class="val">96.14%</span></div><div class="row"><span class="lab">ANN · RL REINFORCE</span><span class="track"><span class="fill" style="width:38.6%;background:var(--hema)"></span></span><span class="val">96.08%</span></div><div class="row"><span class="lab">ANN · Taguchi (paper)</span><span class="track"><span class="fill" style="width:35.7%;background:var(--hema)"></span></span><span class="val">96.00%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">95.86%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:28.6%;background:var(--hema)"></span></span><span class="val">95.80%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:18.6%;background:var(--hema)"></span></span><span class="val">95.52%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:16.1%;background:var(--hema)"></span></span><span class="val">95.45%</span></div></div></div>
+    <div class="chart"><div class="title">CV sensitivity (%): a9al missed cancers</div><div class="hint">Stacking el loula.</div><div class="bars"><div class="row"><span class="lab">Stacking</span><span class="track"><span class="fill" style="width:65.1%;background:var(--eosin)"></span></span><span class="val">95.56%</span></div><div class="row"><span class="lab">Extra Trees</span><span class="track"><span class="fill" style="width:59.9%;background:var(--amber)"></span></span><span class="val">95.19%</span></div><div class="row"><span class="lab">LightGBM</span><span class="track"><span class="fill" style="width:49.1%;background:var(--amber)"></span></span><span class="val">94.44%</span></div><div class="row"><span class="lab">CatBoost</span><span class="track"><span class="fill" style="width:41.3%;background:var(--amber)"></span></span><span class="val">93.89%</span></div><div class="row"><span class="lab">XGBoost</span><span class="track"><span class="fill" style="width:33.3%;background:var(--amber)"></span></span><span class="val">93.33%</span></div><div class="row"><span class="lab">HistGB</span><span class="track"><span class="fill" style="width:30.7%;background:var(--amber)"></span></span><span class="val">93.15%</span></div><div class="row"><span class="lab">ANN · Grid Search</span><span class="track"><span class="fill" style="width:25.4%;background:var(--hema)"></span></span><span class="val">92.78%</span></div><div class="row"><span class="lab">ANN · Hyperband</span><span class="track"><span class="fill" style="width:22.7%;background:var(--hema)"></span></span><span class="val">92.59%</span></div><div class="row"><span class="lab">ANN · Optuna TPE</span><span class="track"><span class="fill" style="width:17.4%;background:var(--hema)"></span></span><span class="val">92.22%</span></div><div class="row"><span class="lab">ANN · Random Search</span><span class="track"><span class="fill" style="width:14.9%;background:var(--hema)"></span></span><span class="val">92.04%</span></div><div class="row"><span class="lab">ANN · Genetic NSGA-II</span><span class="track"><span class="fill" style="width:9.6%;background:var(--hema)"></span></span><span class="val">91.67%</span></div><div class="row"><span class="lab">ANN · Bayesian GP</span><span class="track"><span class="fill" style="width:6.9%;background:var(--hema)"></span></span><span class="val">91.48%</span></div></div></div>
   </div>
+<div class="deep"><h4>Fahhemni akther: kifech na9raw el leaderboard</h4>
+<ul>
+<li><b>El far9at sghar</b> (95.5 → 97.5%), w el std bin el folds ~2 points. Donc far9 0.3 point <b>ma ya3ni chay</b> statistiquement.</li>
+<li><b>Friedman Part 1 p = 0.13</b>: ma fama 7atta preuve elli methode tuning a7sen. <b>Part 2 p = 0.004</b>: el ensembles ykhtalfou, Stacking 3andha a7sen mean rank (a7sen wala ex aequo fi 18 men 30 folds).</li>
+<li>Ba3d <b>Holm</b>, 7atta pair ma y9a significatif (el a9rab Stacking vs Extra Trees, p = 0.056). Hedha normal: m3a 28 test, Holm y9allel barcha.</li>
+<li><b>Sensitivity</b> ahamm men accuracy f diagnostic: Stacking 95.6% w Extra Trees 95.2% homa elli yfawtou a9al cancers.</li>
+<li><b>El sou2el el mohem:</b> fel 08.1 zedna <b>Logistic Regression</b> bla tuning: 97.31%, p Holm = 1.0 vs Stacking. Ya3ni el data 9rib linear, w model sahel ykaffi.</li>
+<li><b>Cost</b>: LightGBM 0.01 s fit, Stacking 8 s. Ken el far9 f performance sghir, el model el a5af ynajjem ykoun a7sen ikhtiyar.</li>
+</ul>
+</div>
+</section>
+
+<section id="nb081">
+  <div class="chapter-head"><span class="nb">08.1</span><h2>Complements: RF, Bagging, AdaBoost w el architecture mta3 el ANN</h2></div>
+  <p class="lede">El prof talab zeda <b>Random Forest</b>, <b>Bagging</b>, <b>AdaBoost</b>, w dirasa mta3 <b>depth</b>, <b>Dropout</b>, <b>weight decay</b>, <b>optimizer</b> w <b>activation</b>. sklearn ma fihech dropout, donc 3malna <b>MLP b PyTorch</b> mlabbsa ka estimator sklearn: nafs el Pipeline, nafs el 30 folds, nafs el tests.</p>
+  <table class="data"><thead><tr><th>Model</th><th>CV accuracy</th><th>vs ANN 02.1</th><th>vs Stacking</th></tr></thead><tbody>
+    <tr><td><b>AdaBoost</b></td><td>96.83%</td><td>+0.54 (p Holm 1.0)</td><td>−0.69 (1.0)</td></tr>
+    <tr><td><b>Random Forest</b></td><td>95.31%</td><td>−0.97 (1.0)</td><td><b>−2.21 (0.010)</b></td></tr>
+    <tr><td><b>Bagging</b></td><td>95.31%</td><td>−0.97 (1.0)</td><td><b>−2.21 (0.010)</b></td></tr>
+    <tr><td>PyTorch ANN, 1 layer</td><td>96.49%</td><td>+0.20 (1.0)</td><td>−1.03 (1.0)</td></tr>
+  </tbody></table>
+  <div class="cols">
+    <div class="panel"><h4 style="margin-top:0">Depth</h4><p>1 → 4 hidden layers: 96.0 → 96.6%, <b>Friedman p = 0.155</b>. Layer wa7da tkaffi: el data 9rib linear.</p></div>
+    <div class="panel"><h4 style="margin-top:0">Dropout / weight decay</h4><p>Ynaa9sou el <b>overfitting gap</b> (train − validation): 1.34 → 0.89 (dropout 0.2), → 0.62 (wd 1e-2), ama el accuracy ma tzidech. Dropout 0.5 barcha: −2.2 sensitivity.</p></div>
+    <div class="panel"><h4 style="margin-top:0">Optimizer / activation</h4><p>Adam wala SGD, ReLU wala tanh wala sigmoid: el kol 96.5–96.8%. <b>Early stopping</b> deja y7ami mel overfitting.</p></div>
+  </div>
+  <div class="answer"><p class="q">3lech RF w Bagging a9al?</p><p>Bagging ynaa9es el <b>variance</b> bark. Fel WDBC el ghalTat jeyin men cancers <b>borderline</b> (<b>bias</b>), mouch men arbres instables. <b>Boosting</b> (AdaBoost) yrakkez 3al cases es-s3iba, donc a7sen.</p></div>
+<div class="deep"><h4>Fahhemni akther: depth, dropout, weight decay: chnowa kol wa7ed</h4>
+<ul>
+<li><b>Depth</b>: akther hidden layers = el model ynajjem yet3allem 3ala9at a3qed. Ama data sghira w 9riba linear → layer wa7da tkaffi, w el layers el zeydin ma y3tiw chay.</li>
+<li><b>Dropout</b>: fel training, kol neuron yet9tal (=0) b probabilité p f kol batch. El network ma ynajjemch yet3amed 3la neuron wa7ed → <b>regularisation</b>. Fel prediction kol el neurons ye5dmou.</li>
+<li><b>Weight decay (L2)</b>: nzidou λ·||W||² lel loss → weights sghar → frontière smooth. F sklearn esmou <code>alpha</code>.</li>
+<li><b>Overfitting gap</b> = train accuracy − validation accuracy. Kol ma kbir, el model y7fadh. Houni ~1 point bark, 5ater <b>early stopping</b> deja regularise.</li>
+<li><b>Adam vs SGD</b>: Adam ybaddel el learning rate l kol weight (momentum + scaling). Fel data hedhi el zouz kif kif.</li>
+<li><b>3lech PyTorch?</b> <code>MLPClassifier</code> mta3 sklearn ma fihech dropout. 3malna class sghira b PyTorch fiha <code>fit</code> / <code>predict_proba</code> bech tod5ol f nafs el Pipeline w el 30 folds.</li>
+</ul>
+</div>
 </section>
 
 <section id="nb09">
@@ -350,6 +498,24 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <tr><td>09.07</td><td>Ahd</td><td>Stacking a7sen model fi kol condition</td></tr>
   </tbody></table>
   <p>W fel <b>XAI</b>, kol wa7ed 3mal: <b>SHAP</b> (permutation explainer), <b>permutation importance</b> (ROC-AUC), <b>LIME</b> 3al el missed cancers, w <b>group importance</b> (mean + error + worst mta3 nafs el 9yes m3a ba3dhom).</p>
+<div class="deep"><h4>Fahhemni akther: kifech na3mlou el dhrar, w el XAI methods</h4>
+<h5>El 4 anwe3 dhrar, b detail</h5>
+<ul>
+<li><b>Feature noise</b>: nzidou Gaussian noise 3al el validation features, σ = 10/20/30% mel std mta3 kol feature. Ysimuli ghalTa fel 9yes.</li>
+<li><b>Missing values</b>: n7ou 10/20/30% mel valeurs fel validation, w el <b>SimpleImputer(median)</b> (dakhel el Pipeline, median mel training) y3abbihom.</li>
+<li><b>Train size</b>: n3allmou b 75/50/25% mel training fold bark (stratified), w nvalidiw 3la nafs el validation.</li>
+<li><b>Label noise</b>: na9lbou 5/10/20% mel labels mta3 el <b>training</b> (benign ↔ malignant). El validation tab9a s7i7a.</li>
+</ul>
+<p>El random generator <code>_rng(fold, experience, niveau)</code> = <b>nafs el dhrar</b> l kol model. Donc el far9 bin zouz models yji mel model, mouch mel 7adh.</p>
+<h5>SHAP</h5>
+<p>Men <b>game theory</b> (Shapley values): el prediction = "gain" mta3 la3ba, w el features = "la3ba". SHAP yfar9 el gain 3al el features b tari9a 3adla: kol feature ta5ou contribution-ha el moyenne 3la kol el ordres possibles. Positif = ydfa3 l malignant, negatif = l benign. Esta3malna <b>permutation explainer</b> (ye5dem m3a ay model).</p>
+<h5>Permutation importance</h5>
+<p>Nkhalltou colonne wa7da (shuffle) fel test set w nchoufou 9addech <b>ROC-AUC yahbet</b> (20 marra). Ken yahbet barcha, el model yesta3mel el feature hedhi. Defaut: ki zouz features correlated, tkhallet wa7da w el okhra tcompensi → importance sghira bel ghalTa.</p>
+<h5>LIME</h5>
+<p>L patient wa7ed: n3amlou barcha "patients 9rab" b perturbations, nchoufou predictions el model, w nfittiw <b>model lineaire local</b>. El coefficients y9oulou chnowa dfa3 el decision <b>l el patient hedha</b>. Mzyen l tafsir el missed cancers.</p>
+<h5>Out-of-fold (OOF) predictions</h5>
+<p>10-fold: kol patient mel dev set yet-predicta b model ma tet3allemch bih. Donc nal9aw <b>kol el ghalTat</b> mta3 el model 3la 483 patient (mouch ken 86 mta3 el test).</p>
+</div>
 </section>
 
 <section id="nb10">
@@ -362,29 +528,17 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="panel"><h4 style="margin-top:0">H3: XAI</h4><p><b>Confirmed.</b> El kol y3tamdou 3la <b>concave points</b>, size, texture. Ama el ANN t9assem 3la radius/perimeter w boosting ya5ou <b>area</b> (58% vs 14%). Spearman ANN–ANN 0.90, ANN–ensemble 0.44.</p></div>
     <div class="panel"><h4 style="margin-top:0">H4: hard core</h4><p><b>Confirmed.</b> 156 men 180 cancer yetchadou mel kol. Ama <b>5 cancers</b> el 12 model kollhom ma chafouhomch: concave points mte3hom kif el benign.</p></div>
   </div>
-  <div class="answer"><p class="q">El message</p><p>3al data ndhifa el models 9rab. Ki el data tkhayeb, <b>no3 el model</b> (famille) yhem akther men <b>methode el tuning</b>. W el models ma yghaltouch fi nafs el cancers: hedha elli yfta7 el bab lel contribution.</p></div>
-</section>
-
-<section id="nb11">
-  <div class="chapter-head"><span class="nb">11</span><h2>El contribution mte3na: SafeStack + F2 threshold</h2></div>
-  <p class="lede">3 7ajet lahdhnehom: (1) el ghalTat el ba9yin akther <b>missed cancers</b>; (2) barcha menhom <b>9rab mel threshold</b> (P entre 0.3 w 0.5), w 7atta 7ad ma tuna el threshold; (3) el families yghaltou fi <b>cancers mokhtalfin</b>.</p>
-  <div class="flow">
-    <div><b>ANN (02.1)</b>tuned, smooth, robust lel label noise</div>
-    <div><b>Logistic Regression</b>a7sen model sahel fel week 11</div>
-    <div><b>SVM (RBF)</b>el concurrent el a9wa fel paper</div>
-    <div><b>Meta-learner</b>logistic, 5 inner folds (StackingClassifier)</div>
-    <div><b>F2 threshold</b>TunedThresholdClassifierCV, inner CV 3al training bark</div>
-  </div>
-  <table class="data"><thead><tr><th>Variant (30 folds)</th><th>Threshold</th><th>Accuracy</th><th>Sensitivity</th><th>Missed (/540)</th></tr></thead><tbody>
-    <tr><td>ANN, t = 0.5</td><td>0.50</td><td>96.28%</td><td>92.78%</td><td>39</td></tr>
-    <tr><td>ANN + F2 threshold</td><td>0.35</td><td>95.93%</td><td>96.11%</td><td>21</td></tr>
-    <tr><td>Stacking 07.2 (tuned)</td><td>0.50</td><td>97.52%</td><td>95.56%</td><td>24</td></tr>
-    <tr><td>SafeStack, t = 0.5</td><td>0.50</td><td>97.59%</td><td>95.56%</td><td>24</td></tr>
-    <tr><td><b>SafeStack + F2</b></td><td>0.21</td><td><b>97.10%</b></td><td><b>97.59%</b></td><td><b>13</b></td></tr>
-  </tbody></table>
-  <div class="ours-box"><p><b>El natija:</b> a7sen <b>sensitivity</b> fel projet. +4.8 points 3al ANN (p Holm 0.001), +2.0 3al Stacking el tuned (p Holm 0.04), w accuracy kif kif. Fel test set: el ANN b 0.5 yfawat 2 cancers men 32; b el F2 threshold yal9ahom el zouz bla 7atta false alarm.</p>
-  <p><b>El soum:</b> specificity ta7 1.5 → 2 points (~biopsie zeyda kol 50 benign).</p></div>
-  <div class="answer"><p class="q">El point faible (n9oulouha bsara7a)</p><p>B <b>20% labels ghalTin</b>, el threshold yet3allem mel labels el ghalTin w ygoul "kol 7ad malignant": accuracy 43.7%. Zedna <b>safeguard</b> (specificity ≥ 90% fel inner CV): ma ykallef chay 3al data ndhifa (97.2% / 97.2%) w yraja3 86.6% b label noise, ama mazelt t7t el ANN. <b>Donc:</b> threshold ytune ken 3la labels verified, kima fel WDBC (histopathology).</p></div>
+  <div class="answer"><p class="q">El message</p><p>3al data ndhifa el models 9rab. Ki el data tkhayeb, <b>no3 el model</b> (famille) yhem akther men <b>methode el tuning</b>. W el models ma yghaltouch fi nafs el cancers: hedha 3lech Stacking (families mokhtalfa) tfawat a9al.</p></div>
+<div class="deep"><h4>Fahhemni akther: 3lech boosting yaTa7 w kifech nfasrou el XAI</h4>
+<h5>Label noise w boosting: el mechanisme</h5>
+<p>Boosting y3allem kol arbre jdid 3al <b>residuals</b> (el far9 bin el label w el prediction). Patient benign elli label-ou ma9loub "malignant" ykoun 3andou residual kbir dima → arbres jdod yet3allmou <b>ykhassou</b> bih → el model yet3allem el ghalTa. El ANN b <b>L2</b> w <b>early stopping</b> ma ynajjemch yfit kol point: frontière smooth, donc el labels el ghalTin y2athrou a9al. Extra Trees: barcha arbres random <b>mesta9lin</b>, el moyenne t5affef el noise.</p>
+<h5>Missing values: 3lech el sensitivity hiya elli tahbet</h5>
+<p>El <b>median</b> mta3 el training (63% benign) 9rib mel valeurs el benign. Ki cancer yetna9sou menou valeurs w nabbiwhom b median, yweli <b>ychabeh lel benign</b> → missed cancer. Hedha ma ykhossech model mo3ayan: el mochkla fel <b>imputation</b>. 7al: imputation akther dhkaa (KNN, iterative) wala model ya9bel NaN (HistGB).</p>
+<h5>Spearman ρ bin el SHAP rankings</h5>
+<p>Nratbou el 30 features b mean |SHAP| l kol model, w n7sbou <b>correlation des rangs</b>. ρ = 1: nafs el ordre; ρ = 0: ma fama 7atta 3ala9a. ANN–ANN 0.90 (el 6 ANN y9raw el data nafs el tari9a), ANN–ensemble 0.44.</p>
+<h5>Jaccard bin el missed cancers</h5>
+<p>Jaccard = |A ∩ B| / |A ∪ B|: 1 = nafs el cancers el missed, 0 = 7atta wa7ed mouchtarak. ANN–ANN 9rib 1 → ma ynajjmouch ysala7ou ba3dhom. ANN–ensemble ~0.4 → <b>diversité</b> → combinaison tnajjem t3awen (soft vote: 9 missed, 1 false alarm).</p>
+</div>
 </section>
 
 <section id="nb12">
@@ -398,11 +552,30 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="panel"><h4 style="margin-top:0">R1: yet3allem?</h4><p><b>Ey.</b> Median reward 0.919 (12 el loulin) → 0.937 (12 el lekhrin). El policy tet3ala 3la config wa7da (proba &gt; 0.99).</p></div>
     <div class="panel"><h4 style="margin-top:0">R2: a7sen?</h4><p><b>La.</b> Best F1 0.954 (fel west), ya7taj 24 trainings bech yfout 0.945 vs 9 lel GP/TPE. Accuracy 96.08%, kif kif m3a el ba9i (p Holm ≥ 0.39).</p></div>
   </div>
+<div class="deep"><h4>Fahhemni akther: RL w REINFORCE b'l sahel</h4>
+<h5>El vocabulaire mta3 RL houni</h5>
+<ul>
+<li><b>Agent / controller</b>: elli yekhtar el architecture.</li>
+<li><b>Action</b>: ikhtiyar (layers, activation, alpha, lr). <b>State</b>: houni ma fama state (problème "bandit" contextless): kol episode = ikhtiyar wa7ed.</li>
+<li><b>Reward</b>: F1 mta3 el ANN b 5-fold CV.</li>
+<li><b>Policy</b> π: probabilités l kol choix (softmax 3la logits θ).</li>
+</ul>
+<h5>REINFORCE (Williams, 1992)</h5>
+<span class="formula">θ ← θ + η · (R − b) · ∇θ log π(a)</span>
+<ul>
+<li>Ken el reward <b>a3la men el moyenne</b> (R − b &gt; 0): nzidou el probabilité mta3 el choix elli 3malnah.</li>
+<li>Ken a9al: n9allouha.</li>
+<li><b>Baseline b</b> (moving average mta3 el rewards) yna9es el <b>variance</b> mta3 el gradient: n9arnou m3a "el 3adi" mouch m3a sfer.</li>
+<li>Normalisation b std el rewards: el learning ma yet2atherch b echelle mta3 F1 (kol el rewards bin 0.90 w 0.96).</li>
+</ul>
+<h5>3lech ma ghlebch?</h5>
+<p>REINFORCE yet3allem <b>ken mel samples mte3ou</b>, w el gradient noisy: ya7taj barcha episodes. Zoph &amp; Le esta3mlou 12,800 architecture. BO w TPE yebniw <b>modèle</b> mel trials el loulin, donc yesta3mlou kol trial akther. B 48 training, el model-based methods a7sen. RL ykoun mfid fi espaces kbar barcha (CNN, RNN cells).</p>
+</div>
 </section>
 
 <section id="nb13">
-  <div class="chapter-head"><span class="nb">13</span><h2>El rapport: <code>reports/final_report_draft.pdf</code></h2></div>
-  <p class="lede">Draft b'l anglais (13 pages): abstract, 13 sections, 11 figures, tables m3a el ar9am el 7a9i9iyin, <b>limitations</b> w references. Ma3moul b HTML w Chrome headless (<code>final_report_draft.html</code> → PDF).</p>
+  <div class="chapter-head"><span class="nb">13</span><h2>El rapport: <code>reports/final_report.pdf</code></h2></div>
+  <p class="lede">Draft b'l anglais (16 pages): abstract, 17 sections (m3a literature review, research questions, implementation details, future work), 12 figures, tables m3a el ar9am el 7a9i9iyin, <b>limitations</b> w references. Ma3moul b HTML w Chrome headless (<code>final_report.html</code> → PDF).</p>
   <table class="data"><thead><tr><th>Limitation</th><th>3lech mohemma</th></tr></thead><tbody>
     <tr><td><b>Ceiling effect</b></td><td>WDBC sahla: barcha far9at mouch significatifs</td></tr>
     <tr><td><b>Test set sghir</b></td><td>cancer wa7ed = 3.1 points: n3tamdou 3al 30 folds</td></tr>
@@ -410,11 +583,54 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <tr><td><b>Tuning optimism</b></td><td>nested CV ykoun a7sen ama cost kbir</td></tr>
     <tr><td><b>Dhrar random</b></td><td>el ghalTat el 7a9i9iya mouch random</td></tr>
   </tbody></table>
+<div class="deep"><h4>Fahhemni akther: chnowa fel rapport w kifech tdefendi</h4>
+<ul>
+<li><b>Structure</b>: abstract, introduction, literature review, research questions, data, protocol, implementation, reproduction, Part 1, Part 2, comparison, complements (08.1), robustness, XAI, RL, discussion/limitations, conclusion + future work, references.</li>
+<li><b>Kol experience mrabta b hypothesis</b> (H1–H4, R1–R2, A1–A5) w verdict (confirmed / partly / not).</li>
+<li><b>El 30 folds homa el evidence</b>; el test set ken confirmation (barcha models 100%).</li>
+<li><b>Limitations</b> n9oulouhom 9bal ma yes2alna el prof: ceiling effect, folds correlated, optimism, dhrar random, Logistic Regression ma testinehech fel robustness.</li>
+</ul>
+</div>
+</section>
+
+<section id="gloss">
+  <div class="chapter-head"><span class="nb">A–Z</span><h2>Glossaire: el mots clés kol wa7ed f jomla</h2></div>
+  <div class="gloss">
+    <div><b>Accuracy</b>nesba el predictions el s7a7 men el kol.</div>
+    <div><b>Sensitivity / Recall</b>men el cancers el kol, 9addech l9ina. FN = missed cancer.</div>
+    <div><b>Specificity</b>men el benign el kol, 9addech 9olna 3lihom benign. FP = false alarm.</div>
+    <div><b>Precision</b>ki el model ygoul malignant, 9addech marra s7i7.</div>
+    <div><b>F1</b>moyenne harmonique precision–recall.</div>
+    <div><b>ROC-AUC</b>probabilité elli malignant random ya5ou score a3la men benign random.</div>
+    <div><b>PR-AUC</b>surface ta7t courbe precision–recall; mfida ki el classe positive 9lila.</div>
+    <div><b>Confusion matrix</b>table 2×2: TN, FP, FN, TP.</div>
+    <div><b>Stratified split</b>kol partie fiha nafs nesba el malignant (37%).</div>
+    <div><b>Cross-validation</b>n9assmou el data folds, kol fold yod5ol validation marra.</div>
+    <div><b>Pipeline</b>preprocessing + model f objet wa7ed: yet3allem ken mel training (no leakage).</div>
+    <div><b>Data leakage</b>ma3louma mel validation/test tod5ol fel training bla ma t7es.</div>
+    <div><b>Hyperparameter</b>param n5atrouh 9bal el training (layers, lr, alpha…), mouch yet3allem.</div>
+    <div><b>Early stopping</b>nwa9fou el training ki el validation loss ma t7assench.</div>
+    <div><b>Overfitting</b>el model y7fadh el training w ma ygeneralisich.</div>
+    <div><b>Regularisation</b>(L2, dropout) y7akkem el model bech ma yoverfittich.</div>
+    <div><b>Bootstrap</b>tirage avec remise: kol arbre yechouf version mokhtalfa mel data.</div>
+    <div><b>Bagging / Boosting</b>parallel (variance ↓) / sequentiel 3al ghalTat (bias ↓).</div>
+    <div><b>Stacking</b>meta-learner yjma3 predictions mta3 models mtnaw3in.</div>
+    <div><b>Wilcoxon</b>test paired non-parametrique bin zouz models 3al nafs el folds.</div>
+    <div><b>Friedman</b>test: el models el kol kif kif? (b ranks f kol fold).</div>
+    <div><b>Holm</b>correction mta3 el p-values ki na3mlou barcha tests.</div>
+    <div><b>p-value</b>probabilité nchoufou far9 kif hedha ken fel 7a9i9a ma fama 7atta far9.</div>
+    <div><b>SHAP</b>contribution 3adla (Shapley) mta3 kol feature l kol prediction.</div>
+    <div><b>LIME</b>model lineaire local yfasser prediction wa7da.</div>
+    <div><b>Permutation importance</b>9addech el score yahbet ki nkhalltou feature.</div>
+    <div><b>Out-of-fold</b>prediction b model ma chafech el patient hedha fel training.</div>
+    <div><b>Threshold</b>seuil 3la P(malignant) bech ndecidiw.</div>
+    <div><b>Policy gradient</b>RL: nbaddlou el probabilités mta3 el actions 7asb el reward.</div>
+  </div>
 </section>
 
 <section id="qa">
   <div class="chapter-head"><span class="nb">?</span><h2>As2la mta3 el soutenance</h2></div>
-  <div class="settings"><details class="set"><summary><span class="what">3lech ma l9inech 98.8% kima el paper?</span><span class="val">reproduction</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>El paper 3mal split wa7ed (70/15/15) w test set sghir: ghalTa wa7da = 1.2 point. 3awedna 30 run b splits mokhtalfin: el moyenne 96.7% w el range 93.5 → 99.4%. Ya3ni 98.8% split mzyen, mouch el niveau el 7a9i9i. W el paper 3akes sensitivity w specificity.</p></div></details><details class="set"><summary><span class="what">Ama methode mta3 tuning a7sen?</span><span class="val">Part 1</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>7atta wa7da fel final: Friedman p = 0.13 3al 7 ANN, w kol el Wilcoxon b Holm p ≥ 0.29. El far9 fel efficiency: Bayesian GP, TPE, NSGA-II yal9aw config mzyena fi ~9 trainings, Grid ya7taj 20. W elli yfattach barcha 3al nafs el 5 folds y3mel optimism (GP: tuning F1 − CV F1 = 0.022).</p></div></details><details class="set"><summary><span class="what">Ensembles a7sen men el ANN?</span><span class="val">Part 2</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Friedman 3al el ensembles p = 0.004: fama far9. Stacking el loul (97.52%) fi kol el folds ta9riban. Ama 7atta far9 pairwise ma y3addi Holm (el a9rab: Stacking vs Extra Trees p Holm 0.056). 7atta boosting wa7do ma ghleb el ANN.</p></div></details><details class="set"><summary><span class="what">3lech boosting yaTa7 ki el labels ghalTin?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Kol arbre jdid fel boosting yet3allem el ghalTat elli 9balou, donc yet3allem 7atta el labels el ma9loubin. El ANN 3andha L2 (alpha) w early stopping: frontière smooth. Fel 20% label noise: boosting −8 → −11 points, ANN −2 → −3, far9 +6.5 points, p Holm &lt; 0.0001.</p></div></details><details class="set"><summary><span class="what">3lech missing values ydharrou el kol?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>N3abbiw el valeurs b median mta3 el training, w el training akther benign. Donc cancer na9es yetkammel b valeurs &#x27;benign&#x27; → missed cancer. Sensitivity ta7 7 → 14 points fel 30% missing, l kol el families (p Holm = 1.0 bin ANN w boosting). HistGB b NaN native a7sen (94.4 vs 93.1).</p></div></details><details class="set"><summary><span class="what">SHAP ygoul el ANN w XGBoost mouch metfa9in?</span><span class="val">XAI</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Spearman ANN–ensemble 0.44 bark, ama hedha mouch khilaf 3al biology. Radius, perimeter w area 9rib nafs el information (|r| &gt; 0.95): el arbre ya5ou wa7da (area: 58% mel size fel boosting), el ANN t9assem 3al koll (area 14%). B grouped importance el kol y3tamdou 3la concave points, size w texture.</p></div></details><details class="set"><summary><span class="what">Chnowa el contribution mte3na bedhabt?</span><span class="val">contribution</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>SafeStack: stack sghir w mtnawa3 (ANN mte3na + Logistic Regression + SVM, meta-learner logistic) + threshold yet5tar b F2 (recall ya7seb 4 marrat akther men precision) b TunedThresholdClassifierCV, inner CV 3al training fold bark: no leakage. Natija: 97.6% sensitivity, a7sen wa7ed fel projet, +2.0 3al Stacking (p Holm 0.04), 13 missed cancers mel 540 vs 24.</p></div></details><details class="set"><summary><span class="what">Chnowa el point faible mta3 el contribution?</span><span class="val">limitation</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>El threshold yet3allem mel labels. B 20% labels ghalTin, F2 yo5tar threshold 9rib 0 w ygoul &#x27;kol 7ad malignant&#x27;: accuracy 43.7%. Safeguard (specificity ≥ 90% fel inner CV) yraja3ha 86.6% ama mazelt t7t el ANN. Donc: threshold ytune ken 3la labels verified (histopathology fel WDBC).</p></div></details><details class="set"><summary><span class="what">3lech RL ma ghlebch?</span><span class="val">RL</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>REINFORCE yet3allem (median reward 0.919 → 0.937) ama yebda random w gradient mta3ou noisy. B 48 trainings bark, ya7taj 24 bech yfout F1 0.945 w BO/TPE ya7tajou 9. RL ma3mol l espaces kbar w alaf episodes (Zoph &amp; Le: 12,800 architectures). El ANN mte3ou 96.08%, kif kif m3a el ba9i (p Holm ≥ 0.39).</p></div></details><details class="set"><summary><span class="what">Kifech 7mina rou7na men data leakage?</span><span class="val">protocol</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 15% yet7al marra wa7da fel e5er. El scaler w el imputer dakhel Pipeline (yet3allmou ken mel training fold). Tuning b TUNE_CV 3al dev set. Threshold b inner CV dakhel kol training fold. W el robustness: el dhrar ytba9 3al validation wala training 7asb el experiment, b nafs el seeds l kol el models.</p></div></details><details class="set"><summary><span class="what">3lech 30 folds w mouch test set bark?</span><span class="val">statistics</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 86 patient w 32 cancer: cancer wa7ed = 3.1 points sensitivity, w barcha models 100% fih. El 30 folds (10×3) nafshom l kol el models → paired tests (Wilcoxon) w Friedman. Holm ysalla7 el p-values 5ater na3mlou barcha tests.</p></div></details></div>
+  <div class="settings"><details class="set"><summary><span class="what">3lech ma l9inech 98.8% kima el paper?</span><span class="val">reproduction</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>El paper 3mal split wa7ed (70/15/15) w test set sghir: ghalTa wa7da = 1.2 point. 3awedna 30 run b splits mokhtalfin: el moyenne 96.7% w el range 93.5 → 99.4%. Ya3ni 98.8% split mzyen, mouch el niveau el 7a9i9i. W el paper 3akes sensitivity w specificity.</p></div></details><details class="set"><summary><span class="what">Ama methode mta3 tuning a7sen?</span><span class="val">Part 1</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>7atta wa7da fel final: Friedman p = 0.13 3al 7 ANN, w kol el Wilcoxon b Holm p ≥ 0.29. El far9 fel efficiency: Random Search 4 trainings, GP/TPE/NSGA-II 9 (ama fel start-up el random), Grid 20. W elli yfattach barcha 3al nafs el 5 folds y3mel optimism (GP: tuning F1 − CV F1 = 0.022).</p></div></details><details class="set"><summary><span class="what">Ensembles a7sen men el ANN?</span><span class="val">Part 2</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Friedman 3al el ensembles p = 0.004: fama far9. Stacking 3andha a3la moyenne (97.52%), w a7sen wala ex aequo fi 18 men 30 folds. Logistic Regression bla tuning 97.31%: mouch significativement a9al. Ama 7atta far9 pairwise ma y3addi Holm (el a9rab: Stacking vs Extra Trees p Holm 0.056). 7atta boosting wa7do ma ghleb el ANN.</p></div></details><details class="set"><summary><span class="what">3lech boosting yaTa7 ki el labels ghalTin?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Kol arbre jdid fel boosting yet3allem el ghalTat elli 9balou, donc yet3allem 7atta el labels el ma9loubin. El ANN 3andha L2 (alpha) w early stopping: frontière smooth. Fel 20% label noise: boosting −8 → −11 points, ANN −2 → −3, far9 +6.5 points, p Holm &lt; 0.0001.</p></div></details><details class="set"><summary><span class="what">3lech missing values ydharrou el kol?</span><span class="val">robustness</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>N3abbiw el valeurs b median mta3 el training, w el training akther benign. Donc cancer na9es yetkammel b valeurs &#x27;benign&#x27; → missed cancer. Sensitivity ta7 7 → 14 points fel 30% missing, l kol el families (p Holm = 1.0 bin ANN w boosting). HistGB b NaN native a7sen (94.4 vs 93.1).</p></div></details><details class="set"><summary><span class="what">SHAP ygoul el ANN w XGBoost mouch metfa9in?</span><span class="val">XAI</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Spearman ANN–ensemble 0.44 bark, ama hedha mouch khilaf 3al biology. Radius, perimeter w area 9rib nafs el information (|r| &gt; 0.95): el arbre ya5ou wa7da (area: 58% mel size fel boosting), el ANN t9assem 3al koll (area 14%). B grouped importance el kol y3tamdou 3la concave points, size w texture.</p></div></details><details class="set"><summary><span class="what">3lech Stacking ken Logistic Regression ykaffi?</span><span class="val">08.1</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Sou2el s7i7. 3al data ndhifa ma 3anna 7atta preuve elli Stacking a7sen: 97.52% vs 97.31%, p Holm = 1.0, w cost 8 s vs a9al men 0.1 s. Fel deployment nekhtarou el model el sahel. Stacking a7sen wa7ed mel 12 model ki el data tkhayeb, ama Logistic Regression ma testinehech fel robustness: hedhi limitation n9oulouha.</p></div></details><details class="set"><summary><span class="what">Chnowa el state fel RL?</span><span class="val">RL</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>State wa7ed constant: el task ma tetbadelch w el 4 decisions mesta9lin. Ya3ni RL <b>stateless</b> (kif bandit). Action = config, reward = F1 (5 folds), policy = softmax l kol decision.</p></div></details><details class="set"><summary><span class="what">3lech RL ma ghlebch?</span><span class="val">RL</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>REINFORCE yet3allem (median reward 0.919 → 0.937) ama yebda random w gradient mta3ou noisy. B 48 trainings bark, ya7taj 24 bech yfout F1 0.945; el methodes elli yjarbou valeurs continues ya7tajou 4 → 9. RL ma3mol l espaces kbar w alaf episodes (Zoph &amp; Le: 12,800 architectures). El ANN mte3ou 96.08%, kif kif m3a el ba9i (p Holm ≥ 0.39).</p></div></details><details class="set"><summary><span class="what">Kifech 7mina rou7na men data leakage?</span><span class="val">protocol</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 15% yet7al marra wa7da fel e5er. El scaler w el imputer dakhel Pipeline (yet3allmou ken mel training fold). Tuning b TUNE_CV 3al dev set. W el robustness: el dhrar ytba9 3al validation wala training 7asb el experiment, b nafs el seeds l kol el models.</p></div></details><details class="set"><summary><span class="what">3lech 30 folds w mouch test set bark?</span><span class="val">statistics</span><span class="why">Enzel bech tchouf el jaweb</span></summary><div class="body"><p>Test set 86 patient w 32 cancer: cancer wa7ed = 3.1 points sensitivity, w barcha models 100% fih. El 30 folds (10×3) nafshom l kol el models → paired tests (Wilcoxon) w Friedman. Holm ysalla7 el p-values 5ater na3mlou barcha tests.</p></div></details></div>
 </section>
 </main>
 </div>
